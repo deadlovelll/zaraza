@@ -44,3 +44,7 @@
 .clangd
 build
 Testing
+.venv
+evals/data
+evals/results
+__pycache__

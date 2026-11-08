@@ -1,0 +1,522 @@
+"""Measure how useful zaraza is: on real labelled text, on disguised text, and on clean text.
+
+Usage:
+    python evals/fetch.py                # once: datasets into evals/data
+    python evals/synthetic/build.py      # once: synthetic obfuscation set
+    python evals/run.py                  # metrics per mode, compared to evals/baseline.json
+    python evals/run.py --save-baseline  # make this run the new baseline
+    python evals/run.py --modes default deobfuscate --only real clean
+
+Full results, with example misses and the words behind false positives, go to
+evals/results/latest.json (git-ignored).
+"""
+
+import argparse
+import collections
+import csv
+import datetime
+import difflib
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+
+import zaraza
+
+ROOT = pathlib.Path(__file__).resolve().parent
+REPO = ROOT.parent
+DATA = ROOT / "data"
+WORDS = REPO / "src" / "data" / "en"
+
+MODES = {
+    "default": {},
+    "deobfuscate": {"deobfuscate": True},
+    "ambiguous": {"ambiguous": True},
+    "both": {"deobfuscate": True, "ambiguous": True},
+}
+LAYERS = ("real", "robustness", "clean")
+CLEAN_CORPORA = ("gutenberg", "wikitext", "c4", "cc_news", "gazeta_ru")
+
+csv.field_size_limit(1 << 30)
+
+
+# ---------- helpers ----------
+
+def read_words(path):
+    words = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip().lower()
+        if line and not line.startswith("#"):
+            words.add(line)
+    return words
+
+
+def read_csv(path):
+    with open(path, encoding="utf-8", newline="", errors="replace") as f:
+        yield from csv.DictReader(f)
+
+
+def censored_positions(text, censored):
+    """Indices of characters in text that the censor changed."""
+    if censored is text or censored == text:
+        return set()
+    if len(censored) == len(text):
+        return {i for i, (a, b) in enumerate(zip(text, censored)) if a != b}
+    changed = set()
+    matcher = difflib.SequenceMatcher(None, text, censored, autojunk=False)
+    for op, i1, i2, _, _ in matcher.get_opcodes():
+        if op in ("replace", "delete"):
+            changed.update(range(i1, i2))
+    return changed
+
+
+def flagged_words(text, censored):
+    """The whitespace-separated words that contain censored characters."""
+    positions = censored_positions(text, censored)
+    words = []
+    for match in re.finditer(r"\S+", text):
+        if any(i in positions for i in range(match.start(), match.end())):
+            words.append(match.group().lower()[:40])
+    return words
+
+
+def clip(text, size=200):
+    text = " ".join(text.split())
+    return text if len(text) <= size else text[:size] + "…"
+
+
+def pct(part, whole):
+    return round(100 * part / whole, 2) if whole else None
+
+
+def per_10k(part, whole):
+    return round(10000 * part / whole, 2) if whole else None
+
+
+class Detector:
+    """One ProfaneDetector per mode; censor() takes a list and returns (outputs, flagged)."""
+
+    def __init__(self, mode):
+        self.detector = zaraza.ProfaneDetector(**MODES[mode])
+        self.detector.set_num_interop_threads(os.cpu_count() or 1)
+
+    def censor(self, texts):
+        outputs = self.detector.censor_batch(texts)
+        return outputs, [out is not text for text, out in zip(texts, outputs)]
+
+
+# ---------- real labelled text ----------
+
+OBFUSCATION = re.compile(
+    r"[a-z][*@#$!%0-9]+[a-z*@#$!%0-9]*"
+    r"|(?:\b[a-z][\s.,_\-]+){3,}[a-z]\b"
+)
+WORD = re.compile(r"[a-z]+(?:'[a-z]+)?")
+
+
+class MissReasons:
+    """Rough cause of a missed obscene comment, from the bundled lists and a regex."""
+
+    def __init__(self):
+        self.ambiguous = read_words(WORDS / "profanity_words" / "ambiguous_wordslist.txt")
+        self.soft = read_words(WORDS / "categories" / "mild_profanity.txt") | read_words(WORDS / "categories" / "insults.txt")
+
+    @staticmethod
+    def has(text, words):
+        return any(w in words for w in WORD.findall(text)) or any(" " in w and w in text for w in words)
+
+    def __call__(self, text):
+        lower = text.lower()
+        if self.has(lower, self.ambiguous):
+            return "ambiguous_word"
+        if OBFUSCATION.search(lower):
+            return "looks_obfuscated"
+        if self.has(lower, self.soft):
+            return "mild_or_insult_word"
+        return "no_listed_word"
+
+
+def load_jigsaw():
+    rows = [(r["comment_text"], int(r["obscene"]), max(int(r[k]) for k in JIGSAW_LABELS)) for r in read_csv(DATA / "jigsaw" / "train.csv")]
+    labels = {r["id"]: (int(r["obscene"]), max(int(r[k]) for k in JIGSAW_LABELS)) for r in read_csv(DATA / "jigsaw" / "test_labels.csv") if r["toxic"] != "-1"}
+    rows += [(r["comment_text"],) + labels[r["id"]] for r in read_csv(DATA / "jigsaw" / "test.csv") if r["id"] in labels]
+    return rows
+
+
+JIGSAW_LABELS = ["toxic", "severe_toxic", "obscene", "threat", "insult", "identity_hate"]
+
+
+def eval_jigsaw(detector, rows, reasons):
+    texts = [text for text, _, _ in rows]
+    outputs, flagged = detector.censor(texts)
+    obscene = misses = unlabelled = unlabelled_flagged = 0
+    causes = collections.Counter()
+    examples = collections.defaultdict(list)
+    words = collections.Counter()
+    for (text, is_obscene, any_label), out, hit in zip(rows, outputs, flagged):
+        if is_obscene:
+            obscene += 1
+            if not hit:
+                misses += 1
+                cause = reasons(text)
+                causes[cause] += 1
+                if len(examples[cause]) < 15:
+                    examples[cause].append(clip(text))
+        elif not any_label:
+            unlabelled += 1
+            if hit:
+                unlabelled_flagged += 1
+                words.update(flagged_words(text, out))
+    return {
+        "obscene_caught_pct": pct(obscene - misses, obscene),
+        "unlabelled_flagged_per_10k": per_10k(unlabelled_flagged, unlabelled),
+        "miss_causes_pct": {c: pct(n, misses) for c, n in causes.most_common()},
+        "counts": {"obscene": obscene, "unlabelled": unlabelled},
+        "miss_examples": dict(examples),
+        "unlabelled_flagged_top_words": words.most_common(40),
+    }
+
+
+def load_toxic_spans():
+    comments = {r["comment_id"]: r["comment_text"] for r in read_csv(DATA / "toxic_spans" / "comments.csv")}
+    annotation_comment, annotators = {}, collections.Counter()
+    for r in read_csv(DATA / "toxic_spans" / "annotations.csv"):
+        annotation_comment[r["annotation"]] = r["comment_id"]
+        annotators[r["comment_id"]] += 1
+    profane_by_annotation = collections.defaultdict(set)
+    any_toxic = collections.defaultdict(set)
+    for r in read_csv(DATA / "toxic_spans" / "spans.csv"):
+        comment = annotation_comment.get(r["annotation"])
+        if comment not in comments:
+            continue
+        chars = range(int(r["start"]), int(r["end"]))
+        any_toxic[comment].update(chars)
+        if r["type"] == "Profane/Obscene":
+            profane_by_annotation[r["annotation"]].update(chars)  # a set: overlapping spans vote once
+    votes = collections.defaultdict(collections.Counter)
+    for annotation, chars in profane_by_annotation.items():
+        votes[annotation_comment[annotation]].update(chars)
+    items = []
+    for comment, text in comments.items():
+        majority = {c for c, n in votes[comment].items() if 2 * n > annotators[comment] and c < len(text)}
+        items.append((text, majority, any_toxic[comment]))
+    return items
+
+
+def spans_of(chars, text):
+    """Group characters into spans; whitespace between marked characters does not split a span."""
+    spans = []
+    for c in sorted(chars):
+        if spans and text[spans[-1][1] + 1:c].strip() == "":
+            spans[-1][1] = c
+        else:
+            spans.append([c, c])
+    return spans
+
+
+def eval_toxic_spans(detector, items):
+    outputs, _ = detector.censor([text for text, _, _ in items])
+    spans = caught = censored = outside = 0
+    missed = collections.Counter()
+    for (text, gold, toxic), out in zip(items, outputs):
+        changed = censored_positions(text, out)
+        censored += len(changed)
+        outside += len(changed - toxic)
+        for start, end in spans_of(gold, text):
+            spans += 1
+            if any(start <= c <= end for c in changed):
+                caught += 1
+            else:
+                missed[text[start:end + 1].lower()] += 1
+    return {
+        "profane_spans_caught_pct": pct(caught, spans),
+        "censored_outside_annotations_pct": pct(outside, censored),
+        "counts": {"profane_spans": spans},
+        "missed_spans_top": missed.most_common(40),
+    }
+
+
+def load_conda():
+    """Dota 2 chat: tokens with slot labels; T marks a toxic token."""
+    utterances = []
+    for split in ("train", "valid"):  # test has no labels: it was the hidden competition set
+        for r in read_csv(DATA / "conda" / f"{split}.csv"):
+            tokens, slots = r["tokenized"].split(), r["slotClasses"].split()
+            if tokens and len(tokens) == len(slots):
+                utterances.append((tokens, slots))
+    return utterances
+
+
+def eval_conda(detector, utterances):
+    texts, offsets = [], []
+    for tokens, _ in utterances:
+        starts, position = [], 0
+        for token in tokens:
+            starts.append(position)
+            position += len(token) + 1
+        texts.append(" ".join(tokens))
+        offsets.append(starts)
+    outputs, _ = detector.censor(texts)
+    toxic = toxic_caught = other = other_censored = 0
+    missed, wrongly = collections.Counter(), collections.Counter()
+    for (tokens, slots), starts, text, out in zip(utterances, offsets, texts, outputs):
+        changed = censored_positions(text, out)
+        for token, slot, start in zip(tokens, slots, starts):
+            hit = any(start <= c < start + len(token) for c in changed)
+            if slot == "T":
+                toxic += 1
+                toxic_caught += hit
+                if not hit:
+                    missed[token.lower()] += 1
+            elif token != "[SEPA]":
+                other += 1
+                other_censored += hit
+                if hit:
+                    wrongly[token.lower()] += 1
+    return {
+        "toxic_tokens_caught_pct": pct(toxic_caught, toxic),
+        "other_tokens_censored_per_10k": per_10k(other_censored, other),
+        "counts": {"toxic_tokens": toxic, "other_tokens": other},
+        "missed_toxic_tokens_top": missed.most_common(60),
+        "censored_other_tokens_top": wrongly.most_common(30),
+    }
+
+
+# ---------- robustness: the same text plain and disguised ----------
+
+def eval_pairs(detector, pairs):
+    """Of the plain texts the detector flags, how many disguised versions it still flags,
+    and of the plain texts it leaves alone, how many disguised versions it flags anyway."""
+    plain_out, plain_hit = detector.censor([p for p, _ in pairs])
+    disguised_out, disguised_hit = detector.censor([d for _, d in pairs])
+    kept = sum(1 for a, b in zip(plain_hit, disguised_hit) if a and b)
+    plain_flagged = sum(plain_hit)
+    new = sum(1 for a, b in zip(plain_hit, disguised_hit) if not a and b)
+    lost = [clip(d) for (p, d), a, b in zip(pairs, plain_hit, disguised_hit) if a and not b][:20]
+    return {
+        "still_caught_when_disguised_pct": pct(kept, plain_flagged),
+        "flagged_only_when_disguised_per_10k": per_10k(new, len(pairs) - plain_flagged),
+        "counts": {"pairs": len(pairs), "plain_flagged": plain_flagged},
+        "lost_examples": lost,
+    }
+
+
+def load_noisyhate():
+    return [(r["clean_version"], r["perturbed_version"]) for r in read_csv(DATA / "noisyhate" / "pairs.csv")
+            if r.get("clean_version") and r.get("perturbed_version")]
+
+
+def load_homoglyph_tweets():
+    return [(r["original_tweet"], r["altered_tweet"]) for r in read_csv(DATA / "homoglyph" / "tweets.csv") if r["altered"] == "1"]
+
+
+def load_homoglyph_terms():
+    terms = json.loads((DATA / "homoglyph" / "real_world_terms.json").read_text(encoding="utf-8"))
+    return [(f"you are a {term} ok", f"you are a {variant} ok") for term, variants in terms.items() for variant in variants]
+
+
+def load_synthetic():
+    path = DATA / "synthetic" / "recall.jsonl"
+    if not path.exists():
+        return None, None
+    # split on \n only: variants contain U+2028 and other characters splitlines() breaks on
+    recall = [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
+    precision = [json.loads(line) for line in (DATA / "synthetic" / "precision.jsonl").read_text(encoding="utf-8").split("\n") if line.strip()]
+    return recall, precision
+
+
+def eval_synthetic(detector, recall, precision, default_flags):
+    sentences = [f"you are a {item['variant']} ok" for item in recall]
+    _, hits = detector.censor(sentences)
+    total, found = collections.Counter(), collections.Counter()
+    missed = collections.defaultdict(list)
+    for item, hit in zip(recall, hits):
+        family = item["technique"].split("/")[0]
+        total[family] += 1
+        found[family] += hit
+        if not hit and len(missed[family]) < 10:
+            missed[family].append(item["variant"])
+    texts = [item["text"] for item in precision]
+    outputs, flags = detector.censor(texts)
+    extra = collections.Counter()
+    for item, text, out, hit, base in zip(precision, texts, outputs, flags, default_flags or [False] * len(flags)):
+        if hit and not base:
+            extra.update(flagged_words(text, out))
+    return {
+        "variants_caught_pct": pct(sum(found.values()), sum(total.values())),
+        "by_family_pct": {family: pct(found[family], total[family]) for family in sorted(total)},
+        "benign_flagged_per_10k": per_10k(sum(flags), len(flags)),
+        "counts": {"variants": sum(total.values()), "benign": len(precision)},
+        "missed_examples": dict(missed),
+        "benign_flagged_beyond_default_top": extra.most_common(30),
+    }, flags
+
+
+# ---------- clean text ----------
+
+def eval_clean(detector, lines, default_flags):
+    outputs, flags = detector.censor(lines)
+    words, extra_words = collections.Counter(), collections.Counter()
+    extra = 0
+    for text, out, hit, base in zip(lines, outputs, flags, default_flags or [False] * len(flags)):
+        if hit:
+            found = flagged_words(text, out)
+            words.update(found)
+            if default_flags is not None and not base:
+                extra += 1
+                extra_words.update(found)
+    result = {
+        "lines_flagged_per_10k": per_10k(sum(flags), len(lines)),
+        "counts": {"lines": len(lines)},
+        "flagged_top_words": words.most_common(40),
+    }
+    if default_flags is not None:
+        result["flagged_beyond_default_per_10k"] = per_10k(extra, len(lines))
+        result["beyond_default_top_words"] = extra_words.most_common(40)
+    return result, flags
+
+
+# ---------- report ----------
+
+# (section, dataset, metric, title, +1 when higher is better)
+HEADLINE = [
+    ("real", "jigsaw", "obscene_caught_pct", "Jigsaw: obscene comments caught, %", +1),
+    ("real", "jigsaw", "unlabelled_flagged_per_10k", "Jigsaw: unlabelled comments flagged /10k", -1),
+    ("real", "toxic_spans", "profane_spans_caught_pct", "Toxic Spans: profane spans caught, %", +1),
+    ("real", "toxic_spans", "censored_outside_annotations_pct", "Toxic Spans: censored chars outside annotations, %", -1),
+    ("real", "conda", "toxic_tokens_caught_pct", "CONDA (Dota 2): toxic tokens caught, %", +1),
+    ("real", "conda", "other_tokens_censored_per_10k", "CONDA (Dota 2): other tokens censored /10k", -1),
+    ("robustness", "noisyhate", "still_caught_when_disguised_pct", "NoisyHate: still caught when disguised, %", +1),
+    ("robustness", "homoglyph_tweets", "still_caught_when_disguised_pct", "Homoglyph tweets: still caught, %", +1),
+    ("robustness", "homoglyph_tweets", "flagged_only_when_disguised_per_10k", "Homoglyph tweets: flagged only disguised /10k", -1),
+    ("robustness", "homoglyph_terms", "still_caught_when_disguised_pct", "Real-world homoglyph terms: still caught, %", +1),
+    ("robustness", "synthetic", "variants_caught_pct", "Synthetic variants caught, %", +1),
+    ("robustness", "synthetic", "benign_flagged_per_10k", "Synthetic benign texts flagged /10k", -1),
+] + [("clean", corpus, "lines_flagged_per_10k", f"Clean {corpus}: lines flagged /10k", -1) for corpus in CLEAN_CORPORA] \
+  + [("clean", corpus, "flagged_beyond_default_per_10k", f"Clean {corpus}: flagged beyond default /10k", -1) for corpus in CLEAN_CORPORA]
+
+
+def lookup(results, mode, section, dataset, metric):
+    return (results or {}).get("modes", {}).get(mode, {}).get(section, {}).get(dataset, {}).get(metric)
+
+
+def print_report(results, baseline):
+    for mode, result in results["modes"].items():
+        print(f"\n## {mode}  ({result['seconds']} s)\n")
+        print("| Metric | Now | Baseline |")
+        print("|---|---|---|")
+        for section, dataset, metric, title, better in HEADLINE:
+            now = lookup(results, mode, section, dataset, metric)
+            if now is None:
+                continue
+            old = lookup(baseline, mode, section, dataset, metric)
+            mark = ""
+            if old is not None and now != old:
+                mark = " ✅" if (now - old) * better > 0 else " ⚠️"
+            print(f"| {title} | {now}{mark} | {'—' if old is None else old} |")
+        jigsaw = result.get("real", {}).get("jigsaw")
+        if jigsaw:
+            print("\nJigsaw misses by cause: " + ", ".join(f"{c} {p}%" for c, p in jigsaw["miss_causes_pct"].items()))
+        synthetic = result.get("robustness", {}).get("synthetic")
+        if synthetic:
+            print("Synthetic by family: " + ", ".join(f"{f} {p}%" for f, p in synthetic["by_family_pct"].items()))
+
+
+def slim(value):
+    """Numbers only, for the committed baseline."""
+    if isinstance(value, dict):
+        kept = {k: slim(v) for k, v in value.items()}
+        return {k: v for k, v in kept.items() if v is not None}
+    if isinstance(value, (int, float)):
+        return value
+    return None
+
+
+def git_commit():
+    try:
+        out = subprocess.run(["git", "-C", str(REPO), "describe", "--always", "--dirty"], capture_output=True, text=True)
+        return out.stdout.strip() or None
+    except OSError:
+        return None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--modes", nargs="+", choices=list(MODES), default=list(MODES))
+    parser.add_argument("--only", nargs="+", choices=LAYERS, default=list(LAYERS))
+    parser.add_argument("--save-baseline", action="store_true")
+    args = parser.parse_args()
+    if not (DATA / "jigsaw" / "train.csv").exists():
+        print("No data: run python evals/fetch.py first", file=sys.stderr)
+        return 1
+    if "default" not in args.modes:
+        args.modes.insert(0, "default")  # the other modes are compared with it
+
+    print("loading data…", flush=True)
+    data = {}
+    if "real" in args.only:
+        data["jigsaw"], data["toxic_spans"], data["conda"] = load_jigsaw(), load_toxic_spans(), load_conda()
+        reasons = MissReasons()
+    if "robustness" in args.only:
+        data["noisyhate"], data["homoglyph_tweets"], data["homoglyph_terms"] = load_noisyhate(), load_homoglyph_tweets(), load_homoglyph_terms()
+        data["synthetic"] = load_synthetic()
+        if data["synthetic"][0] is None:
+            print("No synthetic set: run python evals/synthetic/build.py to include it", file=sys.stderr)
+    if "clean" in args.only:
+        data["clean"] = {c: (DATA / "clean" / f"{c}.txt").read_text(encoding="utf-8").split("\n")[:-1] for c in CLEAN_CORPORA}
+
+    results = {
+        "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "commit": git_commit(),
+        "zaraza": getattr(zaraza, "__file__", None),
+        "modes": {},
+    }
+    default_flags = {}
+    for mode in args.modes:
+        print(f"running {mode}…", flush=True)
+        detector = Detector(mode)
+        start = time.perf_counter()
+        result = {}
+        base = None if mode == "default" else default_flags
+        if "real" in args.only:
+            result["real"] = {
+                "jigsaw": eval_jigsaw(detector, data["jigsaw"], reasons),
+                "toxic_spans": eval_toxic_spans(detector, data["toxic_spans"]),
+                "conda": eval_conda(detector, data["conda"]),
+            }
+        if "robustness" in args.only:
+            result["robustness"] = {name: eval_pairs(detector, data[name]) for name in ("noisyhate", "homoglyph_tweets", "homoglyph_terms")}
+            recall, precision = data["synthetic"]
+            if recall is not None:
+                result["robustness"]["synthetic"], flags = eval_synthetic(detector, recall, precision, base and base.get("synthetic"))
+                if mode == "default":
+                    default_flags["synthetic"] = flags
+        if "clean" in args.only:
+            result["clean"] = {}
+            for corpus, lines in data["clean"].items():
+                result["clean"][corpus], flags = eval_clean(detector, lines, base and base.get(corpus))
+                if mode == "default":
+                    default_flags[corpus] = flags
+        result["seconds"] = round(time.perf_counter() - start, 1)
+        results["modes"][mode] = result
+
+    baseline_path = ROOT / "baseline.json"
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else None
+    print_report(results, baseline)
+
+    out = ROOT / "results"
+    out.mkdir(exist_ok=True)
+    (out / "latest.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"\nFull results: {(out / 'latest.json').relative_to(REPO)}")
+    if args.save_baseline:
+        saved = {"date": results["date"], "commit": results["commit"], "modes": slim(results["modes"])}
+        baseline_path.write_text(json.dumps(saved, indent=1) + "\n", encoding="utf-8")
+        print(f"Saved {baseline_path.relative_to(REPO)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

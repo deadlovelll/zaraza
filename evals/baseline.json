@@ -1,0 +1,457 @@
+{
+ "date": "2026-11-08T16:59:09+00:00",
+ "commit": "a7b9549-dirty",
+ "modes": {
+  "default": {
+   "real": {
+    "jigsaw": {
+     "obscene_caught_pct": 74.46,
+     "unlabelled_flagged_per_10k": 202.8,
+     "miss_causes_pct": {
+      "no_listed_word": 39.18,
+      "ambiguous_word": 28.35,
+      "looks_obfuscated": 25.28,
+      "mild_or_insult_word": 7.19
+     },
+     "counts": {
+      "obscene": 12140,
+      "unlabelled": 201081
+     },
+     "miss_examples": {}
+    },
+    "toxic_spans": {
+     "profane_spans_caught_pct": 38.98,
+     "censored_outside_annotations_pct": 21.13,
+     "counts": {
+      "profane_spans": 449
+     }
+    },
+    "conda": {
+     "toxic_tokens_caught_pct": 51.08,
+     "other_tokens_censored_per_10k": 43.02,
+     "counts": {
+      "toxic_tokens": 5764,
+      "other_tokens": 113193
+     }
+    }
+   },
+   "robustness": {
+    "noisyhate": {
+     "still_caught_when_disguised_pct": 33.85,
+     "flagged_only_when_disguised_per_10k": 31.4,
+     "counts": {
+      "pairs": 1339,
+      "plain_flagged": 65
+     }
+    },
+    "homoglyph_tweets": {
+     "still_caught_when_disguised_pct": 94.56,
+     "flagged_only_when_disguised_per_10k": 51.72,
+     "counts": {
+      "pairs": 29846,
+      "plain_flagged": 845
+     }
+    },
+    "homoglyph_terms": {
+     "still_caught_when_disguised_pct": 81.25,
+     "flagged_only_when_disguised_per_10k": 4.25,
+     "counts": {
+      "pairs": 2433,
+      "plain_flagged": 80
+     }
+    },
+    "synthetic": {
+     "variants_caught_pct": 24.68,
+     "by_family_pct": {
+      "invisible_marks": 72.53,
+      "leet_symbols": 4.63,
+      "phonetic_misspellings": 0.24,
+      "separators_spacing": 34.39,
+      "unicode_lookalikes": 85.5
+     },
+     "benign_flagged_per_10k": 87.72,
+     "counts": {
+      "variants": 45793,
+      "benign": 684
+     },
+     "missed_examples": {}
+    }
+   },
+   "clean": {
+    "gutenberg": {
+     "lines_flagged_per_10k": 44.0,
+     "counts": {
+      "lines": 200000
+     }
+    },
+    "wikitext": {
+     "lines_flagged_per_10k": 43.35,
+     "counts": {
+      "lines": 200000
+     }
+    },
+    "c4": {
+     "lines_flagged_per_10k": 6.6,
+     "counts": {
+      "lines": 200000
+     }
+    },
+    "cc_news": {
+     "lines_flagged_per_10k": 9.6,
+     "counts": {
+      "lines": 200000
+     }
+    },
+    "gazeta_ru": {
+     "lines_flagged_per_10k": 0.65,
+     "counts": {
+      "lines": 200000
+     }
+    }
+   },
+   "seconds": 2.5
+  },
+  "deobfuscate": {
+   "real": {
+    "jigsaw": {
+     "obscene_caught_pct": 76.94,
+     "unlabelled_flagged_per_10k": 215.98,
+     "miss_causes_pct": {
+      "no_listed_word": 40.44,
+      "ambiguous_word": 30.08,
+      "looks_obfuscated": 21.54,
+      "mild_or_insult_word": 7.93
+     },
+     "counts": {
+      "obscene": 12140,
+      "unlabelled": 201081
+     },
+     "miss_examples": {}
+    },
+    "toxic_spans": {
+     "profane_spans_caught_pct": 44.32,
+     "censored_outside_annotations_pct": 21.75,
+     "counts": {
+      "profane_spans": 449
+     }
+    },
+    "conda": {
+     "toxic_tokens_caught_pct": 52.13,
+     "other_tokens_censored_per_10k": 48.59,
+     "counts": {
+      "toxic_tokens": 5764,
+      "other_tokens": 113193
+     }
+    }
+   },
+   "robustness": {
+    "noisyhate": {
+     "still_caught_when_disguised_pct": 73.13,
+     "flagged_only_when_disguised_per_10k": 31.45,
+     "counts": {
+      "pairs": 1339,
+      "plain_flagged": 67
+     }
+    },
+    "homoglyph_tweets": {
+     "still_caught_when_disguised_pct": 97.78,
+     "flagged_only_when_disguised_per_10k": 10.38,
+     "counts": {
+      "pairs": 29846,
+      "plain_flagged": 948
+     }
+    },
+    "homoglyph_terms": {
+     "still_caught_when_disguised_pct": 83.95,
+     "flagged_only_when_disguised_per_10k": 4.25,
+     "counts": {
+      "pairs": 2433,
+      "plain_flagged": 81
+     }
+    },
+    "synthetic": {
+     "variants_caught_pct": 86.48,
+     "by_family_pct": {
+      "invisible_marks": 95.26,
+      "leet_symbols": 73.6,
+      "phonetic_misspellings": 96.32,
+      "separators_spacing": 85.96,
+      "unicode_lookalikes": 96.87
+     },
+     "benign_flagged_per_10k": 204.68,
+     "counts": {
+      "variants": 45793,
+      "benign": 684
+     },
+     "missed_examples": {}
+    }
+   },
+   "clean": {
+    "gutenberg": {
+     "lines_flagged_per_10k": 45.2,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 1.2
+    },
+    "wikitext": {
+     "lines_flagged_per_10k": 44.05,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 0.7
+    },
+    "c4": {
+     "lines_flagged_per_10k": 8.75,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 2.15
+    },
+    "cc_news": {
+     "lines_flagged_per_10k": 13.35,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 3.75
+    },
+    "gazeta_ru": {
+     "lines_flagged_per_10k": 0.75,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 0.1
+    }
+   },
+   "seconds": 2.5
+  },
+  "ambiguous": {
+   "real": {
+    "jigsaw": {
+     "obscene_caught_pct": 81.73,
+     "unlabelled_flagged_per_10k": 287.89,
+     "miss_causes_pct": {
+      "no_listed_word": 54.6,
+      "looks_obfuscated": 35.3,
+      "mild_or_insult_word": 10.01,
+      "ambiguous_word": 0.09
+     },
+     "counts": {
+      "obscene": 12140,
+      "unlabelled": 201081
+     },
+     "miss_examples": {}
+    },
+    "toxic_spans": {
+     "profane_spans_caught_pct": 45.43,
+     "censored_outside_annotations_pct": 21.41,
+     "counts": {
+      "profane_spans": 449
+     }
+    },
+    "conda": {
+     "toxic_tokens_caught_pct": 59.33,
+     "other_tokens_censored_per_10k": 44.88,
+     "counts": {
+      "toxic_tokens": 5764,
+      "other_tokens": 113193
+     }
+    }
+   },
+   "robustness": {
+    "noisyhate": {
+     "still_caught_when_disguised_pct": 39.25,
+     "flagged_only_when_disguised_per_10k": 32.47,
+     "counts": {
+      "pairs": 1339,
+      "plain_flagged": 107
+     }
+    },
+    "homoglyph_tweets": {
+     "still_caught_when_disguised_pct": 95.29,
+     "flagged_only_when_disguised_per_10k": 52.07,
+     "counts": {
+      "pairs": 29846,
+      "plain_flagged": 1040
+     }
+    },
+    "homoglyph_terms": {
+     "still_caught_when_disguised_pct": 80.77,
+     "flagged_only_when_disguised_per_10k": 4.29,
+     "counts": {
+      "pairs": 2433,
+      "plain_flagged": 104
+     }
+    },
+    "synthetic": {
+     "variants_caught_pct": 25.31,
+     "by_family_pct": {
+      "invisible_marks": 72.86,
+      "leet_symbols": 5.52,
+      "phonetic_misspellings": 0.46,
+      "separators_spacing": 35.73,
+      "unicode_lookalikes": 85.5
+     },
+     "benign_flagged_per_10k": 175.44,
+     "counts": {
+      "variants": 45793,
+      "benign": 684
+     },
+     "missed_examples": {}
+    }
+   },
+   "clean": {
+    "gutenberg": {
+     "lines_flagged_per_10k": 97.3,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 53.3
+    },
+    "wikitext": {
+     "lines_flagged_per_10k": 105.2,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 61.85
+    },
+    "c4": {
+     "lines_flagged_per_10k": 21.9,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 15.3
+    },
+    "cc_news": {
+     "lines_flagged_per_10k": 27.55,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 17.95
+    },
+    "gazeta_ru": {
+     "lines_flagged_per_10k": 2.35,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 1.7
+    }
+   },
+   "seconds": 2.6
+  },
+  "both": {
+   "real": {
+    "jigsaw": {
+     "obscene_caught_pct": 83.96,
+     "unlabelled_flagged_per_10k": 301.57,
+     "miss_causes_pct": {
+      "no_listed_word": 57.83,
+      "looks_obfuscated": 30.71,
+      "mild_or_insult_word": 11.35,
+      "ambiguous_word": 0.1
+     },
+     "counts": {
+      "obscene": 12140,
+      "unlabelled": 201081
+     },
+     "miss_examples": {}
+    },
+    "toxic_spans": {
+     "profane_spans_caught_pct": 50.78,
+     "censored_outside_annotations_pct": 22.19,
+     "counts": {
+      "profane_spans": 449
+     }
+    },
+    "conda": {
+     "toxic_tokens_caught_pct": 60.41,
+     "other_tokens_censored_per_10k": 50.71,
+     "counts": {
+      "toxic_tokens": 5764,
+      "other_tokens": 113193
+     }
+    }
+   },
+   "robustness": {
+    "noisyhate": {
+     "still_caught_when_disguised_pct": 75.23,
+     "flagged_only_when_disguised_per_10k": 32.52,
+     "counts": {
+      "pairs": 1339,
+      "plain_flagged": 109
+     }
+    },
+    "homoglyph_tweets": {
+     "still_caught_when_disguised_pct": 98.16,
+     "flagged_only_when_disguised_per_10k": 10.45,
+     "counts": {
+      "pairs": 29846,
+      "plain_flagged": 1139
+     }
+    },
+    "homoglyph_terms": {
+     "still_caught_when_disguised_pct": 84.76,
+     "flagged_only_when_disguised_per_10k": 4.3,
+     "counts": {
+      "pairs": 2433,
+      "plain_flagged": 105
+     }
+    },
+    "synthetic": {
+     "variants_caught_pct": 86.72,
+     "by_family_pct": {
+      "invisible_marks": 95.39,
+      "leet_symbols": 73.83,
+      "phonetic_misspellings": 96.37,
+      "separators_spacing": 86.76,
+      "unicode_lookalikes": 96.87
+     },
+     "benign_flagged_per_10k": 292.4,
+     "counts": {
+      "variants": 45793,
+      "benign": 684
+     },
+     "missed_examples": {}
+    }
+   },
+   "clean": {
+    "gutenberg": {
+     "lines_flagged_per_10k": 98.5,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 54.5
+    },
+    "wikitext": {
+     "lines_flagged_per_10k": 106.15,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 62.8
+    },
+    "c4": {
+     "lines_flagged_per_10k": 24.05,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 17.45
+    },
+    "cc_news": {
+     "lines_flagged_per_10k": 33.35,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 23.75
+    },
+    "gazeta_ru": {
+     "lines_flagged_per_10k": 2.45,
+     "counts": {
+      "lines": 200000
+     },
+     "flagged_beyond_default_per_10k": 1.8
+    }
+   },
+   "seconds": 2.7
+  }
+ }
+}
