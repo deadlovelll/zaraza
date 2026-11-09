@@ -26,6 +26,7 @@ file(COPY ${CMAKE_SOURCE_DIR}/src/data DESTINATION ${CMAKE_BINARY_DIR}/)
 file(COPY
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/profanity_wordslist.txt
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/ambiguous_wordslist.txt
+    ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/context_wordslist.txt
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/variant_wordslist.txt
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/glue_wordslist.txt
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/substitutions.txt
@@ -271,6 +272,7 @@ endif()
 install(FILES
     src/data/en/profanity_words/profanity_wordslist.txt
     src/data/en/profanity_words/ambiguous_wordslist.txt
+    src/data/en/profanity_words/context_wordslist.txt
     src/data/en/profanity_words/variant_wordslist.txt
     src/data/en/profanity_words/glue_wordslist.txt
     src/data/en/profanity_words/substitutions.txt

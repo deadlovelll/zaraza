@@ -208,6 +208,33 @@ TEST(ProfaneDetectorDictionaryTest, GluedWordsFound) {
     EXPECT_EQ(detector.censor("you go me"), "you go me");
 }
 
+TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsNeedContext) {
+    std::filesystem::path folder = std::filesystem::temp_directory_path();
+    std::ofstream(folder / "context_test_words.txt") << "fuck\n";
+    std::ofstream(folder / "context_test_ambiguous.txt") << "dick\n";
+    std::ofstream(folder / "context_test_context.txt") << "you\nsuck\n";
+    std::string words = (folder / "context_test_words.txt").string();
+    std::string ambiguous = (folder / "context_test_ambiguous.txt").string();
+    std::string context = (folder / "context_test_context.txt").string();
+    ProfaneDetector detector("", words, ambiguous, false, "", "", "", context);
+    ProfaneDetector deobfuscating("", words, ambiguous, true, "", "", substitutions, context);
+    for (const char* name : {"context_test_words.txt", "context_test_ambiguous.txt", "context_test_context.txt"}) {
+        std::filesystem::remove(folder / name);
+    }
+    EXPECT_EQ(detector.censor("moby dick"), "moby dick");
+    EXPECT_FALSE(detector.contains_profanity("moby dick"));
+    // two words before, one after, a main-list word counts too
+    EXPECT_EQ(detector.censor("you dick"), "you ****");
+    EXPECT_EQ(detector.censor("suck my dick"), "suck my ****");
+    EXPECT_EQ(detector.censor("dick you"), "**** you");
+    EXPECT_EQ(detector.censor("fuck dick"), "**** ****");
+    EXPECT_TRUE(detector.contains_profanity("you dick"));
+    EXPECT_EQ(detector.censor("you are a fine dick"), "you are a fine dick");
+    // masks open into ambiguous words too, with the same context rule
+    EXPECT_EQ(deobfuscating.censor("you d*ck"), "you ****");
+    EXPECT_EQ(deobfuscating.censor("moby d*ck"), "moby d*ck");
+}
+
 TEST(ProfaneDetectorDictionaryTest, ObfuscatedWordsAcrossStreamingBatchesFound) {
     ProfaneDetector detector = make_detector("shit\n", true);
     std::string tail;

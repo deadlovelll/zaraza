@@ -38,6 +38,9 @@ FILES = {
     "noisyhate/pairs.csv": HF + "NoisyHate/Noisy_Hate_Data/resolve/main/toxic%20detection%20model%20test%20set%20with%20perturbations.csv",
     "homoglyph/tweets.csv": HOMOGLYPH + "augmented_data_drops.csv",
     "homoglyph/real_world_terms.json": HOMOGLYPH + "real_world_terms_with_homoglyphs.json",
+    # hate and threats: functional tests (HateCheck, ACL 2021) and 39.6k scored comments (Measuring Hate Speech)
+    "hatecheck/test.csv": HF + "Paul/hatecheck/resolve/main/test.csv",
+    "mhs/measuring-hate-speech.parquet": HF + "ucberkeley-dlab/measuring-hate-speech/resolve/main/measuring-hate-speech.parquet",
     # word lists for the synthetic generators (the macOS /usr/share/dict files)
     "dict/web2": FREEBSD_DICT + "web2",
     "dict/propernames": FREEBSD_DICT + "propernames",

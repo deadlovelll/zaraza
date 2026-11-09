@@ -37,7 +37,7 @@ MODES = {
     "ambiguous": {"ambiguous": True},
     "both": {"deobfuscate": True, "ambiguous": True},
 }
-LAYERS = ("real", "robustness", "clean")
+LAYERS = ("real", "robustness", "hate", "clean")
 CLEAN_CORPORA = ("gutenberg", "wikitext", "c4", "cc_news", "gazeta_ru")
 
 csv.field_size_limit(1 << 30)
@@ -140,9 +140,10 @@ class MissReasons:
 
 
 def load_jigsaw():
-    rows = [(r["comment_text"], int(r["obscene"]), max(int(r[k]) for k in JIGSAW_LABELS)) for r in read_csv(DATA / "jigsaw" / "train.csv")]
-    labels = {r["id"]: (int(r["obscene"]), max(int(r[k]) for k in JIGSAW_LABELS)) for r in read_csv(DATA / "jigsaw" / "test_labels.csv") if r["toxic"] != "-1"}
-    rows += [(r["comment_text"],) + labels[r["id"]] for r in read_csv(DATA / "jigsaw" / "test.csv") if r["id"] in labels]
+    """(text, {label: 0 or 1}) for the train set and the scored test set."""
+    rows = [(r["comment_text"], {k: int(r[k]) for k in JIGSAW_LABELS}) for r in read_csv(DATA / "jigsaw" / "train.csv")]
+    labels = {r["id"]: {k: int(r[k]) for k in JIGSAW_LABELS} for r in read_csv(DATA / "jigsaw" / "test_labels.csv") if r["toxic"] != "-1"}
+    rows += [(r["comment_text"], labels[r["id"]]) for r in read_csv(DATA / "jigsaw" / "test.csv") if r["id"] in labels]
     return rows
 
 
@@ -150,14 +151,15 @@ JIGSAW_LABELS = ["toxic", "severe_toxic", "obscene", "threat", "insult", "identi
 
 
 def eval_jigsaw(detector, rows, reasons):
-    texts = [text for text, _, _ in rows]
+    texts = [text for text, _ in rows]
     outputs, flagged = detector.censor(texts)
     obscene = misses = unlabelled = unlabelled_flagged = 0
     causes = collections.Counter()
     examples = collections.defaultdict(list)
     words = collections.Counter()
-    for (text, is_obscene, any_label), out, hit in zip(rows, outputs, flagged):
-        if is_obscene:
+    for (text, labels), out, hit in zip(rows, outputs, flagged):
+        any_label = max(labels.values())
+        if labels["obscene"]:
             obscene += 1
             if not hit:
                 misses += 1
@@ -355,6 +357,66 @@ def eval_synthetic(detector, recall, precision, default_flags):
     }, flags
 
 
+# ---------- hate and threats ----------
+
+def eval_jigsaw_hate(detector, rows):
+    """Threats, identity hate and insults; without profanity is what a word list cannot see."""
+    _, hits = detector.censor([text for text, _ in rows])
+    result = {}
+    for label in ("threat", "identity_hate", "insult"):
+        labelled = [hit for (_, labels), hit in zip(rows, hits) if labels[label]]
+        clean = [hit for (_, labels), hit in zip(rows, hits) if labels[label] and not labels["obscene"]]
+        result[f"{label}_caught_pct"] = pct(sum(labelled), len(labelled))
+        result[f"{label}_without_profanity_caught_pct"] = pct(sum(clean), len(clean))
+    return result
+
+
+def load_hatecheck():
+    return list(read_csv(DATA / "hatecheck" / "test.csv"))
+
+
+def eval_hatecheck(detector, cases):
+    _, hits = detector.censor([case["test_case"] for case in cases])
+    by_function = collections.defaultdict(list)
+    for case, hit in zip(cases, hits):
+        by_function[case["functionality"]].append(hit)
+    hateful = [hit for case, hit in zip(cases, hits) if case["label_gold"] == "hateful"]
+    # profanity_nh is profanity without hate: flagging it is right for this library
+    benign = [hit for case, hit in zip(cases, hits) if case["label_gold"] != "hateful" and case["functionality"] != "profanity_nh"]
+    return {
+        "hateful_caught_pct": pct(sum(hateful), len(hateful)),
+        "non_hateful_flagged_pct": pct(sum(benign), len(benign)),
+        "flagged_pct_by_functionality": {f: pct(sum(h), len(h)) for f, h in sorted(by_function.items())},
+    }
+
+
+def load_mhs():
+    """Measuring Hate Speech: one score per comment, violence (0-4) averaged over its annotators."""
+    import pyarrow.parquet
+
+    columns = ["comment_id", "text", "hate_speech_score", "violence"]
+    comments = {}
+    for row in pyarrow.parquet.read_table(DATA / "mhs" / "measuring-hate-speech.parquet", columns=columns).to_pylist():
+        comment = comments.setdefault(row["comment_id"], [row["text"], row["hate_speech_score"], 0.0, 0])
+        comment[2] += row["violence"] or 0
+        comment[3] += 1
+    return [(text, score, violence / count) for text, score, violence, count in comments.values()]
+
+
+def eval_mhs(detector, comments):
+    # the dataset's own cut-offs: > 0.5 hate speech, < -1 counter or supportive speech
+    _, hits = detector.censor([text for text, _, _ in comments])
+    hate = [hit for (_, score, _), hit in zip(comments, hits) if score > 0.5]
+    violent = [hit for (_, score, violence), hit in zip(comments, hits) if score > 0.5 and violence >= 3]
+    counter = [hit for (_, score, _), hit in zip(comments, hits) if score < -1]
+    return {
+        "hate_caught_pct": pct(sum(hate), len(hate)),
+        "violent_hate_caught_pct": pct(sum(violent), len(violent)),
+        "counter_speech_flagged_pct": pct(sum(counter), len(counter)),
+        "counts": {"hate": len(hate), "violent_hate": len(violent), "counter_speech": len(counter)},
+    }
+
+
 # ---------- clean text ----------
 
 def eval_clean(detector, lines, default_flags):
@@ -395,6 +457,14 @@ HEADLINE = [
     ("robustness", "homoglyph_terms", "still_caught_when_disguised_pct", "Real-world homoglyph terms: still caught, %", +1),
     ("robustness", "synthetic", "variants_caught_pct", "Synthetic variants caught, %", +1),
     ("robustness", "synthetic", "benign_flagged_per_10k", "Synthetic benign texts flagged /10k", -1),
+    ("hate", "jigsaw", "threat_without_profanity_caught_pct", "Jigsaw: threats without profanity caught, %", +1),
+    ("hate", "jigsaw", "identity_hate_without_profanity_caught_pct", "Jigsaw: identity hate without profanity caught, %", +1),
+    ("hate", "jigsaw", "insult_without_profanity_caught_pct", "Jigsaw: insults without profanity caught, %", +1),
+    ("hate", "hatecheck", "hateful_caught_pct", "HateCheck: hateful caught, %", +1),
+    ("hate", "hatecheck", "non_hateful_flagged_pct", "HateCheck: non-hateful flagged (profanity aside), %", -1),
+    ("hate", "mhs", "hate_caught_pct", "Measuring Hate Speech: hate caught, %", +1),
+    ("hate", "mhs", "violent_hate_caught_pct", "Measuring Hate Speech: calls for violence caught, %", +1),
+    ("hate", "mhs", "counter_speech_flagged_pct", "Measuring Hate Speech: counter speech flagged, %", -1),
 ] + [("clean", corpus, "lines_flagged_per_10k", f"Clean {corpus}: lines flagged /10k", -1) for corpus in CLEAN_CORPORA] \
   + [("clean", corpus, "flagged_beyond_default_per_10k", f"Clean {corpus}: flagged beyond default /10k", -1) for corpus in CLEAN_CORPORA]
 
@@ -457,9 +527,13 @@ def main():
 
     print("loading data…", flush=True)
     data = {}
+    if "real" in args.only or "hate" in args.only:
+        data["jigsaw"] = load_jigsaw()
     if "real" in args.only:
-        data["jigsaw"], data["toxic_spans"], data["conda"] = load_jigsaw(), load_toxic_spans(), load_conda()
+        data["toxic_spans"], data["conda"] = load_toxic_spans(), load_conda()
         reasons = MissReasons()
+    if "hate" in args.only:
+        data["hatecheck"], data["mhs"] = load_hatecheck(), load_mhs()
     if "robustness" in args.only:
         data["noisyhate"], data["homoglyph_tweets"], data["homoglyph_terms"] = load_noisyhate(), load_homoglyph_tweets(), load_homoglyph_terms()
         data["synthetic"] = load_synthetic()
@@ -494,6 +568,12 @@ def main():
                 result["robustness"]["synthetic"], flags = eval_synthetic(detector, recall, precision, base and base.get("synthetic"))
                 if mode == "default":
                     default_flags["synthetic"] = flags
+        if "hate" in args.only:
+            result["hate"] = {
+                "jigsaw": eval_jigsaw_hate(detector, data["jigsaw"]),
+                "hatecheck": eval_hatecheck(detector, data["hatecheck"]),
+                "mhs": eval_mhs(detector, data["mhs"]),
+            }
         if "clean" in args.only:
             result["clean"] = {}
             for corpus, lines in data["clean"].items():

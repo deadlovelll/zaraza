@@ -46,12 +46,13 @@ Every hidden character becomes *. Censoring releases the GIL.
                     }
                     return std::make_unique<ProfaneDetector>(lang, custom_dictionary, "", deobfuscate, "", "", substitutions);
                 }
-                std::string ambiguous_dictionary = ambiguous ? (data / "ambiguous_wordslist.txt").string() : "";
+                // Without ambiguous the ambiguous words still count next to a context word: you dick
+                std::string context_dictionary = ambiguous ? "" : (data / "context_wordslist.txt").string();
                 std::string variant_dictionary = deobfuscate ? (data / "variant_wordslist.txt").string() : "";
                 std::string glue_dictionary = deobfuscate ? (data / "glue_wordslist.txt").string() : "";
                 return std::make_unique<ProfaneDetector>(
-                    lang, (data / "profanity_wordslist.txt").string(), ambiguous_dictionary, deobfuscate, variant_dictionary,
-                    glue_dictionary, substitutions
+                    lang, (data / "profanity_wordslist.txt").string(), (data / "ambiguous_wordslist.txt").string(), deobfuscate,
+                    variant_dictionary, glue_dictionary, substitutions, context_dictionary
                 );
             }),
             py::arg("lang") = "en",
@@ -65,8 +66,9 @@ Args:
     custom_dictionary: Path to your own word list, one word or
         phrase per line. When set, it replaces the bundled list and
         lang is ignored.
-    ambiguous: Also hide words that are often harmless, such as
-        "dick" in "Moby Dick". Off by default.
+    ambiguous: Hide words that are often harmless, such as "dick" in
+        "Moby Dick", everywhere. Off by default: then they are hidden
+        only next to a word like you, your or suck ("you dick").
     deobfuscate: Also find disguised spellings such as sh1t, f*ck,
         a$$hole, fuuuck, phuck, fцck, f u c k, fu ck and fuckyou. Off by
         default: it makes the search about three times as slow.

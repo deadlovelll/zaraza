@@ -12,6 +12,8 @@
 struct Match {
     std::size_t length;
     std::size_t spaces;
+    // An ambiguous word: counts only next to a context word (you dick, not Moby Dick)
+    bool contextual = false;
 };
 
 inline constexpr std::string_view alphabet = " 0123456789abcdefghijklmnopqrstuvwxyz";

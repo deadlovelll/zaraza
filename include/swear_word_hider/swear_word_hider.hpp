@@ -5,6 +5,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <vector>
 
 #include "node/node.hpp"
@@ -28,7 +29,15 @@ public:
         std::span<char> text,
         const std::vector<SourceSpan>& spans
     );
+    // Words that make an ambiguous word count next to them: the context list and the main list
+    std::unordered_set<std::string> context_words;
 private:
+    bool in_context(
+        const std::string& text,
+        const std::vector<Token>& tokens,
+        std::size_t first,
+        std::size_t last
+    );
     std::uint32_t next_node(const Trie& trie, std::uint32_t node, char32_t ch);
     std::size_t matched_tokens(
         const std::string& text,

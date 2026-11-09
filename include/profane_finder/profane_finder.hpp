@@ -27,9 +27,14 @@ public:
         bool deobfuscate,
         const std::string& variant_dictionary,
         const std::string& glue_dictionary,
-        const std::string& substitutions
+        const std::string& substitutions,
+        const std::string& context_dictionary
     ) : deobfuscate(deobfuscate), unicode_normalizer(deobfuscate) {
         censor_words_loader.load_censor_words(lang, custom_dictionary);
+        std::unordered_set<std::string> listed;
+        if (!context_dictionary.empty()) {
+            listed = censor_words_loader.get_censor_words();
+        }
         if (!substitutions.empty()) {
             deobfuscator.load_substitutions(substitutions);
         }
@@ -39,11 +44,24 @@ public:
         if (!ambiguous_dictionary.empty()) {
             censor_words_loader.load_file(ambiguous_dictionary);
         }
+        // With a context list the ambiguous words count only next to a context or main-list word
+        std::unordered_set<std::string> contextual;
+        if (!context_dictionary.empty()) {
+            for (const std::string& word : censor_words_loader.get_censor_words()) {
+                if (!listed.contains(word)) {
+                    contextual.insert(word);
+                }
+            }
+            CensorWordsLoader context_loader;
+            context_loader.load_file(context_dictionary);
+            swear_word_hider.context_words = context_loader.get_censor_words();
+            swear_word_hider.context_words.insert(listed.begin(), listed.end());
+        }
         if (!variant_dictionary.empty()) {
             censor_words_loader.load_file(variant_dictionary);
         }
         std::unordered_set<std::string> words = censor_words_loader.get_censor_words();
-        TrieLoader trie_loader(words);
+        TrieLoader trie_loader(words, contextual);
         this->trie = trie_loader.get_trie();
     }
     std::vector<SourceSpan> find_spans(std::string_view text, tf::Executor* executor);

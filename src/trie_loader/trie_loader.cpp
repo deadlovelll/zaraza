@@ -35,7 +35,7 @@ void TrieLoader::add_columns() {
 }
 
 // Loads all profane words from set into trie
-void TrieLoader::add_words(const std::unordered_set<std::string>& words) {
+void TrieLoader::add_words(const std::unordered_set<std::string>& words, const std::unordered_set<std::string>& contextual) {
     for (const std::string& word: words) {
         if (word.size() <= 1) continue;
         std::uint32_t node = 0;
@@ -66,7 +66,7 @@ void TrieLoader::add_words(const std::unordered_set<std::string>& words) {
         }
         // Mark the end of word
         std::size_t spaces = static_cast<std::size_t>(std::count(word.begin(), word.end(), ' '));
-        nodes[node].matches.push_back({word.size(), spaces});
+        nodes[node].matches.push_back({word.size(), spaces, contextual.contains(word)});
         max_spaces = std::max(max_spaces, spaces);
     }
 }

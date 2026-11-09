@@ -25,8 +25,12 @@ public:
         bool deobfuscate = false,
         const std::string& variant_dictionary = "",
         const std::string& glue_dictionary = "",
-        const std::string& substitutions = ""
-    ) : profane_finder(lang, custom_dictionary, ambiguous_dictionary, deobfuscate, variant_dictionary, glue_dictionary, substitutions) {}
+        const std::string& substitutions = "",
+        const std::string& context_dictionary = ""
+    ) : profane_finder(
+        lang, custom_dictionary, ambiguous_dictionary, deobfuscate, variant_dictionary, glue_dictionary, substitutions,
+        context_dictionary
+    ) {}
     std::string censor(std::string_view text);
     bool censor(std::string_view text, std::string& censored);
     std::size_t censor_inplace(std::span<char> text);

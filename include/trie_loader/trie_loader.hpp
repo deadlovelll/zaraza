@@ -11,12 +11,12 @@
 
 class TrieLoader {
 public:
-    TrieLoader(const std::unordered_set<std::string>& words)
+    TrieLoader(const std::unordered_set<std::string>& words, const std::unordered_set<std::string>& contextual = {})
         : nodes(1), filter(words)
     {
         nodes.reserve(count_nodes(words));
         add_columns();
-        add_words(words);
+        add_words(words, contextual);
         build();
     }
     Trie get_trie();
@@ -27,7 +27,7 @@ private:
     WordFilter filter;
     std::size_t count_nodes(const std::unordered_set<std::string>& words);
     void add_columns();
-    void add_words(const std::unordered_set<std::string>& words);
+    void add_words(const std::unordered_set<std::string>& words, const std::unordered_set<std::string>& contextual);
     void build();
     std::uint8_t column(char32_t ch);
     std::uint32_t child(std::uint32_t node, char32_t ch);

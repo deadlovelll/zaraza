@@ -62,6 +62,9 @@ void SwearWordHider::find_profane_tokens(
                     continue;
                 }
                 matched = std::max<std::size_t>(matched, 1);
+                if (match.contextual && !in_context(text, tokens, k + 1 - matched, k)) {
+                    continue;
+                }
                 while (
                     !search.profane_tokens.empty()
                     && search.profane_tokens.back().start >=
@@ -163,6 +166,22 @@ std::size_t SwearWordHider::matched_tokens(
         }
     }
     return length == match.length ? spaces + 1 : 0;
+}
+
+// A context word among the two words before or the one after: you dick, suck my dick, not Moby Dick.
+// shortcut: words outside the current batch (128 KiB) are not seen; a word on a batch edge loses its context
+bool SwearWordHider::in_context(
+    const std::string& text,
+    const std::vector<Token>& tokens,
+    std::size_t first,
+    std::size_t last
+) {
+    for (std::size_t k = first >= 2 ? first - 2 : 0; k <= last + 1 && k < tokens.size(); ++k) {
+        if ((k < first || k > last) && context_words.contains(text.substr(tokens[k].start, tokens[k].end - tokens[k].start))) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // a f u c k: spaced letters took the article in, so the word starts after it
