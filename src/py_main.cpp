@@ -65,8 +65,9 @@ Every hidden character becomes *. Censoring releases the GIL.
 Args:
     lang: Language of the bundled word list.
     custom_dictionary: Path to your own word list, one word or
-        phrase per line. When set, it replaces the bundled list and
-        lang is ignored.
+        phrase per line; {a|b} spells alternatives, so
+        {i will|i'll} kill {you|u} is four phrases. When set, it
+        replaces the bundled list and lang is ignored.
     ambiguous: Hide words that are often harmless, such as "dick" in
         "Moby Dick", everywhere. Off by default: then they are hidden
         only next to a word like you, your or suck ("you dick").

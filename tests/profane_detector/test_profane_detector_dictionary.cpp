@@ -191,6 +191,14 @@ TEST(ProfaneDetectorDictionaryTest, VariantDictionaryLoaded) {
     EXPECT_EQ(detector.censor("phuck fuck"), "***** ****");
 }
 
+TEST(ProfaneDetectorDictionaryTest, BracesSpellEveryAlternative) {
+    ProfaneDetector detector = make_detector("{i will|i'll} {kill|stab} {you|u}\nfoo{bar|}\n");
+    EXPECT_EQ(detector.censor("i'll stab u"), "i'll **** u");
+    EXPECT_EQ(detector.censor("i will kill you"), "i **** **** ***");
+    EXPECT_EQ(detector.censor("i will hug you"), "i will hug you");
+    EXPECT_EQ(detector.censor("foo foobar"), "*** ******");
+}
+
 TEST(ProfaneDetectorDictionaryTest, PhrasesKeepCommonWordsVisible) {
     std::filesystem::path words = std::filesystem::temp_directory_path() / "phrase_test_words.txt";
     std::filesystem::path common = std::filesystem::temp_directory_path() / "phrase_test_common.txt";
