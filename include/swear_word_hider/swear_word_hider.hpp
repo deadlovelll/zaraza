@@ -31,6 +31,8 @@ public:
     );
     // Words that make an ambiguous word count next to them: the context list and the main list
     std::unordered_set<std::string> context_words;
+    // Words a hidden phrase leaves visible: i will **** you
+    std::unordered_set<std::string> common_words;
 private:
     bool in_context(
         const std::string& text,

@@ -11,7 +11,6 @@
 
 #include "node/node.hpp"
 #include "token/token.hpp"
-#include "word_filter/word_filter.hpp"
 
 // Opt-in decoding of disguised spellings (sh1t, f*ck, fцck, fuckyou, fu ck): rewrites the normalized text in place,
 // same length, so the matcher finds the dictionary word
@@ -28,6 +27,8 @@ public:
         const std::unordered_set<std::string>& swear_words,
         std::unordered_map<std::string, std::size_t> ranks
     );
+    // Words of the context list, decoded like swear words but never hidden
+    Trie context_trie;
 private:
     // From the substitutions file: one character (1 -> il1, и -> n), the same next to upside-down letters (n -> un),
     // upside-down letters, several ASCII characters (|_| -> u, longest first)
@@ -48,7 +49,7 @@ private:
     std::unordered_set<std::string> main_swear_words;
     Trie glue_trie;
     std::unordered_map<std::string, std::size_t> glue_ranks;
-    WordFilter glue_filter;
+    std::unordered_set<std::string> glue_words;
     std::vector<std::uint64_t> glue_grams;
     std::vector<std::uint32_t> glue_short_words;
 
@@ -102,9 +103,9 @@ private:
     );
     bool may_be_glued(const std::string& text, const Token& token);
     bool decode_glued(std::string& text, Token& token);
-    bool has_gram(std::uint32_t gram, std::uint64_t multiplier);
+    bool has_gram(std::uint64_t gram, std::uint64_t multiplier);
     bool is_short_swear_word(std::uint32_t gram);
-    void add_gram(std::uint32_t gram, std::uint64_t multiplier);
+    void add_gram(std::uint64_t gram, std::uint64_t multiplier);
     bool is_glue(
         const std::string& text,
         std::size_t from,

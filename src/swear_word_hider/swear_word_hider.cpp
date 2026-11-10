@@ -72,7 +72,19 @@ void SwearWordHider::find_profane_tokens(
                 ) {
                     search.profane_tokens.pop_back();
                 }
+                // A phrase hides all but its one- and two-letter and common words, if anything is left: i will **** you
+                auto common = [&](std::size_t m) {
+                    return tokens[m].end - tokens[m].start <= 2
+                        || common_words.contains(text.substr(tokens[m].start, tokens[m].end - tokens[m].start));
+                };
+                std::size_t rare = 0;
+                for (std::size_t m = k + 1 - matched; matched > 1 && m <= k; ++m) {
+                    rare += common(m) ? 0 : 1;
+                }
                 for (std::size_t m = k + 1 - matched; m <= k; ++m) {
+                    if (rare > 0 && common(m)) {
+                        continue;
+                    }
                     std::size_t start = tokens[m].start + (m == k ? skipped : 0);
                     search.profane_tokens.push_back({search.dropped + start, search.dropped + tokens[m].end, tokens[m].separator});
                 }
@@ -177,15 +189,22 @@ bool SwearWordHider::in_context(
     std::size_t first,
     std::size_t last
 ) {
-    for (std::size_t k = first, words = 0; k > 0 && words < 2;) {
-        --k;
+    // A decoded or spaced word counts too: y*ou, y o u
+    auto word_at = [&](std::size_t k) {
         std::string word = text.substr(tokens[k].start, tokens[k].end - tokens[k].start);
+        if (tokens[k].separator != '\0') {
+            std::erase(word, tokens[k].separator);
+        }
+        return word;
+    };
+    for (std::size_t k = first, words = 0; k > 0 && words < 2;) {
+        std::string word = word_at(--k);
         if (context_words.contains(word)) {
             return true;
         }
         words += word.size() > 2;
     }
-    return last + 1 < tokens.size() && context_words.contains(text.substr(tokens[last + 1].start, tokens[last + 1].end - tokens[last + 1].start));
+    return last + 1 < tokens.size() && context_words.contains(word_at(last + 1));
 }
 
 // a f u c k: spaced letters took the article in, so the word starts after it

@@ -49,7 +49,8 @@ Every hidden character becomes *. Censoring releases the GIL.
                 // Without ambiguous the ambiguous words still count next to a context word: you dick
                 std::string context_dictionary = ambiguous ? "" : (data / "context_wordslist.txt").string();
                 std::string variant_dictionary = deobfuscate ? (data / "variant_wordslist.txt").string() : "";
-                std::string glue_dictionary = deobfuscate ? (data / "glue_wordslist.txt").string() : "";
+                // Glued words for deobfuscate; its most common words also stay visible in hidden phrases
+                std::string glue_dictionary = (data / "glue_wordslist.txt").string();
                 return std::make_unique<ProfaneDetector>(
                     lang, (data / "profanity_wordslist.txt").string(), (data / "ambiguous_wordslist.txt").string(), deobfuscate,
                     variant_dictionary, glue_dictionary, substitutions, context_dictionary

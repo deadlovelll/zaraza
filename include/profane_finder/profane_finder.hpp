@@ -4,7 +4,9 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "censor_words_loader/censor_words_loader.hpp"
@@ -39,7 +41,17 @@ public:
             deobfuscator.load_substitutions(substitutions);
         }
         if (!glue_dictionary.empty()) {
-            deobfuscator.load_glue_words(censor_words_loader.get_censor_words(), censor_words_loader.load_ranks(glue_dictionary));
+            std::unordered_map<std::string, std::size_t> ranks = censor_words_loader.load_ranks(glue_dictionary);
+            // The list starts with the most common words: you, will, the
+            const std::size_t common_words = 150;
+            for (const std::pair<const std::string, std::size_t>& word : ranks) {
+                if (word.second < common_words) {
+                    swear_word_hider.common_words.insert(word.first);
+                }
+            }
+            if (deobfuscate) {
+                deobfuscator.load_glue_words(censor_words_loader.get_censor_words(), std::move(ranks));
+            }
         }
         if (!ambiguous_dictionary.empty()) {
             censor_words_loader.load_file(ambiguous_dictionary);
@@ -55,6 +67,9 @@ public:
             CensorWordsLoader context_loader;
             context_loader.load_file(context_dictionary);
             swear_word_hider.context_words = context_loader.get_censor_words();
+            if (deobfuscate) {
+                deobfuscator.context_trie = TrieLoader(context_loader.get_censor_words()).get_trie();
+            }
             swear_word_hider.context_words.insert(listed.begin(), listed.end());
         }
         if (!variant_dictionary.empty()) {

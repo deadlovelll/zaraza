@@ -11,7 +11,7 @@ requires-python = ">=3.9"
 build.targets = ["zaraza"]
 
 [tool.cibuildwheel]
-test-command = "python -c \"import zaraza; assert zaraza.ProfaneDetector().censor('you fuck off') == 'you **** ***'\""
+test-command = "python -c \"import zaraza; assert zaraza.ProfaneDetector().censor('you fuck off') == 'you **** off'\""
 
 [tool.cibuildwheel.macos]
 archs = ["x86_64", "arm64"]

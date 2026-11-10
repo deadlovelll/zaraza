@@ -113,7 +113,10 @@ void Deobfuscator::decode(
         std::size_t to = last;
         std::size_t merged_start = start;
         std::size_t merged_end = end;
-        bool found = tokens[i].separator != ' ' && (decode_chunk(text, start, end, trie) || decode_reversed(text, start, end, trie));
+        // A context word in lookalike letters too, so чσu dick counts like you dick
+        bool found = tokens[i].separator != ' ' && (decode_chunk(text, start, end, trie) || decode_reversed(text, start, end, trie)
+            || (!context_trie.nodes.empty() && std::any_of(text.begin() + start, text.begin() + end, [](char c) { return (c & 0x80) != 0; })
+                && decode_chunk(text, start, end, context_trie)));
         if (!found && tokens[i].separator != ' ' && (start < tokens[i].start || end > tokens[last].end)) {
             merged_start = tokens[i].start;
             merged_end = tokens[last].end;
@@ -188,14 +191,6 @@ bool Deobfuscator::is_split_word(const std::string& text, const Token& left, con
     ) {
         return false;
     }
-    bool left_known = left.end - left.start == 1 || glue_filter.may_contain(text, left);
-    bool right_known = right.end - right.start == 1 || glue_filter.may_contain(text, right);
-    if (
-        (left_known && right_known) || main_swear_words.contains(text.substr(left.start, left.end - left.start))
-        || main_swear_words.contains(text.substr(right.start, right.end - right.start))
-    ) {
-        return false;
-    }
     std::uint32_t node = 0;
     for (std::size_t pos = left.start; pos < right.end; ++pos) {
         if (pos == left.end) {
@@ -203,7 +198,13 @@ bool Deobfuscator::is_split_word(const std::string& text, const Token& left, con
         }
         node = next_node(glue_trie, node, static_cast<char32_t>(static_cast<unsigned char>(text[pos])));
     }
-    return ends_word(glue_trie, node, length);
+    if (!ends_word(glue_trie, node, length)) {
+        return false;
+    }
+    bool left_known = left.end - left.start == 1 || glue_words.contains(text.substr(left.start, left.end - left.start));
+    bool right_known = right.end - right.start == 1 || glue_words.contains(text.substr(right.start, right.end - right.start));
+    return !(left_known && right_known) && !main_swear_words.contains(text.substr(left.start, left.end - left.start))
+        && !main_swear_words.contains(text.substr(right.start, right.end - right.start));
 }
 
 // Words split by spaces or symbols: single letters with the same gap (f..u..c..k, f\nu\nc\nk, f . u . c . k), or two
@@ -280,19 +281,15 @@ void Deobfuscator::load_glue_words(
 ) {
     main_swear_words = swear_words;
     glue_trie = TrieLoader(swear_words).get_trie();
-    std::unordered_set<std::string> listed;
     for (const std::pair<const std::string, std::size_t>& word : ranks) {
-        listed.insert(word.first);
+        glue_words.insert(word.first);
         if (word.second < glue_joiners) {
             glue_ranks.insert(word);
         }
     }
-    glue_filter = WordFilter(listed);
-    // Edges many words share (fucking ends like thinking) would let common words through
-    const std::size_t max_shared_edges = 5;
     std::unordered_map<std::uint32_t, std::size_t> firsts;
     std::unordered_map<std::uint32_t, std::size_t> lasts;
-    for (const std::string& word : listed) {
+    for (const std::string& word : glue_words) {
         std::uint32_t first = 0;
         std::uint32_t last = 0;
         if (word.size() >= 4) {
@@ -302,36 +299,40 @@ void Deobfuscator::load_glue_words(
             ++lasts[last];
         }
     }
+    // An edge many common words share (fucking ends like thinking) takes 6 bytes, so only nigger lets younigger in
+    const std::size_t max_shared_edges = 5;
     const std::size_t gram_words = 1024;
     glue_grams.assign(gram_words, 0);
     for (const std::string& word : main_swear_words) {
         if (word.size() < 3 || word.find(' ') != std::string::npos) {
             continue;
         }
-        std::uint32_t first = 0;
-        std::uint32_t last = 0;
+        std::uint64_t first = 0;
+        std::uint64_t last = 0;
         if (word.size() == 3) {
             std::memcpy(&first, word.data(), 3);
-            glue_short_words.push_back(first);
+            glue_short_words.push_back(static_cast<std::uint32_t>(first));
             continue;
         }
         std::memcpy(&first, word.data(), 4);
         std::memcpy(&last, word.data() + word.size() - 4, 4);
-        if (firsts[first] <= max_shared_edges) {
-            add_gram(first, glue_first_multiplier);
+        if (firsts[static_cast<std::uint32_t>(first)] > max_shared_edges && word.size() >= 6) {
+            std::memcpy(&first, word.data(), 6);
         }
-        if (lasts[last] <= max_shared_edges) {
-            add_gram(last, glue_last_multiplier);
+        if (lasts[static_cast<std::uint32_t>(last)] > max_shared_edges && word.size() >= 6) {
+            std::memcpy(&last, word.data() + word.size() - 6, 6);
         }
+        add_gram(first, glue_first_multiplier);
+        add_gram(last, glue_last_multiplier);
     }
 }
 
-void Deobfuscator::add_gram(std::uint32_t gram, std::uint64_t multiplier) {
+void Deobfuscator::add_gram(std::uint64_t gram, std::uint64_t multiplier) {
     std::uint64_t bit = (gram * multiplier) >> 48;
     glue_grams[bit / 64] |= std::uint64_t{1} << (bit % 64);
 }
 
-bool Deobfuscator::has_gram(std::uint32_t gram, std::uint64_t multiplier) {
+bool Deobfuscator::has_gram(std::uint64_t gram, std::uint64_t multiplier) {
     std::uint64_t bit = (gram * multiplier) >> 48;
     return (glue_grams[bit / 64] >> (bit % 64) & 1) != 0;
 }
@@ -355,10 +356,17 @@ bool Deobfuscator::may_be_glued(const std::string& text, const Token& token) {
     }
     std::uint32_t first = 0;
     std::uint32_t last = 0;
+    std::uint64_t first_long = 0;
+    std::uint64_t last_long = 0;
     std::memcpy(&first, text.data() + token.start, 4);
     std::memcpy(&last, text.data() + token.end - 4, 4);
+    if (length >= 6) {
+        std::memcpy(&first_long, text.data() + token.start, 6);
+        std::memcpy(&last_long, text.data() + token.end - 6, 6);
+    }
     return ((first | last) & 0x80808080) == 0
         && (has_gram(first, glue_first_multiplier) || has_gram(last, glue_last_multiplier)
+            || (length >= 6 && (has_gram(first_long, glue_first_multiplier) || has_gram(last_long, glue_last_multiplier)))
             || is_short_swear_word(first & 0xFFFFFF) || is_short_swear_word(last >> 8));
 }
 
@@ -369,10 +377,6 @@ bool Deobfuscator::decode_glued(std::string& text, Token& token) {
     const std::size_t short_word = 4;
     const std::size_t short_joiners = 300;
     std::size_t length = token.end - token.start;
-    // Common words only are no glued swear word: #NewsHits
-    if (glue_filter.may_contain(text, token) || is_glue(text, token.start, token.end, glue_joiners, false)) {
-        return false;
-    }
     std::uint32_t node = 0;
     for (std::size_t pos = token.start; pos < token.end; ++pos) {
         node = next_node(glue_trie, node, static_cast<char32_t>(text[pos]));
@@ -381,9 +385,17 @@ bool Deobfuscator::decode_glued(std::string& text, Token& token) {
             if (match.spaces != 0 || match.length < min_word || match.length == length) {
                 continue;
             }
+            // A known word is no glued swear word (classic); checked only once a swear word is inside
+            if (glue_words.contains(text.substr(token.start, length))) {
+                return false;
+            }
             std::size_t limit = match.length >= short_word ? glue_joiners : short_joiners;
             if (!is_glue(text, token.start, start, limit, true) || !is_glue(text, pos + 1, token.end, limit, true)) {
                 continue;
+            }
+            // Common words only are no glued swear word either: #NewsHits
+            if (is_glue(text, token.start, token.end, glue_joiners, false)) {
+                return false;
             }
             text.replace(token.start, start - token.start, start - token.start, '*');
             text.replace(pos + 1, token.end - pos - 1, token.end - pos - 1, '*');

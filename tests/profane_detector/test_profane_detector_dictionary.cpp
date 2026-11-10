@@ -107,7 +107,7 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsNeedTheirList) {
 TEST(ProfaneDetectorDictionaryTest, PhraseAcrossBatchBoundaryFound) {
     ProfaneDetector detector = make_detector("son of a bitch\n");
     std::string padding(65530, 'x');
-    EXPECT_EQ(detector.censor(padding + " son of a bitch"), padding + " *** ** * *****");
+    EXPECT_EQ(detector.censor(padding + " son of a bitch"), padding + " *** of a *****");
     EXPECT_TRUE(detector.contains_profanity(padding + " son of a bitch"));
 }
 
@@ -155,7 +155,7 @@ TEST(ProfaneDetectorDictionaryTest, ObfuscatedWordsFound) {
     EXPECT_EQ(detector.censor("f*ck f**k sh** f***ing f-ck f?ck"), "**** **** **** ******* **** ****");
     EXPECT_EQ(detector.censor("f.u_ck s.h.1.t sh*t...this"), "****** ******* ****...this");
     EXPECT_EQ(detector.censor("fuuuuck shiiit fuuck shiit"), "******* ****** ***** *****");
-    EXPECT_EQ(detector.censor("son of a b1tch"), "*** ** * *****");
+    EXPECT_EQ(detector.censor("son of a b1tch"), "*** of a *****");
     EXPECT_EQ(detector.censor("ѧss fuckєd fц(k"), "*** ****** ****");
     EXPECT_EQ(detector.censor("fцck"), "****");
     EXPECT_EQ(detector.censor("f..u..c..k f\nu\nc\nk"), "********** *******");
@@ -189,6 +189,21 @@ TEST(ProfaneDetectorDictionaryTest, VariantDictionaryLoaded) {
     std::filesystem::remove(words);
     std::filesystem::remove(variants);
     EXPECT_EQ(detector.censor("phuck fuck"), "***** ****");
+}
+
+TEST(ProfaneDetectorDictionaryTest, PhrasesKeepCommonWordsVisible) {
+    std::filesystem::path words = std::filesystem::temp_directory_path() / "phrase_test_words.txt";
+    std::filesystem::path common = std::filesystem::temp_directory_path() / "phrase_test_common.txt";
+    std::ofstream(words) << "fuck you\ni will kill you\nyou stupid\nyou will\n";
+    std::ofstream(common) << "you\nwill\n";
+    ProfaneDetector detector("", words.string(), "", false, "", common.string());
+    std::filesystem::remove(words);
+    std::filesystem::remove(common);
+    EXPECT_EQ(detector.censor("fuck you"), "**** you");
+    EXPECT_EQ(detector.censor("i will kill you"), "i will **** you");
+    EXPECT_EQ(detector.censor("you stupid"), "you ******");
+    // nothing but common words: all of it
+    EXPECT_EQ(detector.censor("you will"), "*** ****");
 }
 
 TEST(ProfaneDetectorDictionaryTest, GluedWordsFound) {
@@ -236,6 +251,9 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsNeedContext) {
     // masks open into ambiguous words too, with the same context rule
     EXPECT_EQ(deobfuscating.censor("you d*ck"), "you ****");
     EXPECT_EQ(deobfuscating.censor("moby d*ck"), "moby d*ck");
+    // a disguised or spaced context word counts too
+    EXPECT_EQ(deobfuscating.censor("чou dick"), "чou ****");
+    EXPECT_EQ(deobfuscating.censor("y o u dick"), "y o u ****");
 }
 
 TEST(ProfaneDetectorDictionaryTest, ObfuscatedWordsAcrossStreamingBatchesFound) {
@@ -266,7 +284,7 @@ TEST(ProfaneDetectorDictionaryTest, DigitsInDictionaryWordFound) {
 
 TEST(ProfaneDetectorDictionaryTest, NonAsciiWordAfterFailLinkFound) {
     ProfaneDetector detector = make_detector("ab cd ef\ncd жук\n");
-    EXPECT_EQ(detector.censor("ab cd жук"), "ab ** ***");
+    EXPECT_EQ(detector.censor("ab cd жук"), "ab cd ***");
 }
 
 TEST(ProfaneDetectorDictionaryTest, WordsAcrossStreamingBatchesFound) {
@@ -280,8 +298,8 @@ TEST(ProfaneDetectorDictionaryTest, WordsAcrossStreamingBatchesFound) {
         while (padding.size() < offset) {
             padding += "ab ";
         }
-        EXPECT_EQ(detector.censor(padding + "s o n of a bitch" + tail), padding + "***** ** * *****" + tail) << offset;
-        EXPECT_EQ(detector.censor(padding + "son of a bitch" + tail), padding + "*** ** * *****" + tail) << offset;
+        EXPECT_EQ(detector.censor(padding + "s o n of a bitch" + tail), padding + "***** of a *****" + tail) << offset;
+        EXPECT_EQ(detector.censor(padding + "son of a bitch" + tail), padding + "*** of a *****" + tail) << offset;
         EXPECT_EQ(detector.censor(padding + "ก่ f u c k сука fuck" + tail), padding + "** ******* **** ****" + tail) << offset;
     }
 }
@@ -310,7 +328,7 @@ TEST(ProfaneDetectorDictionaryTest, PhraseAcrossTokenBlocksFound) {
         for (std::size_t i = 0; i < count; ++i) {
             padding += "ab ";
         }
-        EXPECT_EQ(detector.censor(padding + "son of a bitch ab"), padding + "*** ** * ***** ab") << count;
+        EXPECT_EQ(detector.censor(padding + "son of a bitch ab"), padding + "*** of a ***** ab") << count;
         EXPECT_EQ(detector.censor(padding + "f.u.c.k off ab"), padding + "******* *** ab") << count;
     }
 }
@@ -474,7 +492,7 @@ TEST(ProfaneDetectorDictionaryTest, CensorFileSplitsLargeUtf16IntoChunks) {
         lines += u"ab сука fuck 𠜎𠜱\n";
         censored_lines += u"ab **** **** **\n";
         phrases += u"son of a bitch\n";
-        censored_phrases += u"*** ** * *****\n";
+        censored_phrases += u"*** of a *****\n";
         words += u"ab сука fuck 𠜎𠜱 ";
         censored_words += u"ab **** **** ** ";
     }
