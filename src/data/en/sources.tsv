@@ -455,7 +455,7 @@ troons	hate	hate_gender_identity	base	en	severe	true	false	https://github.com/ju
 shemale	hate	hate_gender_identity	base	en	severe	false	false	https://www.ofcom.org.uk/__data/assets/pdf_file/0020/225335/offensive-language-quick-reference-guide.pdf	(c) Ofcom 2021; no open licence stated, so reference only
 shemales	hate	hate_gender_identity	base	en	severe	false	false	https://github.com/paul-rottger/hatecheck-data/blob/main/test_suite_cases.csv	CC BY 4.0 (GitHub license; the HF mirror Paul/hatecheck card also says cc-by-4.0)
 she-male	hate	hate_gender_identity	category	en	severe	false	false	https://huggingface.co/datasets/mmathys/profanity/blob/main/profanity_en.csv	MIT
-he-she	hate	hate_gender_identity	ambiguous	en	severe	false	false	https://www.ofcom.org.uk/__data/assets/pdf_file/0020/225335/offensive-language-quick-reference-guide.pdf	(c) Ofcom 2021; no open licence stated, so reference only
+he-she	hate	hate_gender_identity	category	en	severe	false	false	https://www.ofcom.org.uk/__data/assets/pdf_file/0020/225335/offensive-language-quick-reference-guide.pdf	(c) Ofcom 2021; no open licence stated, so reference only
 she-he	hate	hate_gender_identity	category	en	severe	false	false	https://en.wiktionary.org/wiki/she-he	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 chick with a dick	hate	hate_gender_identity	base	en	severe	false	false	https://www.ofcom.org.uk/__data/assets/pdf_file/0020/225335/offensive-language-quick-reference-guide.pdf	(c) Ofcom 2021; no open licence stated, so reference only
 chicks with dicks	hate	hate_gender_identity	main	en	severe	false	false	https://en.wiktionary.org/wiki/chick_with_a_dick	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
@@ -653,12 +653,12 @@ spergy	hate	hate_disability_intellectual_developmental	category	en	moderate	fals
 retardo	hate	hate_disability_intellectual_developmental	main	en	severe	false	false	https://en.wiktionary.org/wiki/retardo	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 tardlet	hate	hate_disability_intellectual_developmental	main	en	severe	false	false	https://en.wiktionary.org/wiki/tardlet	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 mental midget	hate	hate_disability_intellectual_developmental	main	en	mild	false	false	https://en.wiktionary.org/wiki/Thesaurus:idiot	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
-cretin	hate	hate_disability_intellectual_developmental	category	en	mild	false	true	https://www.ofcom.org.uk/__data/assets/pdf_file/0020/225335/offensive-language-quick-reference-guide.pdf	(c) Ofcom 2021; no open licence stated, so reference only
+cretin	hate	hate_disability_intellectual_developmental	ambiguous	en	mild	false	true	https://www.ofcom.org.uk/__data/assets/pdf_file/0020/225335/offensive-language-quick-reference-guide.pdf	(c) Ofcom 2021; no open licence stated, so reference only
 cretins	hate	hate_disability_intellectual_developmental	category	en	mild	false	true	https://en.wiktionary.org/wiki/cretins	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
-moron	hate	hate_disability_intellectual_developmental	category	en	moderate	false	true	https://www.ofcom.org.uk/__data/assets/pdf_file/0020/225335/offensive-language-quick-reference-guide.pdf	(c) Ofcom 2021; no open licence stated, so reference only
-morons	hate	hate_disability_intellectual_developmental	category	en	moderate	false	true	https://en.wiktionary.org/wiki/morons	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
-imbecile	hate	hate_disability_intellectual_developmental	category	en	mild	false	true	https://en.wikipedia.org/wiki/List_of_disability-related_terms_with_negative_connotations	CC BY-SA 4.0. Verify only.
-imbeciles	hate	hate_disability_intellectual_developmental	category	en	mild	false	true	https://en.wiktionary.org/wiki/imbeciles	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
+moron	hate	hate_disability_intellectual_developmental	ambiguous	en	moderate	false	true	https://www.ofcom.org.uk/__data/assets/pdf_file/0020/225335/offensive-language-quick-reference-guide.pdf	(c) Ofcom 2021; no open licence stated, so reference only
+morons	hate	hate_disability_intellectual_developmental	ambiguous	en	moderate	false	true	https://en.wiktionary.org/wiki/morons	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
+imbecile	hate	hate_disability_intellectual_developmental	ambiguous	en	mild	false	true	https://en.wikipedia.org/wiki/List_of_disability-related_terms_with_negative_connotations	CC BY-SA 4.0. Verify only.
+imbeciles	hate	hate_disability_intellectual_developmental	ambiguous	en	mild	false	true	https://en.wiktionary.org/wiki/imbeciles	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 deafie	hate	hate_disability_physical_sensory	category	en	mild	false	true	https://en.wiktionary.org/wiki/deafie	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 deafies	hate	hate_disability_physical_sensory	category	en	mild	false	true	https://en.wiktionary.org/wiki/deafies	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 deafo	hate	hate_disability_physical_sensory	main	en	moderate	false	false	https://en.wiktionary.org/wiki/deafo	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
@@ -885,7 +885,7 @@ sub human	hate	hate_dehumanizing_comparisons	category	en	severe	false	false	http
 untermensch	hate	hate_dehumanizing_comparisons	main	en	severe	false	false	https://en.wiktionary.org/wiki/Untermensch	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 untermenschen	hate	hate_dehumanizing_comparisons	main	en	severe	false	false	https://en.wiktionary.org/wiki/Untermensch	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 mud people	hate	hate_dehumanizing_comparisons	base	en	severe	false	false	https://osf.io/edua3	CC BY 4.0
-mud race	hate	hate_dehumanizing_comparisons	main	en	severe	false	false	https://osf.io/edua3	CC BY 4.0
+mud race	hate	hate_dehumanizing_comparisons	ambiguous	en	severe	false	false	https://osf.io/edua3	CC BY 4.0
 jews are rats	hate	hate_dehumanizing_comparisons	main	en	severe	false	false	https://github.com/bvidgen/Dynamically-Generated-Hate-Speech-Dataset	CC BY 4.0 (stated in README)
 jews are parasites	hate	hate_dehumanizing_comparisons	main	en	severe	false	false	https://github.com/rewire-online/edos	CC0-1.0
 jews are subhuman	hate	hate_dehumanizing_comparisons	main	en	severe	false	false	https://github.com/bvidgen/Dynamically-Generated-Hate-Speech-Dataset	CC BY 4.0 (stated in README)
@@ -1143,10 +1143,10 @@ covidiot	insults	political_ideological_camp_insults	category	en	moderate	false	f
 vaxtard	insults	political_ideological_camp_insults	main	en	moderate	false	false	https://en.wiktionary.org/wiki/vaxtard	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 maskhole	insults	political_ideological_camp_insults	category	en	moderate	false	false	https://en.wiktionary.org/wiki/maskhole	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 masktard	insults	political_ideological_camp_insults	main	en	moderate	false	false	https://en.wiktionary.org/wiki/masktard	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
-morons	insults	insults_intellect_generic	category	en	mild	false	false	https://en.wiktionary.org/wiki/morons	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
-imbecile	insults	insults_intellect_generic	category	en	mild	false	false	https://raw.githubusercontent.com/uds-lsv/lexicon-of-abusive-words/master/Lexicons/baseLexicon.txt	
-imbeciles	insults	insults_intellect_generic	category	en	mild	false	false	https://en.wiktionary.org/wiki/imbeciles	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
-cretin	insults	insults_intellect_generic	category	en	mild	false	false	https://raw.githubusercontent.com/uds-lsv/lexicon-of-abusive-words/master/Lexicons/expandedLexicon.txt	
+morons	insults	insults_intellect_generic	ambiguous	en	mild	false	false	https://en.wiktionary.org/wiki/morons	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
+imbecile	insults	insults_intellect_generic	ambiguous	en	mild	false	false	https://raw.githubusercontent.com/uds-lsv/lexicon-of-abusive-words/master/Lexicons/baseLexicon.txt	
+imbeciles	insults	insults_intellect_generic	ambiguous	en	mild	false	false	https://en.wiktionary.org/wiki/imbeciles	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
+cretin	insults	insults_intellect_generic	ambiguous	en	mild	false	false	https://raw.githubusercontent.com/uds-lsv/lexicon-of-abusive-words/master/Lexicons/expandedLexicon.txt	
 dimwit	insults	insults_intellect_generic	category	en	mild	false	false	https://raw.githubusercontent.com/uds-lsv/lexicon-of-abusive-words/master/Lexicons/expandedLexicon.txt	
 halfwit	insults	insults_intellect_generic	category	en	mild	false	false	https://en.wiktionary.org/wiki/Thesaurus:fool	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 nitwit	insults	insults_intellect_generic	category	en	mild	false	false	https://raw.githubusercontent.com/uds-lsv/lexicon-of-abusive-words/master/Lexicons/expandedLexicon.txt	
@@ -1205,7 +1205,7 @@ oxygen thief	insults	harassment_bullying_degradation_exclusion	category	en	moder
 saddo	insults	harassment_bullying_degradation_exclusion	category	en	mild	false	false	https://en.wiktionary.org/wiki/saddo	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 no-lifer	insults	harassment_bullying_degradation_exclusion	category	en	mild	false	false	https://en.wiktionary.org/wiki/no-lifer	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 you sad little fuck	insults	harassment_bullying_degradation_exclusion	main	en	moderate	false	false	https://www.clips.uantwerpen.be/~walter/papers/2015/vvldhd15.pdf	© the authors; the 2015 report states 'All rights reserved'. The 2018 paper is arXiv 1801.05617. Reference only.
-screw you	insults	harassment_targeted_profanity_formulas	category	en	moderate	false	false	https://en.wiktionary.org/wiki/screw_you	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
+screw you	insults	harassment_targeted_profanity_formulas	main	en	moderate	false	false	https://en.wiktionary.org/wiki/screw_you	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 up yours	insults	harassment_targeted_profanity_formulas	category	en	moderate	false	false	https://en.wiktionary.org/wiki/up_yours	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 rot in hell	insults	harassment_targeted_profanity_formulas	category	en	moderate	false	false	https://en.wiktionary.org/wiki/rot_in_hell	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 damn you	insults	harassment_targeted_profanity_formulas	category	en	moderate	false	false	https://en.wiktionary.org/wiki/damn_you	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
@@ -1919,8 +1919,8 @@ opp block	violence	gang_violence_street_slang	category	en	moderate	false	true	ht
 opp blocks	violence	gang_violence_street_slang	category	en	moderate	false	true	https://ivisontrust.org.uk/wp-content/uploads/2020/12/Slang-Dictionary-A5-Booklet.pdf	(c) The Children's Society 2020 (all rights reserved)
 glock switches	violence	gang_violence_street_slang	category	en	moderate	false	true	https://www.vice.com/en/article/glock-switches-auto-sears/	
 glock switch	violence	gang_violence_street_slang	category	en	moderate	false	true	https://www.vice.com/en/article/glock-switches-auto-sears/	
-kys	self_harm	suicide_baiting_self_harm_encouragement	category	en	severe	false	false	https://en.wiktionary.org/wiki/KYS	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
-neck yourself	self_harm	suicide_baiting_self_harm_encouragement	category	en	severe	false	false	https://en.wiktionary.org/wiki/neck	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
+kys	self_harm	suicide_baiting_self_harm_encouragement	main	en	severe	false	false	https://en.wiktionary.org/wiki/KYS	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
+neck yourself	self_harm	suicide_baiting_self_harm_encouragement	main	en	severe	false	false	https://en.wiktionary.org/wiki/neck	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 an hero	self_harm	suicide_baiting_self_harm_encouragement	category	en	severe	false	false	https://en.wiktionary.org/wiki/an_hero	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 anhero	self_harm	suicide_baiting_self_harm_encouragement	category	en	severe	false	false	https://en.wiktionary.org/wiki/an_hero	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)
 an heroed	self_harm	suicide_baiting_self_harm_encouragement	category	en	severe	false	false	https://en.wiktionary.org/wiki/an_hero	CC BY-SA 4.0 / GFDL (share-alike applies to definitions)

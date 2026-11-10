@@ -169,6 +169,7 @@ std::size_t SwearWordHider::matched_tokens(
 }
 
 // A context word among the two words before or the one after: you dick, suck my dick, not Moby Dick.
+// Words of one or two letters before don't count toward the two: you're a dick, you are an idiot.
 // shortcut: words outside the current batch (128 KiB) are not seen; a word on a batch edge loses its context
 bool SwearWordHider::in_context(
     const std::string& text,
@@ -176,12 +177,15 @@ bool SwearWordHider::in_context(
     std::size_t first,
     std::size_t last
 ) {
-    for (std::size_t k = first >= 2 ? first - 2 : 0; k <= last + 1 && k < tokens.size(); ++k) {
-        if ((k < first || k > last) && context_words.contains(text.substr(tokens[k].start, tokens[k].end - tokens[k].start))) {
+    for (std::size_t k = first, words = 0; k > 0 && words < 2;) {
+        --k;
+        std::string word = text.substr(tokens[k].start, tokens[k].end - tokens[k].start);
+        if (context_words.contains(word)) {
             return true;
         }
+        words += word.size() > 2;
     }
-    return false;
+    return last + 1 < tokens.size() && context_words.contains(text.substr(tokens[last + 1].start, tokens[last + 1].end - tokens[last + 1].start));
 }
 
 // a f u c k: spaced letters took the article in, so the word starts after it

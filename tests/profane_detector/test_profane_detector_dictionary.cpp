@@ -230,6 +230,9 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsNeedContext) {
     EXPECT_EQ(detector.censor("fuck dick"), "**** ****");
     EXPECT_TRUE(detector.contains_profanity("you dick"));
     EXPECT_EQ(detector.censor("you are a fine dick"), "you are a fine dick");
+    // one- and two-letter words don't count toward the two
+    EXPECT_EQ(detector.censor("you're a dick"), "you're a ****");
+    EXPECT_EQ(detector.censor("you are an old dick"), "you are an old dick");
     // masks open into ambiguous words too, with the same context rule
     EXPECT_EQ(deobfuscating.censor("you d*ck"), "you ****");
     EXPECT_EQ(deobfuscating.censor("moby d*ck"), "moby d*ck");
