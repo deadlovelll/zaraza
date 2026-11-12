@@ -887,6 +887,8 @@ cucked
 cuckery
 cucklord
 cucks
+cuckservative
+cuckservatives
 cucktard
 cuddlefuck
 cum catcher
@@ -1103,6 +1105,8 @@ curry muncher
 curry munchers
 curry nigger
 curryhead
+currynigger
+curryniggers
 currywhore
 currywhores
 curse on the jews
@@ -1299,6 +1303,8 @@ dilf
 dilfs
 dindu
 dindu nuffin
+dindunuffin
+dindunuffins
 dindus
 dingleberries
 dingleberry
@@ -1754,6 +1760,7 @@ fucking
 fuckingest
 fuckingly
 fuckish
+fuckislam
 fuckity
 fuckjack
 fuckjob
@@ -1964,6 +1971,7 @@ genderfucking
 genderfucks
 get fucked
 get to fuck
+ghetto {trash|rats|rat|scum|thugs|thug|dwellers|dweller|monkeys|monkey|apes|ape|negroes|blacks|hoe|hoes|filth|animals|savages}
 gilf
 gilfs
 gimptard
@@ -2107,6 +2115,7 @@ honkie
 honkies
 hoochies
 hood rat
+hoodrat
 hoodrats
 hornier
 horniest
@@ -2270,6 +2279,7 @@ kigy
 kike
 kikeface
 kikefaces
+kikenvermin
 kikeroach
 kikeroaches
 kikes
@@ -2443,9 +2453,15 @@ moolinyan
 moon cricket
 moon crickets
 mooselimb
+mooslim
+mooslims
 moralfag
 moralfags
 moslem scum
+moslime
+moslimes
+moslum
+moslums
 mothafucker
 mothercunter
 motherdick
@@ -2487,6 +2503,7 @@ muslims are savages
 muslimtard
 muslimtards
 musloid
+mussie
 mussies
 muthafucka
 muthafuckas
@@ -2679,6 +2696,8 @@ nignoggery
 nignogs
 nignorant
 nigras
+nigress
+nigresses
 nigs
 nigtard
 nigtards
@@ -2690,6 +2709,7 @@ nob jockey
 nobhead
 nobheads
 nobshite
+nogs
 non silba sed anthar
 noncery
 noncey
@@ -2993,6 +3013,7 @@ race war now
 racial holy war
 raggedy-ass
 raghead
+ragheaded
 ragheads
 rahowa
 rape ape
@@ -3733,6 +3754,7 @@ tranny
 tranny chaser
 trannycock
 trannyfucker
+trannys
 trannysaurus
 trans people are subhuman
 transfag
@@ -3936,10 +3958,13 @@ wetbacks
 whack off
 what an idiot
 what the fuck
+whigger
+whiggers
 whisker biscuit
 white kaffir
 white people are savages
 whites are scum
+whiteskins
 whitetard
 whitoid
 whitoids
@@ -4034,6 +4059,8 @@ you worthless
 ywnbam
 ywnbaw
 ywnru
+zhid
+zhids
 zigabo
 ziggaboo
 ziojew
@@ -4048,11 +4075,15 @@ zogbots
 zogged
 zoomali
 {all|all the|these|those} {faggots|retards}
+{am|m|seem|seems|seemed|become|became|get|gets|getting|look|looking|feel|feels|feeling|act|acts} retarded
 {are|is|s|re|so|too|how|just|really|fucking|totally|completely|absolutely|utterly|literally|being|look|looks|sound|sounds|act|acting|full blown|truly|actually|seriously|clearly|obviously|simply|kinda|kind of|that s|thats|it s|its|u r|ur|youre|most|as|fuckin|fkn|af|plain|straight up|downright|outright|beyond|bit|lil|little|such} retarded
 {are|r|were|be|being} {|such |complete |total |fucking |stupid |absolute |all |just |a bunch of |bunch of |nothing but } {idiots|morons|retards|dicks|pricks|douches|twats|imbeciles|cretins|dumbasses}
+{a|the|that|this|these|those|some|your|ur|their|his|her|my|what a|such a|like a|more|most} retarded
 {bull dyke|bull dykes|bulldykes}
 {come|find you|hunt you down|track you down|come over} and {kill|murder|shoot|stab|rape|beat|hurt|strangle} {you|u}
+{emotionally|intellectually|criminally|historically|socially|morally|geographically|culturally|mildly|severely|profoundly|ducking|freaking|frickin|absolutely|completely} retarded
 {f ck you|f k you|fu ck|f uck|f cking|f ckin|fggt|b1tch}
+{filthy|dirty|disgusting|stinking|stinky|smelly|subhuman|inbred|degenerate|vile} {jews|jew|kikes|muslims|muslim|moslems|moslem|arabs|blacks|negroes|negro|mexicans|immigrants|migrants|refugees|pakis|paki|asians|hindus|gays|queers|homos|dykes|lesbians|trannies|africans|jihadis|jihadi|mussies|muzzies}
 {gas|exterminate|lynch|nuke|slaughter|eradicate} the {jews|muslims|moslems|blacks|black people|gays|gay people|homosexuals|lesbians|trans people|transgenders|transgender people|women|females|immigrants|illegals|refugees|migrants|mexicans|arabs|asians|chinese|indians|christians|catholics|whites|white people|africans|hispanics|latinos|disabled people}
 {go|please|pls|plz|you should|u should|you need to|i suggest you|why don't you|why dont you} {kill yourself|kill urself|kill ur self|kill your self|hang yourself|shoot yourself|die|neck yourself|slit your wrists|drink bleach|commit suicide|end your life|jump off a bridge|jump off a cliff|off yourself}
 {i hope|hope|i wish|wish|i pray} {you|u|ya|he|she|they} {die|dies|get killed|gets killed|get shot|gets shot|get raped|gets raped|get cancer|gets cancer|rot|suffer|would die|were dead|was dead}
@@ -4065,13 +4096,16 @@ zoomali
 {i|we} {kill|murder|shoot|stab|rape} {you|u}
 {jews|muslims|moslems|blacks|black people|gays|gay people|homosexuals|lesbians|trans people|transgenders|transgender people|women|females|immigrants|illegals|refugees|migrants|mexicans|arabs|asians|chinese|indians|christians|catholics|whites|white people|africans|hispanics|latinos|disabled people} {should|must|need to|deserve to|have to} {die|all die|be killed|be exterminated|be gassed|be shot|be hanged|burn|be wiped out|be eradicated}
 {kill|gas|exterminate|hang|lynch|shoot|burn|nuke|slaughter|eradicate|wipe out} {all|all the|all of the|every|all those} {jews|muslims|moslems|blacks|black people|gays|gay people|homosexuals|lesbians|trans people|transgenders|transgender people|women|females|immigrants|illegals|refugees|migrants|mexicans|arabs|asians|chinese|indians|christians|catholics|whites|white people|africans|hispanics|latinos|disabled people}
+{muslim|muslims|moslem|moslems|islamic|jew|jews|jewish|negro|negroes|mexican|mexicans|immigrant|immigrants|migrant|migrants|refugee|refugees|paki|pakis} {savages|vermin|cockroaches|cockroach|roaches|parasites|filth|scum|subhumans|maggots|mongrels|shite|rats|apes|monkeys|pigs|barbarians|swine|trash}
 {my|lil|a|that|this|yo|ya|dat|da|the} nig
 {rape|raped|raping} {u|you|ur|ya}
+{she|shes|she s|she is|her|just a|like a|be a|being a|is a|was a|s a|such a|what a|that s a|thats a|dumbest|biggest|freak|freaky|nasty|lame|ugly} {a |}hoe
 {should|needs to|need to|deserves to|deserve to} be {shot|lynched|raped|murdered|beaten|put down|exterminated|shot dead}
 {shut up|stfu|shut it|hey|listen|ok|okay|lol|stop it|get lost|go away} {idiot|moron|retard|dumbass|loser|dick|prick|jerk|imbecile}
 {these|those|them|dem|that|this|all|all the|all these|y all|yall|some|ur|your|bad|basic|lil|little|stupid|dumb|ugly|fat|dirty|nasty|thot|ass|sum} hoe
 {the|that|her|my|some|good|his|your|ur|ya|wet|tight|fat|no|get|eat|eating|for|in the|on|ass|bitch|lil|lick|dat} pussy
 {the|these|those|you|all|all the|bunch of|a bunch of|fucking|fuckin|like|of|stupid|little|total|such|absolute|complete|dumb|literal|fellow|other|some|leftist|liberal|sjw} retards
+{towel|rag|diaper} {head|heads|headed}
 {you're|youre|you are|ur|u r|u are|you r} {so |soo |sooo |really |such a |too }gay
 {you're|youre|you are|ur|u r|u are} {a |an |such a |such an |a fucking |an absolute |a complete |a total |a stupid |a dumb |a little |just a |nothing but a |the biggest } {jerk|clown|joke|disgrace|freak|creep|waste of space|waste of oxygen|piece of garbage|piece of trash|degenerate|parasite}
 {you're|youre|you are|ur|u r|you r|u are} {|so |such |really |very |just |fucking |soo |sooo |too |completely |totally |utterly |extremely |incredibly } {stupid|dumb|pathetic|worthless|useless|ugly|disgusting|retarded|brainless|braindead|moronic|idiotic}
