@@ -33,6 +33,8 @@ public:
     std::unordered_set<std::string> context_words;
     // Words a hidden phrase leaves visible: i will **** you
     std::unordered_set<std::string> common_words;
+    // Ambiguous words that need no context at the start or end of a line: moron, stay out of it
+    std::unordered_set<std::string> edge_words;
 private:
     bool in_context(
         const std::string& text,

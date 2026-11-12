@@ -191,6 +191,27 @@ TEST(ProfaneDetectorDictionaryTest, VariantDictionaryLoaded) {
     EXPECT_EQ(detector.censor("phuck fuck"), "***** ****");
 }
 
+TEST(ProfaneDetectorDictionaryTest, EdgeWordsCountAtLineEdges) {
+    std::filesystem::path folder = std::filesystem::temp_directory_path();
+    std::ofstream(folder / "edge_test_words.txt") << "fuck\n";
+    std::ofstream(folder / "edge_test_ambiguous.txt") << "idiot\ndick\n";
+    std::ofstream(folder / "edge_test_context.txt") << "you\n";
+    std::ofstream(folder / "edge_test_edge.txt") << "idiot\n";
+    ProfaneDetector detector(
+        "", (folder / "edge_test_words.txt").string(), (folder / "edge_test_ambiguous.txt").string(), false, "", "", "",
+        (folder / "edge_test_context.txt").string(), (folder / "edge_test_edge.txt").string()
+    );
+    for (const char* name : {"edge_test_words.txt", "edge_test_ambiguous.txt", "edge_test_context.txt", "edge_test_edge.txt"}) {
+        std::filesystem::remove(folder / name);
+    }
+    EXPECT_EQ(detector.censor("idiot, stay out of it"), "*****, stay out of it");
+    EXPECT_EQ(detector.censor("stay out of it idiot"), "stay out of it *****");
+    EXPECT_EQ(detector.censor("first line\nidiot says hi"), "first line\n***** says hi");
+    EXPECT_EQ(detector.censor("the village idiot said"), "the village idiot said");
+    // only the edge list, not every ambiguous word
+    EXPECT_EQ(detector.censor("Moby Dick"), "Moby Dick");
+}
+
 TEST(ProfaneDetectorDictionaryTest, BracesSpellEveryAlternative) {
     ProfaneDetector detector = make_detector("{i will|i'll} {kill|stab} {you|u}\nfoo{bar|}\n");
     EXPECT_EQ(detector.censor("i'll stab u"), "i'll **** u");

@@ -48,12 +48,13 @@ Every hidden character becomes *. Censoring releases the GIL.
                 }
                 // Without ambiguous the ambiguous words still count next to a context word: you dick
                 std::string context_dictionary = ambiguous ? "" : (data / "context_wordslist.txt").string();
+                std::string edge_dictionary = ambiguous ? "" : (data / "edge_wordslist.txt").string();
                 std::string variant_dictionary = deobfuscate ? (data / "variant_wordslist.txt").string() : "";
                 // Glued words for deobfuscate; its most common words also stay visible in hidden phrases
                 std::string glue_dictionary = (data / "glue_wordslist.txt").string();
                 return std::make_unique<ProfaneDetector>(
                     lang, (data / "profanity_wordslist.txt").string(), (data / "ambiguous_wordslist.txt").string(), deobfuscate,
-                    variant_dictionary, glue_dictionary, substitutions, context_dictionary
+                    variant_dictionary, glue_dictionary, substitutions, context_dictionary, edge_dictionary
                 );
             }),
             py::arg("lang") = "en",
@@ -70,7 +71,10 @@ Args:
         replaces the bundled list and lang is ignored.
     ambiguous: Hide words that are often harmless, such as "dick" in
         "Moby Dick", everywhere. Off by default: then they are hidden
-        only next to a word like you, your or suck ("you dick").
+        only next to a word like you, your or suck ("you dick"), and
+        strong insults such as idiot also at the start or end of a
+        line. Short game-chat messages are mostly insults, so turn it
+        on there.
     deobfuscate: Also find disguised spellings such as sh1t, f*ck,
         a$$hole, fuuuck, phuck, fцck, f u c k, fu ck and fuckyou. Off by
         default: it makes the search about three times as slow.

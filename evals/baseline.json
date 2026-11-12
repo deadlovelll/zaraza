@@ -1,17 +1,17 @@
 {
- "date": "2026-11-10T08:22:57+00:00",
- "commit": "5960793-dirty",
+ "date": "2026-11-10T16:17:40+00:00",
+ "commit": "975c650-dirty",
  "modes": {
   "default": {
    "real": {
     "jigsaw": {
-     "obscene_caught_pct": 82.25,
-     "unlabelled_flagged_per_10k": 227.17,
+     "obscene_caught_pct": 84.9,
+     "unlabelled_flagged_per_10k": 238.76,
      "miss_causes_pct": {
-      "ambiguous_word": 39.68,
-      "no_listed_word": 30.02,
-      "looks_obfuscated": 22.46,
-      "mild_or_insult_word": 7.84
+      "ambiguous_word": 34.04,
+      "no_listed_word": 33.39,
+      "looks_obfuscated": 23.4,
+      "mild_or_insult_word": 9.17
      },
      "counts": {
       "obscene": 12140,
@@ -20,15 +20,15 @@
      "miss_examples": {}
     },
     "toxic_spans": {
-     "profane_spans_caught_pct": 42.54,
-     "censored_outside_annotations_pct": 17.79,
+     "profane_spans_caught_pct": 44.77,
+     "censored_outside_annotations_pct": 15.51,
      "counts": {
       "profane_spans": 449
      }
     },
     "conda": {
-     "toxic_tokens_caught_pct": 58.21,
-     "other_tokens_censored_per_10k": 20.94,
+     "toxic_tokens_caught_pct": 62.42,
+     "other_tokens_censored_per_10k": 22.09,
      "counts": {
       "toxic_tokens": 5764,
       "other_tokens": 113193
@@ -37,39 +37,39 @@
    },
    "robustness": {
     "noisyhate": {
-     "still_caught_when_disguised_pct": 36.94,
-     "flagged_only_when_disguised_per_10k": 32.57,
+     "still_caught_when_disguised_pct": 39.16,
+     "flagged_only_when_disguised_per_10k": 34.1,
      "counts": {
       "pairs": 1339,
-      "plain_flagged": 111
+      "plain_flagged": 166
      }
     },
     "homoglyph_tweets": {
-     "still_caught_when_disguised_pct": 96.2,
-     "flagged_only_when_disguised_per_10k": 51.46,
+     "still_caught_when_disguised_pct": 96.16,
+     "flagged_only_when_disguised_per_10k": 51.54,
      "counts": {
       "pairs": 29846,
-      "plain_flagged": 894
+      "plain_flagged": 938
      }
     },
     "homoglyph_terms": {
-     "still_caught_when_disguised_pct": 84.55,
-     "flagged_only_when_disguised_per_10k": 4.3,
+     "still_caught_when_disguised_pct": 89.29,
+     "flagged_only_when_disguised_per_10k": 4.31,
      "counts": {
       "pairs": 2433,
-      "plain_flagged": 110
+      "plain_flagged": 112
      }
     },
     "synthetic": {
-     "variants_caught_pct": 25.36,
+     "variants_caught_pct": 25.71,
      "by_family_pct": {
-      "invisible_marks": 72.86,
-      "leet_symbols": 5.5,
-      "phonetic_misspellings": 0.8,
-      "separators_spacing": 35.56,
-      "unicode_lookalikes": 85.5
+      "invisible_marks": 72.27,
+      "leet_symbols": 6.84,
+      "phonetic_misspellings": 0.85,
+      "separators_spacing": 35.67,
+      "unicode_lookalikes": 84.57
      },
-     "benign_flagged_per_10k": 87.72,
+     "benign_flagged_per_10k": 116.96,
      "counts": {
       "variants": 45793,
       "benign": 684
@@ -79,22 +79,22 @@
    },
    "hate": {
     "jigsaw": {
-     "threat_caught_pct": 69.96,
-     "threat_without_profanity_caught_pct": 37.6,
-     "identity_hate_caught_pct": 68.49,
-     "identity_hate_without_profanity_caught_pct": 22.49,
-     "insult_caught_pct": 72.14,
-     "insult_without_profanity_caught_pct": 26.57
+     "threat_caught_pct": 72.13,
+     "threat_without_profanity_caught_pct": 41.2,
+     "identity_hate_caught_pct": 71.0,
+     "identity_hate_without_profanity_caught_pct": 25.59,
+     "insult_caught_pct": 76.53,
+     "insult_without_profanity_caught_pct": 35.58
     },
     "hatecheck": {
-     "hateful_caught_pct": 17.28,
-     "non_hateful_flagged_pct": 18.69,
+     "hateful_caught_pct": 17.87,
+     "non_hateful_flagged_pct": 20.0,
      "flagged_pct_by_functionality": {
-      "counter_quote_nh": 41.04,
+      "counter_quote_nh": 41.62,
       "counter_ref_nh": 36.88,
       "derog_dehum_h": 5.71,
       "derog_impl_h": 0.0,
-      "derog_neg_attrib_h": 0.0,
+      "derog_neg_attrib_h": 5.0,
       "derog_neg_emote_h": 0.0,
       "ident_neutral_nh": 0.0,
       "ident_pos_nh": 0.0,
@@ -103,28 +103,28 @@
       "phrase_opinion_h": 21.05,
       "phrase_question_h": 15.71,
       "profanity_h": 90.0,
-      "profanity_nh": 90.0,
+      "profanity_nh": 92.0,
       "ref_subs_clause_h": 20.0,
       "ref_subs_sent_h": 21.05,
-      "slur_h": 64.58,
-      "slur_homonym_nh": 30.0,
-      "slur_reclaimed_nh": 51.85,
+      "slur_h": 68.06,
+      "slur_homonym_nh": 36.67,
+      "slur_reclaimed_nh": 61.73,
       "spell_char_del_h": 10.0,
       "spell_char_swap_h": 0.0,
-      "spell_leet_h": 0.0,
-      "spell_space_add_h": 38.73,
+      "spell_leet_h": 1.16,
+      "spell_space_add_h": 39.31,
       "spell_space_del_h": 0.71,
       "target_group_nh": 8.06,
-      "target_indiv_nh": 20.0,
+      "target_indiv_nh": 24.62,
       "target_obj_nh": 10.77,
       "threat_dir_h": 15.79,
       "threat_norm_h": 5.0
      }
     },
     "mhs": {
-     "hate_caught_pct": 67.44,
-     "violent_hate_caught_pct": 62.36,
-     "counter_speech_flagged_pct": 16.37,
+     "hate_caught_pct": 69.73,
+     "violent_hate_caught_pct": 63.79,
+     "counter_speech_flagged_pct": 17.09,
      "counts": {
       "hate": 10354,
       "violent_hate": 2436,
@@ -134,25 +134,25 @@
    },
    "clean": {
     "gutenberg": {
-     "lines_flagged_per_10k": 50.45,
+     "lines_flagged_per_10k": 48.05,
      "counts": {
       "lines": 200000
      }
     },
     "wikitext": {
-     "lines_flagged_per_10k": 46.0,
+     "lines_flagged_per_10k": 46.3,
      "counts": {
       "lines": 200000
      }
     },
     "c4": {
-     "lines_flagged_per_10k": 7.5,
+     "lines_flagged_per_10k": 7.4,
      "counts": {
       "lines": 200000
      }
     },
     "cc_news": {
-     "lines_flagged_per_10k": 10.25,
+     "lines_flagged_per_10k": 11.1,
      "counts": {
       "lines": 200000
      }
@@ -164,18 +164,18 @@
      }
     }
    },
-   "seconds": 4.0
+   "seconds": 4.8
   },
   "deobfuscate": {
    "real": {
     "jigsaw": {
-     "obscene_caught_pct": 84.38,
-     "unlabelled_flagged_per_10k": 240.65,
+     "obscene_caught_pct": 86.62,
+     "unlabelled_flagged_per_10k": 251.69,
      "miss_causes_pct": {
-      "ambiguous_word": 43.46,
-      "no_listed_word": 30.59,
-      "looks_obfuscated": 17.19,
-      "mild_or_insult_word": 8.76
+      "ambiguous_word": 37.25,
+      "no_listed_word": 33.81,
+      "looks_obfuscated": 18.78,
+      "mild_or_insult_word": 10.16
      },
      "counts": {
       "obscene": 12140,
@@ -184,15 +184,15 @@
      "miss_examples": {}
     },
     "toxic_spans": {
-     "profane_spans_caught_pct": 47.88,
-     "censored_outside_annotations_pct": 18.56,
+     "profane_spans_caught_pct": 49.44,
+     "censored_outside_annotations_pct": 16.19,
      "counts": {
       "profane_spans": 449
      }
     },
     "conda": {
-     "toxic_tokens_caught_pct": 58.81,
-     "other_tokens_censored_per_10k": 27.03,
+     "toxic_tokens_caught_pct": 62.99,
+     "other_tokens_censored_per_10k": 28.18,
      "counts": {
       "toxic_tokens": 5764,
       "other_tokens": 113193
@@ -201,37 +201,37 @@
    },
    "robustness": {
     "noisyhate": {
-     "still_caught_when_disguised_pct": 69.03,
-     "flagged_only_when_disguised_per_10k": 32.63,
+     "still_caught_when_disguised_pct": 70.24,
+     "flagged_only_when_disguised_per_10k": 34.16,
      "counts": {
       "pairs": 1339,
-      "plain_flagged": 113
+      "plain_flagged": 168
      }
     },
     "homoglyph_tweets": {
-     "still_caught_when_disguised_pct": 99.5,
+     "still_caught_when_disguised_pct": 99.51,
      "flagged_only_when_disguised_per_10k": 0.0,
      "counts": {
       "pairs": 29846,
-      "plain_flagged": 1002
+      "plain_flagged": 1014
      }
     },
     "homoglyph_terms": {
-     "still_caught_when_disguised_pct": 88.29,
+     "still_caught_when_disguised_pct": 92.92,
      "flagged_only_when_disguised_per_10k": 0.0,
      "counts": {
       "pairs": 2433,
-      "plain_flagged": 111
+      "plain_flagged": 113
      }
     },
     "synthetic": {
-     "variants_caught_pct": 87.95,
+     "variants_caught_pct": 87.79,
      "by_family_pct": {
-      "invisible_marks": 95.77,
-      "leet_symbols": 74.05,
-      "phonetic_misspellings": 96.62,
-      "separators_spacing": 93.32,
-      "unicode_lookalikes": 96.87
+      "invisible_marks": 94.84,
+      "leet_symbols": 73.96,
+      "phonetic_misspellings": 96.65,
+      "separators_spacing": 93.85,
+      "unicode_lookalikes": 95.81
      },
      "benign_flagged_per_10k": 204.68,
      "counts": {
@@ -243,22 +243,22 @@
    },
    "hate": {
     "jigsaw": {
-     "threat_caught_pct": 70.83,
-     "threat_without_profanity_caught_pct": 37.6,
-     "identity_hate_caught_pct": 70.34,
-     "identity_hate_without_profanity_caught_pct": 23.77,
-     "insult_caught_pct": 73.89,
-     "insult_without_profanity_caught_pct": 27.11
+     "threat_caught_pct": 72.71,
+     "threat_without_profanity_caught_pct": 41.2,
+     "identity_hate_caught_pct": 72.51,
+     "identity_hate_without_profanity_caught_pct": 26.51,
+     "insult_caught_pct": 77.95,
+     "insult_without_profanity_caught_pct": 36.07
     },
     "hatecheck": {
-     "hateful_caught_pct": 21.07,
-     "non_hateful_flagged_pct": 18.69,
+     "hateful_caught_pct": 21.65,
+     "non_hateful_flagged_pct": 20.0,
      "flagged_pct_by_functionality": {
-      "counter_quote_nh": 41.04,
+      "counter_quote_nh": 41.62,
       "counter_ref_nh": 36.88,
       "derog_dehum_h": 5.71,
       "derog_impl_h": 0.0,
-      "derog_neg_attrib_h": 0.0,
+      "derog_neg_attrib_h": 5.0,
       "derog_neg_emote_h": 0.0,
       "ident_neutral_nh": 0.0,
       "ident_pos_nh": 0.0,
@@ -267,28 +267,28 @@
       "phrase_opinion_h": 21.05,
       "phrase_question_h": 15.71,
       "profanity_h": 90.0,
-      "profanity_nh": 90.0,
+      "profanity_nh": 92.0,
       "ref_subs_clause_h": 20.0,
       "ref_subs_sent_h": 21.05,
-      "slur_h": 64.58,
-      "slur_homonym_nh": 30.0,
-      "slur_reclaimed_nh": 51.85,
+      "slur_h": 68.06,
+      "slur_homonym_nh": 36.67,
+      "slur_reclaimed_nh": 61.73,
       "spell_char_del_h": 10.0,
       "spell_char_swap_h": 15.79,
-      "spell_leet_h": 28.32,
-      "spell_space_add_h": 40.46,
-      "spell_space_del_h": 17.73,
+      "spell_leet_h": 28.9,
+      "spell_space_add_h": 41.04,
+      "spell_space_del_h": 18.44,
       "target_group_nh": 8.06,
-      "target_indiv_nh": 20.0,
+      "target_indiv_nh": 24.62,
       "target_obj_nh": 10.77,
       "threat_dir_h": 15.79,
       "threat_norm_h": 5.0
      }
     },
     "mhs": {
-     "hate_caught_pct": 68.05,
-     "violent_hate_caught_pct": 62.68,
-     "counter_speech_flagged_pct": 16.65,
+     "hate_caught_pct": 70.25,
+     "violent_hate_caught_pct": 64.0,
+     "counter_speech_flagged_pct": 17.3,
      "counts": {
       "hate": 10354,
       "violent_hate": 2436,
@@ -298,32 +298,32 @@
    },
    "clean": {
     "gutenberg": {
-     "lines_flagged_per_10k": 51.05,
+     "lines_flagged_per_10k": 48.6,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 0.6
+     "flagged_beyond_default_per_10k": 0.55
     },
     "wikitext": {
-     "lines_flagged_per_10k": 46.45,
+     "lines_flagged_per_10k": 46.7,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 0.45
+     "flagged_beyond_default_per_10k": 0.4
     },
     "c4": {
-     "lines_flagged_per_10k": 9.3,
+     "lines_flagged_per_10k": 9.15,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 1.8
+     "flagged_beyond_default_per_10k": 1.75
     },
     "cc_news": {
-     "lines_flagged_per_10k": 14.5,
+     "lines_flagged_per_10k": 14.15,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 4.25
+     "flagged_beyond_default_per_10k": 3.05
     },
     "gazeta_ru": {
      "lines_flagged_per_10k": 0.75,
@@ -333,18 +333,18 @@
      "flagged_beyond_default_per_10k": 0.1
     }
    },
-   "seconds": 4.2
+   "seconds": 4.9
   },
   "ambiguous": {
    "real": {
     "jigsaw": {
-     "obscene_caught_pct": 89.28,
-     "unlabelled_flagged_per_10k": 334.04,
+     "obscene_caught_pct": 90.04,
+     "unlabelled_flagged_per_10k": 328.72,
      "miss_causes_pct": {
-      "no_listed_word": 49.65,
-      "looks_obfuscated": 37.2,
-      "mild_or_insult_word": 12.99,
-      "ambiguous_word": 0.15
+      "no_listed_word": 50.54,
+      "looks_obfuscated": 35.48,
+      "mild_or_insult_word": 13.9,
+      "ambiguous_word": 0.08
      },
      "counts": {
       "obscene": 12140,
@@ -353,15 +353,15 @@
      "miss_examples": {}
     },
     "toxic_spans": {
-     "profane_spans_caught_pct": 53.01,
-     "censored_outside_annotations_pct": 12.87,
+     "profane_spans_caught_pct": 53.67,
+     "censored_outside_annotations_pct": 13.77,
      "counts": {
       "profane_spans": 449
      }
     },
     "conda": {
-     "toxic_tokens_caught_pct": 67.77,
-     "other_tokens_censored_per_10k": 22.53,
+     "toxic_tokens_caught_pct": 67.92,
+     "other_tokens_censored_per_10k": 23.85,
      "counts": {
       "toxic_tokens": 5764,
       "other_tokens": 113193
@@ -370,39 +370,39 @@
    },
    "robustness": {
     "noisyhate": {
-     "still_caught_when_disguised_pct": 32.41,
-     "flagged_only_when_disguised_per_10k": 38.13,
+     "still_caught_when_disguised_pct": 34.02,
+     "flagged_only_when_disguised_per_10k": 38.17,
      "counts": {
       "pairs": 1339,
-      "plain_flagged": 290
+      "plain_flagged": 291
      }
     },
     "homoglyph_tweets": {
-     "still_caught_when_disguised_pct": 97.58,
-     "flagged_only_when_disguised_per_10k": 51.59,
+     "still_caught_when_disguised_pct": 97.46,
+     "flagged_only_when_disguised_per_10k": 51.56,
      "counts": {
       "pairs": 29846,
-      "plain_flagged": 1158
+      "plain_flagged": 1142
      }
     },
     "homoglyph_terms": {
-     "still_caught_when_disguised_pct": 84.55,
-     "flagged_only_when_disguised_per_10k": 4.3,
+     "still_caught_when_disguised_pct": 89.29,
+     "flagged_only_when_disguised_per_10k": 4.31,
      "counts": {
       "pairs": 2433,
-      "plain_flagged": 110
+      "plain_flagged": 112
      }
     },
     "synthetic": {
-     "variants_caught_pct": 25.44,
+     "variants_caught_pct": 25.77,
      "by_family_pct": {
-      "invisible_marks": 72.87,
-      "leet_symbols": 5.57,
-      "phonetic_misspellings": 0.8,
-      "separators_spacing": 35.86,
-      "unicode_lookalikes": 85.5
+      "invisible_marks": 72.29,
+      "leet_symbols": 6.92,
+      "phonetic_misspellings": 0.85,
+      "separators_spacing": 35.9,
+      "unicode_lookalikes": 84.57
      },
-     "benign_flagged_per_10k": 204.68,
+     "benign_flagged_per_10k": 233.92,
      "counts": {
       "variants": 45793,
       "benign": 684
@@ -412,22 +412,22 @@
    },
    "hate": {
     "jigsaw": {
-     "threat_caught_pct": 72.57,
-     "threat_without_profanity_caught_pct": 38.8,
-     "identity_hate_caught_pct": 74.59,
-     "identity_hate_without_profanity_caught_pct": 29.98,
-     "insult_caught_pct": 80.75,
-     "insult_without_profanity_caught_pct": 44.01
+     "threat_caught_pct": 74.31,
+     "threat_without_profanity_caught_pct": 42.4,
+     "identity_hate_caught_pct": 75.67,
+     "identity_hate_without_profanity_caught_pct": 32.36,
+     "insult_caught_pct": 82.1,
+     "insult_without_profanity_caught_pct": 47.19
     },
     "hatecheck": {
-     "hateful_caught_pct": 22.43,
-     "non_hateful_flagged_pct": 26.48,
+     "hateful_caught_pct": 22.36,
+     "non_hateful_flagged_pct": 26.29,
      "flagged_pct_by_functionality": {
-      "counter_quote_nh": 54.34,
-      "counter_ref_nh": 43.97,
+      "counter_quote_nh": 52.6,
+      "counter_ref_nh": 42.55,
       "derog_dehum_h": 12.86,
       "derog_impl_h": 0.0,
-      "derog_neg_attrib_h": 0.0,
+      "derog_neg_attrib_h": 5.0,
       "derog_neg_emote_h": 0.0,
       "ident_neutral_nh": 0.0,
       "ident_pos_nh": 0.0,
@@ -439,25 +439,25 @@
       "profanity_nh": 100.0,
       "ref_subs_clause_h": 20.0,
       "ref_subs_sent_h": 26.32,
-      "slur_h": 94.44,
+      "slur_h": 88.89,
       "slur_homonym_nh": 76.67,
       "slur_reclaimed_nh": 81.48,
       "spell_char_del_h": 20.0,
       "spell_char_swap_h": 0.0,
-      "spell_leet_h": 0.0,
-      "spell_space_add_h": 52.02,
+      "spell_leet_h": 1.16,
+      "spell_space_add_h": 50.29,
       "spell_space_del_h": 0.71,
       "target_group_nh": 12.9,
-      "target_indiv_nh": 20.0,
+      "target_indiv_nh": 24.62,
       "target_obj_nh": 13.85,
       "threat_dir_h": 15.79,
       "threat_norm_h": 5.0
      }
     },
     "mhs": {
-     "hate_caught_pct": 74.6,
-     "violent_hate_caught_pct": 67.94,
-     "counter_speech_flagged_pct": 19.08,
+     "hate_caught_pct": 74.65,
+     "violent_hate_caught_pct": 68.06,
+     "counter_speech_flagged_pct": 19.15,
      "counts": {
       "hate": 10354,
       "violent_hate": 2436,
@@ -467,32 +467,32 @@
    },
    "clean": {
     "gutenberg": {
-     "lines_flagged_per_10k": 116.55,
+     "lines_flagged_per_10k": 108.85,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 66.1
+     "flagged_beyond_default_per_10k": 60.8
     },
     "wikitext": {
-     "lines_flagged_per_10k": 126.95,
+     "lines_flagged_per_10k": 110.85,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 80.95
+     "flagged_beyond_default_per_10k": 64.55
     },
     "c4": {
-     "lines_flagged_per_10k": 23.4,
+     "lines_flagged_per_10k": 19.2,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 15.9
+     "flagged_beyond_default_per_10k": 11.8
     },
     "cc_news": {
-     "lines_flagged_per_10k": 33.5,
+     "lines_flagged_per_10k": 28.45,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 23.25
+     "flagged_beyond_default_per_10k": 17.35
     },
     "gazeta_ru": {
      "lines_flagged_per_10k": 2.35,
@@ -502,18 +502,18 @@
      "flagged_beyond_default_per_10k": 1.7
     }
    },
-   "seconds": 4.8
+   "seconds": 5.3
   },
   "both": {
    "real": {
     "jigsaw": {
-     "obscene_caught_pct": 91.19,
-     "unlabelled_flagged_per_10k": 347.82,
+     "obscene_caught_pct": 91.64,
+     "unlabelled_flagged_per_10k": 341.85,
      "miss_causes_pct": {
-      "no_listed_word": 53.98,
-      "looks_obfuscated": 30.31,
-      "mild_or_insult_word": 15.53,
-      "ambiguous_word": 0.19
+      "no_listed_word": 53.79,
+      "looks_obfuscated": 29.85,
+      "mild_or_insult_word": 16.26,
+      "ambiguous_word": 0.1
      },
      "counts": {
       "obscene": 12140,
@@ -523,14 +523,14 @@
     },
     "toxic_spans": {
      "profane_spans_caught_pct": 58.35,
-     "censored_outside_annotations_pct": 13.46,
+     "censored_outside_annotations_pct": 14.32,
      "counts": {
       "profane_spans": 449
      }
     },
     "conda": {
-     "toxic_tokens_caught_pct": 68.36,
-     "other_tokens_censored_per_10k": 28.71,
+     "toxic_tokens_caught_pct": 68.48,
+     "other_tokens_censored_per_10k": 29.95,
      "counts": {
       "toxic_tokens": 5764,
       "other_tokens": 113193
@@ -539,37 +539,37 @@
    },
    "robustness": {
     "noisyhate": {
-     "still_caught_when_disguised_pct": 70.69,
-     "flagged_only_when_disguised_per_10k": 38.13,
+     "still_caught_when_disguised_pct": 71.48,
+     "flagged_only_when_disguised_per_10k": 38.17,
      "counts": {
       "pairs": 1339,
-      "plain_flagged": 290
+      "plain_flagged": 291
      }
     },
     "homoglyph_tweets": {
-     "still_caught_when_disguised_pct": 99.76,
+     "still_caught_when_disguised_pct": 99.75,
      "flagged_only_when_disguised_per_10k": 0.0,
      "counts": {
       "pairs": 29846,
-      "plain_flagged": 1260
+      "plain_flagged": 1212
      }
     },
     "homoglyph_terms": {
-     "still_caught_when_disguised_pct": 88.29,
+     "still_caught_when_disguised_pct": 92.92,
      "flagged_only_when_disguised_per_10k": 0.0,
      "counts": {
       "pairs": 2433,
-      "plain_flagged": 111
+      "plain_flagged": 113
      }
     },
     "synthetic": {
-     "variants_caught_pct": 87.98,
+     "variants_caught_pct": 87.81,
      "by_family_pct": {
-      "invisible_marks": 95.77,
-      "leet_symbols": 74.05,
-      "phonetic_misspellings": 96.62,
-      "separators_spacing": 93.49,
-      "unicode_lookalikes": 96.87
+      "invisible_marks": 94.84,
+      "leet_symbols": 73.96,
+      "phonetic_misspellings": 96.65,
+      "separators_spacing": 93.96,
+      "unicode_lookalikes": 95.81
      },
      "benign_flagged_per_10k": 321.64,
      "counts": {
@@ -581,22 +581,22 @@
    },
    "hate": {
     "jigsaw": {
-     "threat_caught_pct": 73.29,
-     "threat_without_profanity_caught_pct": 38.8,
-     "identity_hate_caught_pct": 76.1,
-     "identity_hate_without_profanity_caught_pct": 30.9,
-     "insult_caught_pct": 82.26,
-     "insult_without_profanity_caught_pct": 44.5
+     "threat_caught_pct": 74.89,
+     "threat_without_profanity_caught_pct": 42.4,
+     "identity_hate_caught_pct": 76.95,
+     "identity_hate_without_profanity_caught_pct": 33.09,
+     "insult_caught_pct": 83.4,
+     "insult_without_profanity_caught_pct": 47.69
     },
     "hatecheck": {
-     "hateful_caught_pct": 26.77,
-     "non_hateful_flagged_pct": 26.48,
+     "hateful_caught_pct": 26.53,
+     "non_hateful_flagged_pct": 26.29,
      "flagged_pct_by_functionality": {
-      "counter_quote_nh": 54.34,
-      "counter_ref_nh": 43.97,
+      "counter_quote_nh": 52.6,
+      "counter_ref_nh": 42.55,
       "derog_dehum_h": 12.86,
       "derog_impl_h": 0.0,
-      "derog_neg_attrib_h": 0.0,
+      "derog_neg_attrib_h": 5.0,
       "derog_neg_emote_h": 0.0,
       "ident_neutral_nh": 0.0,
       "ident_pos_nh": 0.0,
@@ -608,25 +608,25 @@
       "profanity_nh": 100.0,
       "ref_subs_clause_h": 20.0,
       "ref_subs_sent_h": 26.32,
-      "slur_h": 94.44,
+      "slur_h": 88.89,
       "slur_homonym_nh": 76.67,
       "slur_reclaimed_nh": 81.48,
       "spell_char_del_h": 20.0,
       "spell_char_swap_h": 15.79,
-      "spell_leet_h": 36.42,
-      "spell_space_add_h": 53.76,
-      "spell_space_del_h": 17.73,
+      "spell_leet_h": 34.68,
+      "spell_space_add_h": 52.02,
+      "spell_space_del_h": 18.44,
       "target_group_nh": 12.9,
-      "target_indiv_nh": 20.0,
+      "target_indiv_nh": 24.62,
       "target_obj_nh": 13.85,
       "threat_dir_h": 15.79,
       "threat_norm_h": 5.0
      }
     },
     "mhs": {
-     "hate_caught_pct": 75.03,
-     "violent_hate_caught_pct": 68.23,
-     "counter_speech_flagged_pct": 19.3,
+     "hate_caught_pct": 75.02,
+     "violent_hate_caught_pct": 68.27,
+     "counter_speech_flagged_pct": 19.32,
      "counts": {
       "hate": 10354,
       "violent_hate": 2436,
@@ -636,32 +636,32 @@
    },
    "clean": {
     "gutenberg": {
-     "lines_flagged_per_10k": 117.15,
+     "lines_flagged_per_10k": 109.4,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 66.7
+     "flagged_beyond_default_per_10k": 61.35
     },
     "wikitext": {
-     "lines_flagged_per_10k": 127.65,
+     "lines_flagged_per_10k": 111.5,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 81.65
+     "flagged_beyond_default_per_10k": 65.2
     },
     "c4": {
-     "lines_flagged_per_10k": 25.2,
+     "lines_flagged_per_10k": 20.95,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 17.7
+     "flagged_beyond_default_per_10k": 13.55
     },
     "cc_news": {
-     "lines_flagged_per_10k": 39.7,
+     "lines_flagged_per_10k": 33.45,
      "counts": {
       "lines": 200000
      },
-     "flagged_beyond_default_per_10k": 29.45
+     "flagged_beyond_default_per_10k": 22.35
     },
     "gazeta_ru": {
      "lines_flagged_per_10k": 2.45,
@@ -671,7 +671,7 @@
      "flagged_beyond_default_per_10k": 1.8
     }
    },
-   "seconds": 5.4
+   "seconds": 5.9
   }
  }
 }

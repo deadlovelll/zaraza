@@ -30,7 +30,8 @@ public:
         const std::string& variant_dictionary,
         const std::string& glue_dictionary,
         const std::string& substitutions,
-        const std::string& context_dictionary
+        const std::string& context_dictionary,
+        const std::string& edge_dictionary
     ) : deobfuscate(deobfuscate), unicode_normalizer(deobfuscate) {
         censor_words_loader.load_censor_words(lang, custom_dictionary);
         std::unordered_set<std::string> listed;
@@ -71,6 +72,11 @@ public:
                 deobfuscator.context_trie = TrieLoader(context_loader.get_censor_words()).get_trie();
             }
             swear_word_hider.context_words.insert(listed.begin(), listed.end());
+        }
+        if (!edge_dictionary.empty()) {
+            CensorWordsLoader edge_loader;
+            edge_loader.load_file(edge_dictionary);
+            swear_word_hider.edge_words = edge_loader.get_censor_words();
         }
         if (!variant_dictionary.empty()) {
             censor_words_loader.load_file(variant_dictionary);

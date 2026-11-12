@@ -159,7 +159,7 @@ bool Deobfuscator::may_be_split(const std::string& text, const Token& left, cons
     char gap = text[left.end];
     if (
         left.separator != '\0' || right.separator != '\0' || right.start != left.end + 1 || length < 4 || length > max_length
-        || (gap != ' ' && gap != '-' && gap != '\n' && gap != '\t')
+        || (gap != ' ' && gap != '-' && gap != '\n' && gap != '\t' && gap != '.' && gap != '_' && gap != '~' && gap != '/')
     ) {
         return false;
     }
@@ -585,7 +585,7 @@ bool Deobfuscator::symbols_between(const std::string& text, std::size_t from, st
 
 // Before a word: $hit, @ss, |\|igger, /\ss. Masks there wrap words as markup: #or#, *word*
 bool Deobfuscator::is_leading_symbol(char c) {
-    return c == '$' || c == '@' || c == '+' || c == '|' || c == '/' || c == '\\' || c == '=';
+    return c == '$' || c == '@' || c == '+' || c == '|' || c == '/' || c == '\\' || c == '=' || c == '!';
 }
 
 // After a word: a$$, shi+, sh**, fuc|<
@@ -750,7 +750,13 @@ bool Deobfuscator::decode_chunk(
         }
         digit_streak = lead >= '0' && lead <= '9' ? digit_streak + 1 : 0;
         long_number = long_number || digit_streak >= 3;
-        run_index[units] = repeat ? run_index[units - 1] + 1 : 0;
+        std::size_t run = repeat ? run_index[units - 1] + 1 : 0;
+        // Past its third letter a run stays one unit, so a long fuuuuuuuck fits in max_units
+        if (run > 2) {
+            pos += len;
+            continue;
+        }
+        run_index[units] = run;
         stretch = stretch || run_index[units] == 2 || (run_index[units] == 1 && is_rare_double(static_cast<char>(lead)));
         code_points[units] = code_point;
         unit_starts[units] = pos;

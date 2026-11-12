@@ -74,6 +74,7 @@ arsewipes
 arsey
 artfag
 as useful as tits on a bull
+ashole
 ass
 ass bandit
 ass eating
@@ -206,10 +207,6 @@ backshotted
 backshotting
 bad bitch
 badarse
-badass
-badassdom
-badassery
-badasses
 badassness
 bagel bender
 ball juice
@@ -248,6 +245,7 @@ bazonga
 be prepared for the real holocaust
 bean flicker
 beanbreath
+beaner
 beanerish
 beanerism
 beanermobile
@@ -1406,6 +1404,8 @@ douchewizard
 douchey
 douchezilla
 douchiness
+dousche
+doushe
 drawfag
 dry fuck
 dubtard
@@ -1517,6 +1517,7 @@ faggotish
 faggotism
 faggotron
 faggotry
+faggots
 faggoty
 faggy
 faglet
@@ -1667,6 +1668,7 @@ fuckadoodle
 fuckage
 fuckaholic
 fuckalicious
+fuckan
 fuckard
 fuckaroni
 fuckaroo
@@ -1807,6 +1809,7 @@ fucko
 fuckoff
 fuckoid
 fuckology
+fuckon
 fuckos
 fuckpad
 fuckpads
@@ -2075,11 +2078,13 @@ hoaxocaust
 hobag
 hobags
 hobitch
+hoe {ain|aint|be|gon|gonna|don t|dont|always|never|http}
 hoebag
 hoebags
 hoebitch
 hoecunt
 hoeish
+hoes
 hoes before bros
 hoetard
 hollow hoax
@@ -2134,14 +2139,13 @@ incel army rise up
 incel hit squad
 indian giver
 indian givers
-injun
-injuns
 instasluts
 islamotard
 islamotards
 israhelli
 itsub
 jack shit
+jackas
 jackass
 jackassery
 jackasses
@@ -2424,7 +2428,6 @@ moffie
 moffies
 mofos
 moids
-mongoloids
 mongs
 mongtard
 mongtards
@@ -2486,7 +2489,10 @@ muslimtards
 musloid
 mussies
 muthafucka
+muthafuckas
+muthafucken
 muthafucker
+muthafuckin
 muvafucka
 muzrat
 muzrats
@@ -2504,6 +2510,8 @@ needle dick
 negresses
 newfag
 newfags
+nicca
+niccas
 nigga
 nigga please
 niggabilly
@@ -2519,6 +2527,8 @@ niggafication
 niggafied
 niggafresh
 niggafy
+niggah
+niggahs
 niggaing
 niggaish
 niggaism
@@ -2536,6 +2546,7 @@ niggaology
 niggaphile
 niggaphobia
 niggapino
+niggar
 niggarette
 niggarican
 niggarific
@@ -2554,6 +2565,7 @@ niggatry
 niggatude
 niggaville
 niggay
+niggaz
 niggazoid
 nigged
 nigger
@@ -2652,6 +2664,8 @@ niggotard
 niggra
 niggress
 niggs
+nigguh
+nigguhs
 niggus
 niggy
 niglet
@@ -2668,6 +2682,8 @@ nigras
 nigs
 nigtard
 nigtards
+niqqa
+niqqas
 nitshit
 no shit
 nob jockey
@@ -2841,8 +2857,6 @@ pissy
 pity fuck
 plantation nigger
 pocket pussy
-polack
-polacks
 pole smoker
 pole smokers
 ponyfag
@@ -2929,6 +2943,7 @@ pussy magnet
 pussy out
 pussy pass
 pussy puncher
+pussy {is|on|i|for|like|up|so|ass|nigga|niggas|boy|boys|ain|aint|http|lol}
 pussyboy
 pussyboys
 pussyclaat
@@ -3012,6 +3027,7 @@ republicunt
 republitard
 resting bitch face
 retard
+retarded {people|thing|idea|shit|ass|fuck|kid|kids|person|liberal|liberals|leftist|leftists|monkey|monkeys|logic|argument|take|comment|question|post|bitch|cunt|faggot|libtard|nigger|nazi|moron|idiot|redditor|redditors|sjw|sjws|fucks|af|as fuck|lol|lmao|cousin|friend|brother|sister|dude|guy|guys|bro|men|women|democrats|republicans|trump|left|right}
 retardedly
 retardedness
 retardican
@@ -3022,6 +3038,8 @@ retardism
 retardmaxxing
 retardo
 retardy
+retared
+retarted
 revenge on all the chads and stacies
 rice monkey
 rice nigger
@@ -3060,7 +3078,6 @@ sadfuck
 sadfucks
 salad tosser
 samboes
-sambos
 samefag
 samefagging
 samefags
@@ -3072,6 +3089,8 @@ sand nigger
 sand niggers
 sandcunt
 sandnig
+sandnigger
+sandniggers
 sandnigs
 sar tan se juda
 sausage jockey
@@ -3344,6 +3363,8 @@ shtupped
 shtupping
 shtups
 shut the fuck up
+shut up you
+shut your {mouth|trap|pie hole|piehole}
 shvartzer
 shvartzers
 shyte
@@ -3526,6 +3547,7 @@ spazzy
 spearchucker
 spearchuckers
 sperglord
+spic
 spicarican
 spicks
 spiclet
@@ -3956,6 +3978,8 @@ whorish
 whorishly
 whorishness
 wigga
+wigger
+wiggers
 window licker
 windowlickers
 wingbitch
@@ -4023,12 +4047,34 @@ zogbot
 zogbots
 zogged
 zoomali
+{all|all the|these|those} {faggots|retards}
+{are|is|s|re|so|too|how|just|really|fucking|totally|completely|absolutely|utterly|literally|being|look|looks|sound|sounds|act|acting|full blown|truly|actually|seriously|clearly|obviously|simply|kinda|kind of|that s|thats|it s|its|u r|ur|youre|most|as|fuckin|fkn|af|plain|straight up|downright|outright|beyond|bit|lil|little|such} retarded
+{are|r|were|be|being} {|such |complete |total |fucking |stupid |absolute |all |just |a bunch of |bunch of |nothing but } {idiots|morons|retards|dicks|pricks|douches|twats|imbeciles|cretins|dumbasses}
+{bull dyke|bull dykes|bulldykes}
 {come|find you|hunt you down|track you down|come over} and {kill|murder|shoot|stab|rape|beat|hurt|strangle} {you|u}
+{f ck you|f k you|fu ck|f uck|f cking|f ckin|fggt|b1tch}
 {gas|exterminate|lynch|nuke|slaughter|eradicate} the {jews|muslims|moslems|blacks|black people|gays|gay people|homosexuals|lesbians|trans people|transgenders|transgender people|women|females|immigrants|illegals|refugees|migrants|mexicans|arabs|asians|chinese|indians|christians|catholics|whites|white people|africans|hispanics|latinos|disabled people}
 {go|please|pls|plz|you should|u should|you need to|i suggest you|why don't you|why dont you} {kill yourself|kill urself|kill ur self|kill your self|hang yourself|shoot yourself|die|neck yourself|slit your wrists|drink bleach|commit suicide|end your life|jump off a bridge|jump off a cliff|off yourself}
 {i hope|hope|i wish|wish|i pray} {you|u|ya|he|she|they} {die|dies|get killed|gets killed|get shot|gets shot|get raped|gets raped|get cancer|gets cancer|rot|suffer|would die|were dead|was dead}
+{i will|i'll|ill|i shall|i'm going to|im going to|i am going to|am going to|i'm gonna|im gonna|gonna|we will|we'll} {smash|punch|break|bash|kick} {your|ur} {face|head|skull|teeth}
+{i will|i'll|ill|i shall|i'm going to|im going to|i am going to|am going to|i'm gonna|im gonna|gonna|we will|we'll} {track|hunt} {you|u} down
+{i will|i'll|ill|i shall|i'm going to|im going to|i am going to|am going to|i'm gonna|im gonna|i am gonna|ima|imma|gonna|i want to|i wanna|we will|we'll|we're going to|we are going to|we're gonna} {punch|smack|slap|choke|castrate|decapitate} {you|u|ya}
 {i will|i'll|ill|i shall|i'm going to|im going to|i am going to|i'm gonna|im gonna|i am gonna|ima|imma|gonna|i want to|i wanna|we will|we'll|we're going to|we are going to|we're gonna} {kill|murder|shoot|stab|strangle|hang|lynch|behead|butcher|slaughter|torture|rape|hurt|beat up|hunt down|run over|bash} {you|u|ya|your family|your mom|your kids|your wife|your whole family|all of you}
+{is|'s|are|was|being|be|were|r} {a |an |such a |such an |a complete |a total |a fucking |a stupid |a big |the biggest |an absolute |a little } {idiot|moron|retard|imbecile|cretin|dumbass|dick|prick|douche|twat|idiots|morons|retards|dicks|pricks}
+{is|s|r} {so|soo|sooo} gay
 {i|we} {kill|murder|shoot|stab|rape} {you|u}
 {jews|muslims|moslems|blacks|black people|gays|gay people|homosexuals|lesbians|trans people|transgenders|transgender people|women|females|immigrants|illegals|refugees|migrants|mexicans|arabs|asians|chinese|indians|christians|catholics|whites|white people|africans|hispanics|latinos|disabled people} {should|must|need to|deserve to|have to} {die|all die|be killed|be exterminated|be gassed|be shot|be hanged|burn|be wiped out|be eradicated}
 {kill|gas|exterminate|hang|lynch|shoot|burn|nuke|slaughter|eradicate|wipe out} {all|all the|all of the|every|all those} {jews|muslims|moslems|blacks|black people|gays|gay people|homosexuals|lesbians|trans people|transgenders|transgender people|women|females|immigrants|illegals|refugees|migrants|mexicans|arabs|asians|chinese|indians|christians|catholics|whites|white people|africans|hispanics|latinos|disabled people}
+{my|lil|a|that|this|yo|ya|dat|da|the} nig
+{rape|raped|raping} {u|you|ur|ya}
 {should|needs to|need to|deserves to|deserve to} be {shot|lynched|raped|murdered|beaten|put down|exterminated|shot dead}
+{shut up|stfu|shut it|hey|listen|ok|okay|lol|stop it|get lost|go away} {idiot|moron|retard|dumbass|loser|dick|prick|jerk|imbecile}
+{these|those|them|dem|that|this|all|all the|all these|y all|yall|some|ur|your|bad|basic|lil|little|stupid|dumb|ugly|fat|dirty|nasty|thot|ass|sum} hoe
+{the|that|her|my|some|good|his|your|ur|ya|wet|tight|fat|no|get|eat|eating|for|in the|on|ass|bitch|lil|lick|dat} pussy
+{the|these|those|you|all|all the|bunch of|a bunch of|fucking|fuckin|like|of|stupid|little|total|such|absolute|complete|dumb|literal|fellow|other|some|leftist|liberal|sjw} retards
+{you're|youre|you are|ur|u r|u are|you r} {so |soo |sooo |really |such a |too }gay
+{you're|youre|you are|ur|u r|u are} {a |an |such a |such an |a fucking |an absolute |a complete |a total |a stupid |a dumb |a little |just a |nothing but a |the biggest } {jerk|clown|joke|disgrace|freak|creep|waste of space|waste of oxygen|piece of garbage|piece of trash|degenerate|parasite}
+{you're|youre|you are|ur|u r|you r|u are} {|so |such |really |very |just |fucking |soo |sooo |too |completely |totally |utterly |extremely |incredibly } {stupid|dumb|pathetic|worthless|useless|ugly|disgusting|retarded|brainless|braindead|moronic|idiotic}
+{you|u|ya|ur} {got|get|gettin|getting} raped
+{you|u} make me {sick|puke|vomit}
+{you|u} {nazi|fascist|pig|dummy|dimwit|numbskull|worm}

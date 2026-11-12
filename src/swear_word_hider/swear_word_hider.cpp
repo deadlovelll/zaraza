@@ -197,6 +197,18 @@ bool SwearWordHider::in_context(
         }
         return word;
     };
+    // A strong insult opening or closing a line, gg idiots
+    // shortcut: a batch edge (128 KiB) counts as a line edge
+    auto line_break = [&](std::size_t from, std::size_t to) {
+        return std::string_view(text).substr(from, to - from).find('\n') != std::string_view::npos;
+    };
+    if (
+        first == last && edge_words.contains(word_at(first))
+        && (first == 0 || last + 1 == tokens.size() || line_break(tokens[first - 1].end, tokens[first].start)
+            || line_break(tokens[last].end, tokens[last + 1].start))
+    ) {
+        return true;
+    }
     for (std::size_t k = first, words = 0; k > 0 && words < 2;) {
         std::string word = word_at(--k);
         if (context_words.contains(word)) {
