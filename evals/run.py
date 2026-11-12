@@ -287,6 +287,38 @@ def eval_conda(detector, utterances):
     }
 
 
+def load_social():
+    """Twitter and Gab posts: (dataset, label, text), label hate / offensive / normal."""
+    import pyarrow.parquet
+
+    items = []
+    for post_id, post in json.loads((DATA / "hatexplain" / "dataset.json").read_text(encoding="utf-8")).items():
+        labels = [a["label"] for a in post["annotators"]]
+        best = max(set(labels), key=labels.count)
+        if labels.count(best) >= 2:  # a majority of the three annotators
+            source = "twitter" if post_id.endswith("twitter") else "gab"
+            items.append((f"hatexplain_{source}", "hate" if best == "hatespeech" else best, " ".join(post["post_tokens"])))
+    for r in read_csv(DATA / "davidson" / "labeled_data.csv"):
+        items.append(("davidson", ("hate", "offensive", "normal")[int(r["class"])], r["tweet"]))
+    for split in ("train", "validation", "test"):
+        for r in pyarrow.parquet.read_table(DATA / "olid" / f"{split}.parquet").to_pylist():
+            items.append(("olid", "offensive" if r["label"] == 1 else "normal", r["text"]))
+    return items
+
+
+def eval_social(detector, items):
+    """Share of posts flagged per label. Normal posts there often hold casual profanity, which this library hides."""
+    _, hits = detector.censor([text for _, _, text in items])
+    flags = collections.defaultdict(lambda: collections.defaultdict(list))
+    for (dataset, label, _), hit in zip(items, hits):
+        flags[dataset][label].append(hit)
+    return {
+        dataset: {f"{label}_flagged_pct": pct(sum(h), len(h)) for label, h in labels.items()}
+        | {"counts": {label: len(h) for label, h in labels.items()}}
+        for dataset, labels in flags.items()
+    }
+
+
 # ---------- robustness: the same text plain and disguised ----------
 
 def eval_pairs(detector, pairs):
@@ -451,6 +483,16 @@ HEADLINE = [
     ("real", "toxic_spans", "censored_outside_annotations_pct", "Toxic Spans: censored chars outside annotations, %", -1),
     ("real", "conda", "toxic_tokens_caught_pct", "CONDA (Dota 2): toxic tokens caught, %", +1),
     ("real", "conda", "other_tokens_censored_per_10k", "CONDA (Dota 2): other tokens censored /10k", -1),
+] + [
+    ("real", dataset, f"{label}_flagged_pct", f"{title}: {label} posts flagged, %", -1 if label == "normal" else +1)
+    for dataset, title, labels in (
+        ("hatexplain_twitter", "HateXplain Twitter", ("hate", "offensive", "normal")),
+        ("hatexplain_gab", "HateXplain Gab", ("hate", "offensive", "normal")),
+        ("davidson", "Davidson (Twitter)", ("hate", "offensive", "normal")),
+        ("olid", "OLID (Twitter)", ("offensive", "normal")),
+    )
+    for label in labels
+] + [
     ("robustness", "noisyhate", "still_caught_when_disguised_pct", "NoisyHate: still caught when disguised, %", +1),
     ("robustness", "homoglyph_tweets", "still_caught_when_disguised_pct", "Homoglyph tweets: still caught, %", +1),
     ("robustness", "homoglyph_tweets", "flagged_only_when_disguised_per_10k", "Homoglyph tweets: flagged only disguised /10k", -1),
@@ -530,7 +572,7 @@ def main():
     if "real" in args.only or "hate" in args.only:
         data["jigsaw"] = load_jigsaw()
     if "real" in args.only:
-        data["toxic_spans"], data["conda"] = load_toxic_spans(), load_conda()
+        data["toxic_spans"], data["conda"], data["social"] = load_toxic_spans(), load_conda(), load_social()
         reasons = MissReasons()
     if "hate" in args.only:
         data["hatecheck"], data["mhs"] = load_hatecheck(), load_mhs()
@@ -560,7 +602,7 @@ def main():
                 "jigsaw": eval_jigsaw(detector, data["jigsaw"], reasons),
                 "toxic_spans": eval_toxic_spans(detector, data["toxic_spans"]),
                 "conda": eval_conda(detector, data["conda"]),
-            }
+            } | eval_social(detector, data["social"])
         if "robustness" in args.only:
             result["robustness"] = {name: eval_pairs(detector, data[name]) for name in ("noisyhate", "homoglyph_tweets", "homoglyph_terms")}
             recall, precision = data["synthetic"]

@@ -1,6 +1,6 @@
 {
- "date": "2026-11-10T16:17:40+00:00",
- "commit": "975c650-dirty",
+ "date": "2026-11-12T15:01:44+00:00",
+ "commit": "20e0cc2-dirty",
  "modes": {
   "default": {
    "real": {
@@ -32,6 +32,44 @@
      "counts": {
       "toxic_tokens": 5764,
       "other_tokens": 113193
+     }
+    },
+    "hatexplain_twitter": {
+     "normal_flagged_pct": 32.56,
+     "hate_flagged_pct": 74.96,
+     "offensive_flagged_pct": 62.29,
+     "counts": {
+      "normal": 5756,
+      "hate": 699,
+      "offensive": 2323
+     }
+    },
+    "hatexplain_gab": {
+     "hate_flagged_pct": 80.94,
+     "offensive_flagged_pct": 47.7,
+     "normal_flagged_pct": 18.51,
+     "counts": {
+      "hate": 5236,
+      "offensive": 3157,
+      "normal": 2058
+     }
+    },
+    "davidson": {
+     "normal_flagged_pct": 5.04,
+     "offensive_flagged_pct": 90.67,
+     "hate_flagged_pct": 76.85,
+     "counts": {
+      "normal": 4163,
+      "offensive": 19190,
+      "hate": 1430
+     }
+    },
+    "olid": {
+     "normal_flagged_pct": 2.68,
+     "offensive_flagged_pct": 27.33,
+     "counts": {
+      "normal": 9460,
+      "offensive": 4640
      }
     }
    },
@@ -164,7 +202,7 @@
      }
     }
    },
-   "seconds": 4.8
+   "seconds": 4.4
   },
   "deobfuscate": {
    "real": {
@@ -196,6 +234,44 @@
      "counts": {
       "toxic_tokens": 5764,
       "other_tokens": 113193
+     }
+    },
+    "hatexplain_twitter": {
+     "normal_flagged_pct": 32.85,
+     "hate_flagged_pct": 75.54,
+     "offensive_flagged_pct": 62.55,
+     "counts": {
+      "normal": 5756,
+      "hate": 699,
+      "offensive": 2323
+     }
+    },
+    "hatexplain_gab": {
+     "hate_flagged_pct": 81.19,
+     "offensive_flagged_pct": 48.02,
+     "normal_flagged_pct": 18.95,
+     "counts": {
+      "hate": 5236,
+      "offensive": 3157,
+      "normal": 2058
+     }
+    },
+    "davidson": {
+     "normal_flagged_pct": 5.28,
+     "offensive_flagged_pct": 90.92,
+     "hate_flagged_pct": 77.27,
+     "counts": {
+      "normal": 4163,
+      "offensive": 19190,
+      "hate": 1430
+     }
+    },
+    "olid": {
+     "normal_flagged_pct": 2.89,
+     "offensive_flagged_pct": 28.3,
+     "counts": {
+      "normal": 9460,
+      "offensive": 4640
      }
     }
    },
@@ -333,7 +409,7 @@
      "flagged_beyond_default_per_10k": 0.1
     }
    },
-   "seconds": 4.9
+   "seconds": 4.7
   },
   "ambiguous": {
    "real": {
@@ -365,6 +441,44 @@
      "counts": {
       "toxic_tokens": 5764,
       "other_tokens": 113193
+     }
+    },
+    "hatexplain_twitter": {
+     "normal_flagged_pct": 37.04,
+     "hate_flagged_pct": 80.11,
+     "offensive_flagged_pct": 68.53,
+     "counts": {
+      "normal": 5756,
+      "hate": 699,
+      "offensive": 2323
+     }
+    },
+    "hatexplain_gab": {
+     "hate_flagged_pct": 84.97,
+     "offensive_flagged_pct": 55.75,
+     "normal_flagged_pct": 24.54,
+     "counts": {
+      "hate": 5236,
+      "offensive": 3157,
+      "normal": 2058
+     }
+    },
+    "davidson": {
+     "normal_flagged_pct": 10.88,
+     "offensive_flagged_pct": 97.02,
+     "hate_flagged_pct": 86.57,
+     "counts": {
+      "normal": 4163,
+      "offensive": 19190,
+      "hate": 1430
+     }
+    },
+    "olid": {
+     "normal_flagged_pct": 3.23,
+     "offensive_flagged_pct": 30.28,
+     "counts": {
+      "normal": 9460,
+      "offensive": 4640
      }
     }
    },
@@ -502,7 +616,7 @@
      "flagged_beyond_default_per_10k": 1.7
     }
    },
-   "seconds": 5.3
+   "seconds": 5.7
   },
   "both": {
    "real": {
@@ -534,6 +648,44 @@
      "counts": {
       "toxic_tokens": 5764,
       "other_tokens": 113193
+     }
+    },
+    "hatexplain_twitter": {
+     "normal_flagged_pct": 37.32,
+     "hate_flagged_pct": 80.69,
+     "offensive_flagged_pct": 68.79,
+     "counts": {
+      "normal": 5756,
+      "hate": 699,
+      "offensive": 2323
+     }
+    },
+    "hatexplain_gab": {
+     "hate_flagged_pct": 85.12,
+     "offensive_flagged_pct": 56.03,
+     "normal_flagged_pct": 24.93,
+     "counts": {
+      "hate": 5236,
+      "offensive": 3157,
+      "normal": 2058
+     }
+    },
+    "davidson": {
+     "normal_flagged_pct": 11.15,
+     "offensive_flagged_pct": 97.15,
+     "hate_flagged_pct": 86.71,
+     "counts": {
+      "normal": 4163,
+      "offensive": 19190,
+      "hate": 1430
+     }
+    },
+    "olid": {
+     "normal_flagged_pct": 3.44,
+     "offensive_flagged_pct": 31.12,
+     "counts": {
+      "normal": 9460,
+      "offensive": 4640
      }
     }
    },
@@ -671,7 +823,7 @@
      "flagged_beyond_default_per_10k": 1.8
     }
    },
-   "seconds": 5.9
+   "seconds": 6.3
   }
  }
 }

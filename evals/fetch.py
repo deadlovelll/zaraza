@@ -41,6 +41,10 @@ FILES = {
     # hate and threats: functional tests (HateCheck, ACL 2021) and 39.6k scored comments (Measuring Hate Speech)
     "hatecheck/test.csv": HF + "Paul/hatecheck/resolve/main/test.csv",
     "mhs/measuring-hate-speech.parquet": HF + "ucberkeley-dlab/measuring-hate-speech/resolve/main/measuring-hate-speech.parquet",
+    # Twitter and Gab: hate / offensive / normal (HateXplain, Davidson et al. 2017), offensive or not (OLID)
+    "hatexplain/dataset.json": "https://raw.githubusercontent.com/hate-alert/HateXplain/master/Data/dataset.json",
+    "davidson/labeled_data.csv": "https://raw.githubusercontent.com/t-davidson/hate-speech-and-offensive-language/master/data/labeled_data.csv",
+    **{f"olid/{s}.parquet": HF + f"cardiffnlp/tweet_eval/resolve/main/offensive/{s}-00000-of-00001.parquet" for s in ("train", "validation", "test")},
     # word lists for the synthetic generators (the macOS /usr/share/dict files)
     "dict/web2": FREEBSD_DICT + "web2",
     "dict/propernames": FREEBSD_DICT + "propernames",
