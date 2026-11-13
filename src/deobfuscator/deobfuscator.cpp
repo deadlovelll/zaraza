@@ -824,6 +824,8 @@ bool Deobfuscator::decode_chunk(
     choices[0] = 0;
     std::size_t k = 0;
     bool found = false;
+    bool fallback = false;
+    std::array<std::size_t, max_units + 1> fallback_choices;
     for (std::size_t steps = 0; steps < max_steps && !found; ++steps) {
         if (k == units) {
             found = ends_word(trie, nodes[k], lengths[k]);
@@ -838,6 +840,10 @@ bool Deobfuscator::decode_chunk(
                     }
                 }
                 found = main_swear_words.contains(spelled);
+                if (!found && !fallback && mask_count > 0 && !leet_heavy && mask_words.contains(spelled)) {
+                    fallback = true;
+                    fallback_choices = choices;
+                }
             }
             if (!found) {
                 --k;
@@ -872,6 +878,10 @@ bool Deobfuscator::decode_chunk(
         }
         ++k;
         choices[k] = 0;
+    }
+    if (!found && fallback) {
+        choices = fallback_choices;
+        found = true;
     }
     if (!found) {
         return false;

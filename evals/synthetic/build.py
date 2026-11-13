@@ -19,6 +19,8 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 EVALS = HERE.parent
+sys.path.insert(0, str(EVALS))
+from run import expand  # noqa: E402
 DATA = EVALS / "data"
 WORDS = EVALS.parent / "src" / "data" / "en"
 OUT = DATA / "synthetic"
@@ -39,11 +41,12 @@ GENERATORS = [
 
 def build_harness():
     HARNESS.mkdir(parents=True, exist_ok=True)
-    words = []
-    for line in (WORDS / "profanity_words" / "profanity_wordslist.txt").read_text(encoding="utf-8").splitlines():
-        word = line.strip()
-        if word.isascii() and word.isalpha() and len(word) >= 3:
-            words.append(word)
+    # the generators read these expanded copies, not the {a|b} lines of src/data
+    for name, harness_name in (("profanity_wordslist.txt", "main.txt"), ("ambiguous_wordslist.txt", "ambiguous.txt")):
+        lines = (WORDS / "profanity_words" / name).read_text(encoding="utf-8").splitlines()
+        spellings = dict.fromkeys(s for line in lines if line.strip() for s in expand(line.strip()))
+        (HARNESS / harness_name).write_text("\n".join(spellings) + "\n", encoding="utf-8")
+    words = [w for w in (HARNESS / "main.txt").read_text(encoding="utf-8").split("\n") if w.isascii() and w.isalpha() and len(w) >= 3]
     (HARNESS / "words.txt").write_text("\n".join(words) + "\n", encoding="utf-8")
 
     # the 100 dictionary words used most in Jigsaw comments

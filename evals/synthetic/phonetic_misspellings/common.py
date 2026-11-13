@@ -22,11 +22,11 @@ def top_words():
 
 
 def full_dictionary():
-    return set(read_lines(os.path.join(DATA, "profanity_wordslist.txt")))
+    return set(read_lines(os.path.join(HARNESS, "main.txt")))
 
 
 def ambiguous_words():
-    return set(read_lines(os.path.join(DATA, "ambiguous_wordslist.txt")))
+    return set(read_lines(os.path.join(HARNESS, "ambiguous.txt")))
 
 
 def english_words():

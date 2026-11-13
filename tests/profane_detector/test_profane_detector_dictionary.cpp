@@ -231,9 +231,30 @@ TEST(ProfaneDetectorDictionaryTest, ContextPhrasesReachTheWholeClause) {
 TEST(ProfaneDetectorDictionaryTest, DefaultModeDecodesStarMasksOnly) {
     ProfaneDetector detector = make_detector("fuck\nfucking\nshit\n");
     EXPECT_EQ(detector.censor("f*ck f**king sh** ok"), "**** ******* **** ok");
+    // spaced single letters before a mask don't take its first letter
+    EXPECT_EQ(detector.censor("u r a f*ck, he's a f**k"), "u r a ****, he's a ****");
     // the rest of deobfuscation stays opt-in, and markup stays
     EXPECT_EQ(detector.censor("sh1t fuuuck f-ck"), "sh1t fuuuck f-ck");
     EXPECT_EQ(detector.censor("*bold* 2*3 note*"), "*bold* 2*3 note*");
+}
+
+TEST(ProfaneDetectorDictionaryTest, DefaultModeMasksSpellMainWordsOnly) {
+    std::filesystem::path folder = std::filesystem::temp_directory_path();
+    std::ofstream(folder / "mask_test_words.txt") << "shit\n";
+    std::ofstream(folder / "mask_test_ambiguous.txt") << "shat\ndick\n";
+    std::ofstream(folder / "mask_test_context.txt") << "you\n";
+    ProfaneDetector detector(
+        "", (folder / "mask_test_words.txt").string(), (folder / "mask_test_ambiguous.txt").string(), false, "", "", "",
+        (folder / "mask_test_context.txt").string()
+    );
+    for (const char* name : {"mask_test_words.txt", "mask_test_ambiguous.txt", "mask_test_context.txt"}) {
+        std::filesystem::remove(folder / name);
+    }
+    // shat comes first in the trie and only counts in context; the mask must spell the main word
+    EXPECT_EQ(detector.censor("this is sh*t, s**t"), "this is ****, ****");
+    // with no main word to spell, a mask still opens into an ambiguous word under the context rule
+    EXPECT_EQ(detector.censor("you d*ck"), "you ****");
+    EXPECT_EQ(detector.censor("moby d*ck"), "moby d*ck");
 }
 
 TEST(ProfaneDetectorDictionaryTest, BracesSpellEveryAlternative) {

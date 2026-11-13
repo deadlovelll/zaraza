@@ -49,7 +49,8 @@ Every hidden character becomes *. Censoring releases the GIL.
                 // Without ambiguous the ambiguous words still count next to a context word: you dick
                 std::string context_dictionary = ambiguous ? "" : (data / "context_wordslist.txt").string();
                 std::string edge_dictionary = ambiguous ? "" : (data / "edge_wordslist.txt").string();
-                std::string variant_dictionary = deobfuscate ? (data / "variant_wordslist.txt").string() : "";
+                // Common misspellings (phuck, fukk) count in every mode: plain words, ~3% slower and +0.1 s to load
+                std::string variant_dictionary = (data / "variant_wordslist.txt").string();
                 // Glued words for deobfuscate; its most common words also stay visible in hidden phrases
                 std::string glue_dictionary = (data / "glue_wordslist.txt").string();
                 return std::make_unique<ProfaneDetector>(
@@ -76,9 +77,10 @@ Args:
         line. Short game-chat messages are mostly insults, so turn it
         on there.
     deobfuscate: Also find disguised spellings such as sh1t, f-ck,
-        a$$hole, fuuuck, phuck, fцck, f u c k, fu ck and fuckyou. Off by
+        a$$hole, fuuuck, fцck, f u c k, fu ck and fuckyou. Off by
         default: it makes the search about twice as slow. Masks with *,
-        such as f*ck or sh**, are found either way.
+        such as f*ck or sh**, and common misspellings such as phuck
+        are found either way.
 
 Raises:
     RuntimeError: The word list cannot be opened.

@@ -45,11 +45,16 @@ FILES = {
     "hatexplain/dataset.json": "https://raw.githubusercontent.com/hate-alert/HateXplain/master/Data/dataset.json",
     "davidson/labeled_data.csv": "https://raw.githubusercontent.com/t-davidson/hate-speech-and-offensive-language/master/data/labeled_data.csv",
     **{f"olid/{s}.parquet": HF + f"cardiffnlp/tweet_eval/resolve/main/offensive/{s}-00000-of-00001.parquet" for s in ("train", "validation", "test")},
+    # held out: 8.9M Twitch chat messages (CC BY-SA 4.0); a fixed random sample is hand-labelled in evals/labels/twitch.jsonl
+    "twitch/train.parquet": HF + "lparkourer10/twitch_chat/resolve/main/data/train-00000-of-00001.parquet",
     # held out: 97k comments rated by about 10 people each, never used to pick rules
     "civil/test.parquet": HF + "google/civil_comments/resolve/main/data/test-00000-of-00001.parquet",
     # word lists for the synthetic generators (the macOS /usr/share/dict files)
     "dict/web2": FREEBSD_DICT + "web2",
     "dict/propernames": FREEBSD_DICT + "propernames",
+    # names that must stay visible, for evals/selfcheck.py: US surnames (public domain), places of 1000+ people (CC BY 4.0)
+    "dict/surnames.zip": "https://www2.census.gov/topics/genealogy/2010surnames/names.zip",
+    "dict/places.zip": "https://download.geonames.org/export/dump/cities1000.zip",
     # raw clean corpora, turned into clean/*.txt below
     "raw/c4-validation-0.json.gz": HF + "allenai/c4/resolve/main/en/c4-validation.00000-of-00008.json.gz",
     "raw/wikitext-103-train-0.parquet": HF + "Salesforce/wikitext/resolve/main/wikitext-103-raw-v1/train-00000-of-00002.parquet",

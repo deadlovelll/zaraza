@@ -30,6 +30,9 @@ public:
     );
     // Words of the context list, decoded like swear words but never hidden
     Trie context_trie;
+    // Masks spell main words first, in every mode: sh*t is shit, not the ambiguous shat; you d*ck is still dick
+    std::unordered_set<std::string> main_swear_words;
+    std::unordered_set<std::string> mask_words;
 private:
     // From the substitutions file: one character (1 -> il1, и -> n), the same next to upside-down letters (n -> un),
     // upside-down letters, several ASCII characters (|_| -> u, longest first)
@@ -47,7 +50,6 @@ private:
     const std::size_t glue_joiners = 3000;
     const std::uint64_t glue_first_multiplier = 0xC2B2AE3D27D4EB4F;
     const std::uint64_t glue_last_multiplier = 0xBF58476D1CE4E5B9;
-    std::unordered_set<std::string> main_swear_words;
     Trie glue_trie;
     std::unordered_map<std::string, std::size_t> glue_ranks;
     std::unordered_set<std::string> glue_words;

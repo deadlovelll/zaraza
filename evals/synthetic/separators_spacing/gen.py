@@ -3,7 +3,7 @@ import json, random, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.environ["ZARAZA_HARNESS"]
-DICT = os.path.join(os.environ["ZARAZA_WORDS"], "profanity_words", "profanity_wordslist.txt")
+DICT = os.path.join(HARNESS, "main.txt")  # expanded by build.py
 
 rng = random.Random(20261030)
 TOP = [w.strip() for w in open(os.path.join(HARNESS, "top_words.txt"), encoding="utf-8") if w.strip()]

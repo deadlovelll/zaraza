@@ -145,7 +145,9 @@ void Tokenizer::join_spaced_letters(
             char separator = text[tokens[i].end];
             while (
                 end < tokens.size() && tokens[end].start == tokens[end - 1].end + 1
-                && text[tokens[end - 1].end] == separator && is_single_letter(text, tokens[end]))
+                && text[tokens[end - 1].end] == separator && is_single_letter(text, tokens[end])
+                // A letter right before * starts a masked word: u r a f*ck
+                && (separator == '*' || tokens[end].end == text.size() || text[tokens[end].end] != '*'))
             {
                 ++end;
             }

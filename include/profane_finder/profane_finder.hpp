@@ -34,6 +34,7 @@ public:
         const std::string& edge_dictionary
     ) : deobfuscate(deobfuscate), unicode_normalizer(deobfuscate) {
         censor_words_loader.load_censor_words(lang, custom_dictionary);
+        deobfuscator.main_swear_words = censor_words_loader.get_censor_words();
         std::unordered_set<std::string> listed;
         if (!context_dictionary.empty()) {
             listed = censor_words_loader.get_censor_words();
@@ -78,6 +79,7 @@ public:
             edge_loader.load_file(edge_dictionary);
             swear_word_hider.edge_words = edge_loader.get_censor_words();
         }
+        deobfuscator.mask_words = censor_words_loader.get_censor_words();
         if (!variant_dictionary.empty()) {
             censor_words_loader.load_file(variant_dictionary);
         }

@@ -1,54 +1,47 @@
 abbo
 abos
 anal
+anus
 assery
 asses
 barse
-bastard
-bastards
+bastard{|s}
 bastered
 bint
 blow me
 blue balls
-boner
-boners
-boob
+boner{|s}
+boob{|s|ies}
 boobie
-boobies
 boong
-bugger
-buggers
+bugger{|s}
 bunghole
 bussy
 chinaman
-chink
-chinks
-cock
+chink{|s}
+cock{|s}
 cockroach
-cocks
-coolie
-coolies
-coon
-coons
+cockshot
+cockweed
+coolie{|s}
+coon{|s}
 cooze
-cretin
-cretins
-cum
-cumming
+cotton picker
+cretin{|s}
+cum{|ming}
 dago
 darkie
 deepthroat
-dick
-dicks
+dick{|s}
+dingleberry
 dirty sanchez
 donger
 donkey punch
 downies
 dtf
-dyke
-dykes
-fag
-fags
+dyke{|s}
+faget
+fagot{|s}
 fap
 felch
 ffs
@@ -57,6 +50,7 @@ flamer
 fml
 foid
 fuck it
+gang bang
 gangbang
 glory hole
 golliwog
@@ -64,8 +58,7 @@ gook
 grundle
 gunt
 gypo
-half-breed
-half-breeds
+half-breed{|s}
 hoe
 homo
 honkey
@@ -73,16 +66,14 @@ honky
 hookers
 horny
 hymie
-idiot
-idiots
-imbecile
-imbeciles
-injun
-injuns
+idiot{|s}
+imbecile{|s}
+inbred
+injun{|s}
 jack off
 jap
-jihadi
-jihadis
+jewess
+jihadi{|s}
 jill off
 jism
 jizzy
@@ -94,34 +85,37 @@ loser
 macaca
 maggot
 mangina
+masturbate
+masturbating
 milf
-minge
-minges
+minge{|s}
 mofo
 money shot
 mong
-mongoloid
-mongoloids
+mongoloid{|s}
 mongrel
-moron
-morons
+moron{|s}
 mud race
 negress
+negro{|es}
 nig
 nigra
 nonce
+ooga booga
 paki
+pecker
 pegging
-penis
+penis{|es}
+perv
 pikey
-polack
-polacks
+pissed
+polack{|s}
 poove
+porn
+porno{|s}
 precum
-prick
-pricks
+prick{|s}
 pum pum
-pussy
 putz
 quim
 retarded
@@ -130,31 +124,28 @@ rimming
 road head
 sambos
 scum
-shag
-shagging
+shag{|ging}
 shat
 shite
 skank
 sket
-slag
+slag{|gy}
+sodomize
+spastic
 spaz
 spick
 spooge
 squaw
-subhuman
-subhumans
+subhuman{|s}
 suck
 taig
 tar baby
 tard
-thot
-thots
-threesome
-threesomes
+thot{|s}
+threesome{|s}
 tits
 titty
-tosser
-tossers
+tosser{|s}
 troon
 turd burglar
 twit
@@ -162,8 +153,6 @@ uncle tom
 vagina
 wank
 white power
-whitey
-whiteys
+whitey{|s}
 wog
-wop
-wops
+wop{|s}
