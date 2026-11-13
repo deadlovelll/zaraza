@@ -212,6 +212,30 @@ TEST(ProfaneDetectorDictionaryTest, EdgeWordsCountAtLineEdges) {
     EXPECT_EQ(detector.censor("Moby Dick"), "Moby Dick");
 }
 
+TEST(ProfaneDetectorDictionaryTest, ContextPhrasesReachTheWholeClause) {
+    std::filesystem::path folder = std::filesystem::temp_directory_path();
+    std::ofstream(folder / "clause_test_words.txt") << "fuck\n";
+    std::ofstream(folder / "clause_test_ambiguous.txt") << "dick\n";
+    std::ofstream(folder / "clause_test_context.txt") << "you\nyou are\n";
+    ProfaneDetector detector(
+        "", (folder / "clause_test_words.txt").string(), (folder / "clause_test_ambiguous.txt").string(), false, "", "", "",
+        (folder / "clause_test_context.txt").string()
+    );
+    for (const char* name : {"clause_test_words.txt", "clause_test_ambiguous.txt", "clause_test_context.txt"}) {
+        std::filesystem::remove(folder / name);
+    }
+    EXPECT_EQ(detector.censor("you are such a pathetic little dick"), "you are such a pathetic little ****");
+    EXPECT_EQ(detector.censor("you are right. Read Moby Dick"), "you are right. Read Moby Dick");
+}
+
+TEST(ProfaneDetectorDictionaryTest, DefaultModeDecodesStarMasksOnly) {
+    ProfaneDetector detector = make_detector("fuck\nfucking\nshit\n");
+    EXPECT_EQ(detector.censor("f*ck f**king sh** ok"), "**** ******* **** ok");
+    // the rest of deobfuscation stays opt-in, and markup stays
+    EXPECT_EQ(detector.censor("sh1t fuuuck f-ck"), "sh1t fuuuck f-ck");
+    EXPECT_EQ(detector.censor("*bold* 2*3 note*"), "*bold* 2*3 note*");
+}
+
 TEST(ProfaneDetectorDictionaryTest, BracesSpellEveryAlternative) {
     ProfaneDetector detector = make_detector("{i will|i'll} {kill|stab} {you|u}\nfoo{bar|}\n");
     EXPECT_EQ(detector.censor("i'll stab u"), "i'll **** u");

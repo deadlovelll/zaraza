@@ -56,25 +56,43 @@ void Deobfuscator::decode(
     std::string& text,
     std::vector<Token>& tokens,
     std::size_t first,
-    const Trie& trie
+    const Trie& trie,
+    bool masks_only
 ) {
     const std::size_t max_edge = 3;
     const std::size_t min_marked_length = 3;
     const std::size_t max_stem = 3;
     const std::size_t max_retry_tokens = 6;
     std::size_t floor = first > 0 ? tokens[first - 1].end : 0;
-    tokens.resize(reverse_overridden(text, tokens, first));
+    if (!masks_only) {
+        tokens.resize(reverse_overridden(text, tokens, first));
+    }
     std::size_t kept = first;
     std::size_t i = first;
     while (i < tokens.size()) {
         // Most tokens have no digits or runs inside and no symbol that could join them: a period or quote
         // before a space ends a word, only $ @ + | / \ = may start one
         const Token token = tokens[i];
+        // Masks only (the default mode): just the words a * touches, f*ck, sh**; skip to the next *
+        if (
+            masks_only && (token.end == text.size() || text[token.end] != '*')
+            && (token.start == 0 || text[token.start - 1] != '*')
+        ) {
+            std::size_t star = text.find('*', token.end);
+            std::size_t next = star == std::string::npos ? tokens.size() : static_cast<std::size_t>(std::partition_point(
+                tokens.begin() + static_cast<std::ptrdiff_t>(i) + 1, tokens.end(), [star](const Token& t) { return t.end < star; }
+            ) - tokens.begin());
+            std::copy(tokens.begin() + static_cast<std::ptrdiff_t>(i), tokens.begin() + static_cast<std::ptrdiff_t>(next), tokens.begin() + static_cast<std::ptrdiff_t>(kept));
+            kept += next - i;
+            i = next;
+            floor = tokens[kept - 1].end;
+            continue;
+        }
         char after = token.end < text.size() ? text[token.end] : ' ';
         char beyond = token.end + 1 < text.size() ? text[token.end + 1] : ' ';
         bool symbol_after = is_symbol(after) && (is_trailing_symbol(after) || (beyond != ' ' && (beyond < '\t' || beyond > '\r')));
         if (
-            !symbol_after && (token.start == 0 || !is_leading_symbol(text[token.start - 1]))
+            !masks_only && !symbol_after && (token.start == 0 || !is_leading_symbol(text[token.start - 1]))
             && token.separator != '*' && (token.end - token.start < min_marked_length || !has_marks(text, token) || is_color(text, token))
         ) {
             if (kept != i) {
@@ -148,7 +166,7 @@ void Deobfuscator::decode(
         i = found ? to + 1 : last + 1;
         floor = found ? merged_end : tokens[last].end;
     }
-    tokens.resize(join_across_gaps(text, tokens, first, kept));
+    tokens.resize(masks_only ? kept : join_across_gaps(text, tokens, first, kept));
 }
 
 // The cheap part of the check: one byte between, and both parts start like a swear word with rare first letters

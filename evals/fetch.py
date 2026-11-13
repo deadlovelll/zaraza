@@ -45,6 +45,8 @@ FILES = {
     "hatexplain/dataset.json": "https://raw.githubusercontent.com/hate-alert/HateXplain/master/Data/dataset.json",
     "davidson/labeled_data.csv": "https://raw.githubusercontent.com/t-davidson/hate-speech-and-offensive-language/master/data/labeled_data.csv",
     **{f"olid/{s}.parquet": HF + f"cardiffnlp/tweet_eval/resolve/main/offensive/{s}-00000-of-00001.parquet" for s in ("train", "validation", "test")},
+    # held out: 97k comments rated by about 10 people each, never used to pick rules
+    "civil/test.parquet": HF + "google/civil_comments/resolve/main/data/test-00000-of-00001.parquet",
     # word lists for the synthetic generators (the macOS /usr/share/dict files)
     "dict/web2": FREEBSD_DICT + "web2",
     "dict/propernames": FREEBSD_DICT + "propernames",

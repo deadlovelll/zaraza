@@ -75,9 +75,10 @@ Args:
         strong insults such as idiot also at the start or end of a
         line. Short game-chat messages are mostly insults, so turn it
         on there.
-    deobfuscate: Also find disguised spellings such as sh1t, f*ck,
+    deobfuscate: Also find disguised spellings such as sh1t, f-ck,
         a$$hole, fuuuck, phuck, fцck, f u c k, fu ck and fuckyou. Off by
-        default: it makes the search about three times as slow.
+        default: it makes the search about twice as slow. Masks with *,
+        such as f*ck or sh**, are found either way.
 
 Raises:
     RuntimeError: The word list cannot be opened.

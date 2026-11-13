@@ -21,7 +21,8 @@ public:
         std::string& text,
         std::vector<Token>& tokens,
         std::size_t first,
-        const Trie& trie
+        const Trie& trie,
+        bool masks_only = false
     );
     void load_glue_words(
         const std::unordered_set<std::string>& swear_words,

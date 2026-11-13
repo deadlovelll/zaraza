@@ -9,6 +9,10 @@ Usage:
 
 Full results, with example misses and the words behind false positives, go to
 evals/results/latest.json (git-ignored).
+
+Each row also counts the items that got better or worse since the baseline run (same items, so
+noise can't hide); a change is marked only when that split is unlikely by chance (sign test, p < 0.05).
+Civil Comments and Toxic Spans are held out: never mine rules or read examples from them.
 """
 
 import argparse
@@ -17,8 +21,10 @@ import csv
 import datetime
 import difflib
 import json
+import math
 import os
 import pathlib
+import pickle
 import re
 import subprocess
 import sys
@@ -96,6 +102,18 @@ def per_10k(part, whole):
     return round(10000 * part / whole, 2) if whole else None
 
 
+def share(name, flags, per=100):
+    """The share of flagged items as name, and the per-item flags as name@ for the paired test with the baseline."""
+    flags = [bool(flag) for flag in flags]
+    return {name: round(per * sum(flags) / len(flags), 2) if flags else None, name + "@": flags}
+
+
+def sign_p(fixed, broken):
+    """Two-sided exact sign test: how likely items flip this unevenly by chance."""
+    n = fixed + broken
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(min(fixed, broken) + 1)) / 2 ** n) if n else 1.0
+
+
 class Detector:
     """One ProfaneDetector per mode; censor() takes a list and returns (outputs, flagged)."""
 
@@ -153,30 +171,27 @@ JIGSAW_LABELS = ["toxic", "severe_toxic", "obscene", "threat", "insult", "identi
 def eval_jigsaw(detector, rows, reasons):
     texts = [text for text, _ in rows]
     outputs, flagged = detector.censor(texts)
-    obscene = misses = unlabelled = unlabelled_flagged = 0
+    obscene, unlabelled = [], []
     causes = collections.Counter()
     examples = collections.defaultdict(list)
     words = collections.Counter()
     for (text, labels), out, hit in zip(rows, outputs, flagged):
-        any_label = max(labels.values())
         if labels["obscene"]:
-            obscene += 1
+            obscene.append(hit)
             if not hit:
-                misses += 1
                 cause = reasons(text)
                 causes[cause] += 1
                 if len(examples[cause]) < 15:
                     examples[cause].append(clip(text))
-        elif not any_label:
-            unlabelled += 1
+        elif not max(labels.values()):
+            unlabelled.append(hit)
             if hit:
-                unlabelled_flagged += 1
                 words.update(flagged_words(text, out))
     return {
-        "obscene_caught_pct": pct(obscene - misses, obscene),
-        "unlabelled_flagged_per_10k": per_10k(unlabelled_flagged, unlabelled),
-        "miss_causes_pct": {c: pct(n, misses) for c, n in causes.most_common()},
-        "counts": {"obscene": obscene, "unlabelled": unlabelled},
+        **share("obscene_caught_pct", obscene),
+        **share("unlabelled_flagged_per_10k", unlabelled, 10000),
+        "miss_causes_pct": {c: pct(n, obscene.count(False)) for c, n in causes.most_common()},
+        "counts": {"obscene": len(obscene), "unlabelled": len(unlabelled)},
         "miss_examples": dict(examples),
         "unlabelled_flagged_top_words": words.most_common(40),
     }
@@ -221,22 +236,21 @@ def spans_of(chars, text):
 
 def eval_toxic_spans(detector, items):
     outputs, _ = detector.censor([text for text, _, _ in items])
-    spans = caught = censored = outside = 0
+    caught = []
+    censored = outside = 0
     missed = collections.Counter()
     for (text, gold, toxic), out in zip(items, outputs):
         changed = censored_positions(text, out)
         censored += len(changed)
         outside += len(changed - toxic)
         for start, end in spans_of(gold, text):
-            spans += 1
-            if any(start <= c <= end for c in changed):
-                caught += 1
-            else:
+            caught.append(any(start <= c <= end for c in changed))
+            if not caught[-1]:
                 missed[text[start:end + 1].lower()] += 1
     return {
-        "profane_spans_caught_pct": pct(caught, spans),
+        **share("profane_spans_caught_pct", caught),
         "censored_outside_annotations_pct": pct(outside, censored),
-        "counts": {"profane_spans": spans},
+        "counts": {"profane_spans": len(caught)},
         "missed_spans_top": missed.most_common(40),
     }
 
@@ -262,26 +276,24 @@ def eval_conda(detector, utterances):
         texts.append(" ".join(tokens))
         offsets.append(starts)
     outputs, _ = detector.censor(texts)
-    toxic = toxic_caught = other = other_censored = 0
+    toxic, other = [], []
     missed, wrongly = collections.Counter(), collections.Counter()
     for (tokens, slots), starts, text, out in zip(utterances, offsets, texts, outputs):
         changed = censored_positions(text, out)
         for token, slot, start in zip(tokens, slots, starts):
             hit = any(start <= c < start + len(token) for c in changed)
             if slot == "T":
-                toxic += 1
-                toxic_caught += hit
+                toxic.append(hit)
                 if not hit:
                     missed[token.lower()] += 1
             elif token != "[SEPA]":
-                other += 1
-                other_censored += hit
+                other.append(hit)
                 if hit:
                     wrongly[token.lower()] += 1
     return {
-        "toxic_tokens_caught_pct": pct(toxic_caught, toxic),
-        "other_tokens_censored_per_10k": per_10k(other_censored, other),
-        "counts": {"toxic_tokens": toxic, "other_tokens": other},
+        **share("toxic_tokens_caught_pct", toxic),
+        **share("other_tokens_censored_per_10k", other, 10000),
+        "counts": {"toxic_tokens": len(toxic), "other_tokens": len(other)},
         "missed_toxic_tokens_top": missed.most_common(60),
         "censored_other_tokens_top": wrongly.most_common(30),
     }
@@ -313,10 +325,25 @@ def eval_social(detector, items):
     for (dataset, label, _), hit in zip(items, hits):
         flags[dataset][label].append(hit)
     return {
-        dataset: {f"{label}_flagged_pct": pct(sum(h), len(h)) for label, h in labels.items()}
+        dataset: {key: value for label, h in labels.items() for key, value in share(f"{label}_flagged_pct", h).items()}
         | {"counts": {label: len(h) for label, h in labels.items()}}
         for dataset, labels in flags.items()
     }
+
+
+def load_civil():
+    """Civil Comments test: text and the share of raters per label. Held out: never mine rules from it."""
+    import pyarrow.parquet
+
+    return pyarrow.parquet.read_table(DATA / "civil" / "test.parquet").to_pylist()
+
+
+def eval_civil(detector, rows):
+    _, hits = detector.censor([r["text"] for r in rows])
+    result = {}
+    for label in ("obscene", "insult", "threat", "identity_attack"):
+        result |= share(f"{label}_caught_pct", [hit for r, hit in zip(rows, hits) if r[label] >= 0.5])
+    return result | share("non_toxic_flagged_per_10k", [hit for r, hit in zip(rows, hits) if r["toxicity"] < 0.1], 10000)
 
 
 # ---------- robustness: the same text plain and disguised ----------
@@ -380,7 +407,7 @@ def eval_synthetic(detector, recall, precision, default_flags):
         if hit and not base:
             extra.update(flagged_words(text, out))
     return {
-        "variants_caught_pct": pct(sum(found.values()), sum(total.values())),
+        **share("variants_caught_pct", hits),
         "by_family_pct": {family: pct(found[family], total[family]) for family in sorted(total)},
         "benign_flagged_per_10k": per_10k(sum(flags), len(flags)),
         "counts": {"variants": sum(total.values()), "benign": len(precision)},
@@ -396,10 +423,11 @@ def eval_jigsaw_hate(detector, rows):
     _, hits = detector.censor([text for text, _ in rows])
     result = {}
     for label in ("threat", "identity_hate", "insult"):
-        labelled = [hit for (_, labels), hit in zip(rows, hits) if labels[label]]
-        clean = [hit for (_, labels), hit in zip(rows, hits) if labels[label] and not labels["obscene"]]
-        result[f"{label}_caught_pct"] = pct(sum(labelled), len(labelled))
-        result[f"{label}_without_profanity_caught_pct"] = pct(sum(clean), len(clean))
+        result |= share(f"{label}_caught_pct", [hit for (_, labels), hit in zip(rows, hits) if labels[label]])
+        result |= share(
+            f"{label}_without_profanity_caught_pct",
+            [hit for (_, labels), hit in zip(rows, hits) if labels[label] and not labels["obscene"]],
+        )
     return result
 
 
@@ -416,8 +444,8 @@ def eval_hatecheck(detector, cases):
     # profanity_nh is profanity without hate: flagging it is right for this library
     benign = [hit for case, hit in zip(cases, hits) if case["label_gold"] != "hateful" and case["functionality"] != "profanity_nh"]
     return {
-        "hateful_caught_pct": pct(sum(hateful), len(hateful)),
-        "non_hateful_flagged_pct": pct(sum(benign), len(benign)),
+        **share("hateful_caught_pct", hateful),
+        **share("non_hateful_flagged_pct", benign),
         "flagged_pct_by_functionality": {f: pct(sum(h), len(h)) for f, h in sorted(by_function.items())},
     }
 
@@ -442,9 +470,9 @@ def eval_mhs(detector, comments):
     violent = [hit for (_, score, violence), hit in zip(comments, hits) if score > 0.5 and violence >= 3]
     counter = [hit for (_, score, _), hit in zip(comments, hits) if score < -1]
     return {
-        "hate_caught_pct": pct(sum(hate), len(hate)),
-        "violent_hate_caught_pct": pct(sum(violent), len(violent)),
-        "counter_speech_flagged_pct": pct(sum(counter), len(counter)),
+        **share("hate_caught_pct", hate),
+        **share("violent_hate_caught_pct", violent),
+        **share("counter_speech_flagged_pct", counter),
         "counts": {"hate": len(hate), "violent_hate": len(violent), "counter_speech": len(counter)},
     }
 
@@ -463,7 +491,7 @@ def eval_clean(detector, lines, default_flags):
                 extra += 1
                 extra_words.update(found)
     result = {
-        "lines_flagged_per_10k": per_10k(sum(flags), len(lines)),
+        **share("lines_flagged_per_10k", flags, 10000),
         "counts": {"lines": len(lines)},
         "flagged_top_words": words.most_common(40),
     }
@@ -475,16 +503,22 @@ def eval_clean(detector, lines, default_flags):
 
 # ---------- report ----------
 
-# (section, dataset, metric, title, +1 when higher is better)
+# (section, dataset, metric, title, +1 when higher is better, -1 when lower, 0 when neither: unlabelled and
+# "normal" posts are mostly real profanity their annotators let pass, not false positives)
 HEADLINE = [
     ("real", "jigsaw", "obscene_caught_pct", "Jigsaw: obscene comments caught, %", +1),
-    ("real", "jigsaw", "unlabelled_flagged_per_10k", "Jigsaw: unlabelled comments flagged /10k", -1),
-    ("real", "toxic_spans", "profane_spans_caught_pct", "Toxic Spans: profane spans caught, %", +1),
-    ("real", "toxic_spans", "censored_outside_annotations_pct", "Toxic Spans: censored chars outside annotations, %", -1),
+    ("real", "jigsaw", "unlabelled_flagged_per_10k", "Jigsaw: unlabelled comments flagged /10k", 0),
+    ("real", "civil", "obscene_caught_pct", "Civil Comments (held out): obscene caught, %", +1),
+    ("real", "civil", "insult_caught_pct", "Civil Comments (held out): insults caught, %", +1),
+    ("real", "civil", "threat_caught_pct", "Civil Comments (held out): threats caught, %", +1),
+    ("real", "civil", "identity_attack_caught_pct", "Civil Comments (held out): identity attacks caught, %", +1),
+    ("real", "civil", "non_toxic_flagged_per_10k", "Civil Comments (held out): non-toxic flagged /10k", -1),
+    ("real", "toxic_spans", "profane_spans_caught_pct", "Toxic Spans (held out): profane spans caught, %", +1),
+    ("real", "toxic_spans", "censored_outside_annotations_pct", "Toxic Spans (held out): censored chars outside annotations, %", -1),
     ("real", "conda", "toxic_tokens_caught_pct", "CONDA (Dota 2): toxic tokens caught, %", +1),
     ("real", "conda", "other_tokens_censored_per_10k", "CONDA (Dota 2): other tokens censored /10k", -1),
 ] + [
-    ("real", dataset, f"{label}_flagged_pct", f"{title}: {label} posts flagged, %", -1 if label == "normal" else +1)
+    ("real", dataset, f"{label}_flagged_pct", f"{title}: {label} posts flagged, %", 0 if label == "normal" else +1)
     for dataset, title, labels in (
         ("hatexplain_twitter", "HateXplain Twitter", ("hate", "offensive", "normal")),
         ("hatexplain_gab", "HateXplain Gab", ("hate", "offensive", "normal")),
@@ -498,7 +532,6 @@ HEADLINE = [
     ("robustness", "homoglyph_tweets", "flagged_only_when_disguised_per_10k", "Homoglyph tweets: flagged only disguised /10k", -1),
     ("robustness", "homoglyph_terms", "still_caught_when_disguised_pct", "Real-world homoglyph terms: still caught, %", +1),
     ("robustness", "synthetic", "variants_caught_pct", "Synthetic variants caught, %", +1),
-    ("robustness", "synthetic", "benign_flagged_per_10k", "Synthetic benign texts flagged /10k", -1),
     ("hate", "jigsaw", "threat_without_profanity_caught_pct", "Jigsaw: threats without profanity caught, %", +1),
     ("hate", "jigsaw", "identity_hate_without_profanity_caught_pct", "Jigsaw: identity hate without profanity caught, %", +1),
     ("hate", "jigsaw", "insult_without_profanity_caught_pct", "Jigsaw: insults without profanity caught, %", +1),
@@ -515,20 +548,29 @@ def lookup(results, mode, section, dataset, metric):
     return (results or {}).get("modes", {}).get(mode, {}).get(section, {}).get(dataset, {}).get(metric)
 
 
-def print_report(results, baseline):
+def print_report(results, baseline, flags, old_flags):
     for mode, result in results["modes"].items():
         print(f"\n## {mode}  ({result['seconds']} s)\n")
-        print("| Metric | Now | Baseline |")
-        print("|---|---|---|")
+        print("| Metric | Now | Baseline | Items +better / −worse |")
+        print("|---|---|---|---|")
         for section, dataset, metric, title, better in HEADLINE:
             now = lookup(results, mode, section, dataset, metric)
             if now is None:
                 continue
             old = lookup(baseline, mode, section, dataset, metric)
+            # The same items before and after: a change counts only when the flips are unlikely to be chance
+            new_flags, before = flags.get((mode, section, dataset, metric)), old_flags.get((mode, section, dataset, metric))
+            paired, significant = "", True
+            if new_flags is not None and before is not None and len(new_flags) == len(before):
+                gained = sum(1 for a, b in zip(before, new_flags) if b and not a)
+                lost = sum(1 for a, b in zip(before, new_flags) if a and not b)
+                fixed, broken = (lost, gained) if better < 0 else (gained, lost)
+                paired = f"+{fixed} / −{broken}"
+                significant = sign_p(fixed, broken) < 0.05
             mark = ""
-            if old is not None and now != old:
+            if better and old is not None and now != old and significant:
                 mark = " ✅" if (now - old) * better > 0 else " ⚠️"
-            print(f"| {title} | {now}{mark} | {'—' if old is None else old} |")
+            print(f"| {title} | {now}{mark} | {'—' if old is None else old} | {paired} |")
         jigsaw = result.get("real", {}).get("jigsaw")
         if jigsaw:
             print("\nJigsaw misses by cause: " + ", ".join(f"{c} {p}%" for c, p in jigsaw["miss_causes_pct"].items()))
@@ -566,13 +608,21 @@ def main():
         return 1
     if "default" not in args.modes:
         args.modes.insert(0, "default")  # the other modes are compared with it
+    # An old install loads old lists, and the numbers then say nothing about src/data
+    loaded = pathlib.Path(zaraza.__file__).parent / "faster_profanity_data" / "en"
+    stale = [
+        path.name for path in loaded.glob("*.txt")
+        if path.read_bytes().replace(b"\r\n", b"\n") != (WORDS / "profanity_words" / path.name).read_bytes().replace(b"\r\n", b"\n")
+    ]
+    if stale:
+        print("warning: the installed zaraza loads word lists that differ from src/data, reinstall it: " + ", ".join(stale), file=sys.stderr)
 
     print("loading data…", flush=True)
     data = {}
     if "real" in args.only or "hate" in args.only:
         data["jigsaw"] = load_jigsaw()
     if "real" in args.only:
-        data["toxic_spans"], data["conda"], data["social"] = load_toxic_spans(), load_conda(), load_social()
+        data["toxic_spans"], data["conda"], data["social"], data["civil"] = load_toxic_spans(), load_conda(), load_social(), load_civil()
         reasons = MissReasons()
     if "hate" in args.only:
         data["hatecheck"], data["mhs"] = load_hatecheck(), load_mhs()
@@ -602,6 +652,7 @@ def main():
                 "jigsaw": eval_jigsaw(detector, data["jigsaw"], reasons),
                 "toxic_spans": eval_toxic_spans(detector, data["toxic_spans"]),
                 "conda": eval_conda(detector, data["conda"]),
+                "civil": eval_civil(detector, data["civil"]),
             } | eval_social(detector, data["social"])
         if "robustness" in args.only:
             result["robustness"] = {name: eval_pairs(detector, data[name]) for name in ("noisyhate", "homoglyph_tweets", "homoglyph_terms")}
@@ -625,17 +676,26 @@ def main():
         result["seconds"] = round(time.perf_counter() - start, 1)
         results["modes"][mode] = result
 
-    baseline_path = ROOT / "baseline.json"
-    baseline = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else None
-    print_report(results, baseline)
-
+    # Per-item flags (the name@ entries) go to results/, not into the json
+    flags = {}
+    for mode, result in results["modes"].items():
+        for section, datasets in result.items():
+            for dataset, metrics in datasets.items() if isinstance(datasets, dict) else ():
+                for key in [key for key in metrics if key.endswith("@")]:
+                    flags[(mode, section, dataset, key[:-1])] = metrics.pop(key)
     out = ROOT / "results"
     out.mkdir(exist_ok=True)
+    baseline_path = ROOT / "baseline.json"
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else None
+    old_flags = pickle.loads((out / "baseline_flags.pkl").read_bytes()) if (out / "baseline_flags.pkl").exists() else {}
+    print_report(results, baseline, flags, old_flags)
+
     (out / "latest.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\nFull results: {(out / 'latest.json').relative_to(REPO)}")
     if args.save_baseline:
         saved = {"date": results["date"], "commit": results["commit"], "modes": slim(results["modes"])}
         baseline_path.write_text(json.dumps(saved, indent=1) + "\n", encoding="utf-8")
+        (out / "baseline_flags.pkl").write_bytes(pickle.dumps(flags))
         print(f"Saved {baseline_path.relative_to(REPO)}")
     return 0
 

@@ -197,15 +197,15 @@ bool SwearWordHider::in_context(
         }
         return word;
     };
+    auto gap_has = [&](std::size_t from, std::size_t to, std::string_view marks) {
+        return std::string_view(text).substr(from, to - from).find_first_of(marks) != std::string_view::npos;
+    };
     // A strong insult opening or closing a line, gg idiots
     // shortcut: a batch edge (128 KiB) counts as a line edge
-    auto line_break = [&](std::size_t from, std::size_t to) {
-        return std::string_view(text).substr(from, to - from).find('\n') != std::string_view::npos;
-    };
     if (
         first == last && edge_words.contains(word_at(first))
-        && (first == 0 || last + 1 == tokens.size() || line_break(tokens[first - 1].end, tokens[first].start)
-            || line_break(tokens[last].end, tokens[last + 1].start))
+        && (first == 0 || last + 1 == tokens.size() || gap_has(tokens[first - 1].end, tokens[first].start, "\n")
+            || gap_has(tokens[last].end, tokens[last + 1].start, "\n"))
     ) {
         return true;
     }
@@ -216,7 +216,16 @@ bool SwearWordHider::in_context(
         }
         words += word.size() > 2;
     }
-    return last + 1 < tokens.size() && context_words.contains(word_at(last + 1));
+    if (last + 1 < tokens.size() && context_words.contains(word_at(last + 1))) {
+        return true;
+    }
+    // A two-word context phrase reaches seven words back within the clause: you are such a pathetic little dick
+    for (std::size_t k = first; k-- > 1 && first - k <= 7 && !gap_has(tokens[k].end, tokens[k + 1].start, ".!?;\n");) {
+        if (context_words.contains(word_at(k - 1) + " " + word_at(k))) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // a f u c k: spaced letters took the article in, so the word starts after it
