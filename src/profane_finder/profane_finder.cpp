@@ -120,12 +120,7 @@ void ProfaneFinder::find_profane_tokens(
             continue;
         }
         ahead = lookahead;
-        if (deobfuscate) {
-            deobfuscator.decode(normalized, tokens, kept, trie);
-        } else if (normalized.find('*', from) != std::string::npos) {
-            // The default mode decodes masks only: f*ck, sh**
-            deobfuscator.decode(normalized, tokens, kept, trie, true);
-        }
+        deobfuscator.decode(normalized, tokens, kept, trie, !deobfuscate);
         swear_word_hider.find_profane_tokens(normalized, tokens, trie, search);
         if (first_only && !search.profane_tokens.empty()) {
             return;

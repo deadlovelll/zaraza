@@ -216,7 +216,7 @@ bool Tokenizer::is_single_letter(const std::string& text, const Token& token) {
 }
 
 bool Tokenizer::is_spacing_separator(char c) {
-    return c == ' ' || c == '.' || c == '-' || c == '_' || c == '*' || c == '/';
+    return c == ' ' || c == '.' || c == '-' || c == '_' || c == '*' || c == '/' || c == '|' || c == ',';
 }
 
 const Tokenizer::WordChars& Tokenizer::word_chars() {

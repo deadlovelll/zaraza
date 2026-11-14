@@ -22,7 +22,7 @@ public:
         std::vector<Token>& tokens,
         std::size_t first,
         const Trie& trie,
-        bool masks_only = false
+        bool lite = false
     );
     void load_glue_words(
         const std::unordered_set<std::string>& swear_words,
@@ -66,6 +66,7 @@ private:
     bool is_filler(char c);
     bool is_control(char c);
     bool is_rare_double(char c);
+    std::size_t next_hot(const std::string& text, std::size_t pos);
     bool joinable(const std::string& text, const Token& left, const Token& right);
     std::size_t reverse_overridden(std::string& text, std::vector<Token>& tokens, std::size_t first);
     bool is_direction_char(const std::string& text, std::size_t pos);

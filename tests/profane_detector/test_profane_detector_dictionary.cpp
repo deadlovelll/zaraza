@@ -24,7 +24,7 @@ static const std::string substitutions = "data/en/profanity_words/substitutions.
 static ProfaneDetector make_detector(const std::string& words, bool deobfuscate = false) {
     std::filesystem::path path = std::filesystem::temp_directory_path() / "profane_detector_dictionary_test.txt";
     std::ofstream(path) << words;
-    ProfaneDetector detector("", path.string(), "", deobfuscate, "", "", deobfuscate ? substitutions : "");
+    ProfaneDetector detector("", path.string(), "", deobfuscate, "", "", substitutions);
     std::filesystem::remove(path);
     return detector;
 }
@@ -168,7 +168,6 @@ TEST(ProfaneDetectorDictionaryTest, ObfuscationNeedsEnoughLetters) {
     ProfaneDetector detector = make_detector("ass\nasses\nfuck\nshit\nwhore\n", true);
     // one letter and three masks, a common double, words outside the dictionary, markup, a model name, two words, a dash for a consonant
     EXPECT_EQ(detector.censor("f*** assess covid19 well-known #hi# shi* 4ss who.re who-e"), "f*** assess covid19 well-known #hi# shi* 4ss who.re who-e");
-    EXPECT_EQ(make_detector("shit\n").censor("sh1t"), "sh1t");
     // Russian роги normalizes to porи; a weak mask needs three letters
     EXPECT_EQ(make_detector("porn\n", true).censor("роги"), "роги");
     EXPECT_EQ(make_detector("ass\n", true).censor("A&S"), "A&S");
@@ -228,14 +227,17 @@ TEST(ProfaneDetectorDictionaryTest, ContextPhrasesReachTheWholeClause) {
     EXPECT_EQ(detector.censor("you are right. Read Moby Dick"), "you are right. Read Moby Dick");
 }
 
-TEST(ProfaneDetectorDictionaryTest, DefaultModeDecodesStarMasksOnly) {
-    ProfaneDetector detector = make_detector("fuck\nfucking\nshit\n");
+TEST(ProfaneDetectorDictionaryTest, DefaultModeDecodesLightDisguises) {
+    ProfaneDetector detector = make_detector("fuck\nfucking\nshit\nbitch\nass\n");
     EXPECT_EQ(detector.censor("f*ck f**king sh** ok"), "**** ******* **** ok");
     // spaced single letters before a mask don't take its first letter
     EXPECT_EQ(detector.censor("u r a f*ck, he's a f**k"), "u r a ****, he's a ****");
-    // the rest of deobfuscation stays opt-in, and markup stays
-    EXPECT_EQ(detector.censor("sh1t fuuuck f-ck"), "sh1t fuuuck f-ck");
-    EXPECT_EQ(detector.censor("*bold* 2*3 note*"), "*bold* 2*3 note*");
+    // a digit or symbol inside a word, $ or @ on its edge, stretched letters, letters split by | or ,
+    EXPECT_EQ(detector.censor("sh1t b!tch $hit a$$ fuuuck shiit"), "**** ***** **** *** ****** *****");
+    EXPECT_EQ(detector.censor("f|u|c|k f,u,c,k"), "******* *******");
+    // the heavier rest stays opt-in; markup, numbers, addresses and real doubles stay
+    EXPECT_EQ(detector.censor("f-ck fuckyou a55 pen15 1380s user@mail.com"), "f-ck fuckyou a55 pen15 1380s user@mail.com");
+    EXPECT_EQ(detector.censor("*bold* 2*3 note* skiing in hawaii, a, b, c"), "*bold* 2*3 note* skiing in hawaii, a, b, c");
 }
 
 TEST(ProfaneDetectorDictionaryTest, DefaultModeMasksSpellMainWordsOnly) {

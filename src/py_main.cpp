@@ -39,7 +39,8 @@ Every hidden character becomes *. Censoring releases the GIL.
             py::init([](const std::string& lang, const std::string& custom_dictionary, bool ambiguous, bool deobfuscate) {
                 std::filesystem::path module_path = py::module_::import("zaraza").attr("__file__").cast<std::filesystem::path>();
                 std::filesystem::path data = module_path.parent_path() / "faster_profanity_data" / lang;
-                std::string substitutions = deobfuscate ? (data / "substitutions.txt").string() : "";
+                // every mode decodes leet: sh1t, b!tch
+                std::string substitutions = (data / "substitutions.txt").string();
                 if (!custom_dictionary.empty()) {
                     if (ambiguous) {
                         throw py::value_error("ambiguous works with the bundled word list, not with custom_dictionary");
@@ -76,11 +77,12 @@ Args:
         strong insults such as idiot also at the start or end of a
         line. Short game-chat messages are mostly insults, so turn it
         on there.
-    deobfuscate: Also find disguised spellings such as sh1t, f-ck,
-        a$$hole, fuuuck, fцck, f u c k, fu ck and fuckyou. Off by
-        default: it makes the search about twice as slow. Masks with *,
-        such as f*ck or sh**, and common misspellings such as phuck
-        are found either way.
+    deobfuscate: Also find heavier disguises such as f-ck, fцck,
+        f u c k, fu ck and fuckyou. Off by default: it makes the search
+        about twice as slow. Masks (f*ck, sh**), a digit or symbol
+        inside a word (sh1t, b!tch, a$$), stretched letters (fuuuck),
+        letters split by | or , (f|u|c|k) and common misspellings such
+        as phuck are found either way.
 
 Raises:
     RuntimeError: The word list cannot be opened.

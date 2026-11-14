@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cerrno>
 #include <cstring>
 #include <fstream>
@@ -57,42 +58,45 @@ void Deobfuscator::decode(
     std::vector<Token>& tokens,
     std::size_t first,
     const Trie& trie,
-    bool masks_only
+    bool lite
 ) {
     const std::size_t max_edge = 3;
     const std::size_t min_marked_length = 3;
     const std::size_t max_stem = 3;
     const std::size_t max_retry_tokens = 6;
     std::size_t floor = first > 0 ? tokens[first - 1].end : 0;
-    if (!masks_only) {
+    if (!lite) {
         tokens.resize(reverse_overridden(text, tokens, first));
     }
     std::size_t kept = first;
     std::size_t i = first;
+    std::size_t hot = 0;
     while (i < tokens.size()) {
         // Most tokens have no digits or runs inside and no symbol that could join them: a period or quote
         // before a space ends a word, only $ @ + | / \ = may start one
         const Token token = tokens[i];
-        // Masks only (the default mode): just the words a * touches, f*ck, sh**; skip to the next *
-        if (
-            masks_only && (token.end == text.size() || text[token.end] != '*')
-            && (token.start == 0 || text[token.start - 1] != '*')
-        ) {
-            std::size_t star = text.find('*', token.end);
-            std::size_t next = star == std::string::npos ? tokens.size() : static_cast<std::size_t>(std::partition_point(
-                tokens.begin() + static_cast<std::ptrdiff_t>(i) + 1, tokens.end(), [star](const Token& t) { return t.end < star; }
-            ) - tokens.begin());
-            std::copy(tokens.begin() + static_cast<std::ptrdiff_t>(i), tokens.begin() + static_cast<std::ptrdiff_t>(next), tokens.begin() + static_cast<std::ptrdiff_t>(kept));
-            kept += next - i;
-            i = next;
-            floor = tokens[kept - 1].end;
-            continue;
+        // Lite (the default mode): only the words a hot byte touches, no glue or gap joins; the rest kept in bulk
+        if (lite) {
+            std::size_t edge = token.start > 0 ? token.start - 1 : 0;
+            if (hot < edge || hot == 0) {
+                hot = next_hot(text, edge);
+            }
+            if (hot > token.end) {
+                std::size_t next = static_cast<std::size_t>(std::partition_point(
+                    tokens.begin() + static_cast<std::ptrdiff_t>(i) + 1, tokens.end(), [hot](const Token& t) { return t.end < hot; }
+                ) - tokens.begin());
+                std::copy(tokens.begin() + static_cast<std::ptrdiff_t>(i), tokens.begin() + static_cast<std::ptrdiff_t>(next), tokens.begin() + static_cast<std::ptrdiff_t>(kept));
+                kept += next - i;
+                i = next;
+                floor = tokens[kept - 1].end;
+                continue;
+            }
         }
         char after = token.end < text.size() ? text[token.end] : ' ';
         char beyond = token.end + 1 < text.size() ? text[token.end + 1] : ' ';
         bool symbol_after = is_symbol(after) && (is_trailing_symbol(after) || (beyond != ' ' && (beyond < '\t' || beyond > '\r')));
         if (
-            !masks_only && !symbol_after && (token.start == 0 || !is_leading_symbol(text[token.start - 1]))
+            !lite && !symbol_after && (token.start == 0 || !is_leading_symbol(text[token.start - 1]))
             && token.separator != '*' && (token.end - token.start < min_marked_length || !has_marks(text, token) || is_color(text, token))
         ) {
             if (kept != i) {
@@ -166,7 +170,40 @@ void Deobfuscator::decode(
         i = found ? to + 1 : last + 1;
         floor = found ? merged_end : tokens[last].end;
     }
-    tokens.resize(masks_only ? kept : join_across_gaps(text, tokens, first, kept));
+    tokens.resize(lite ? kept : join_across_gaps(text, tokens, first, kept));
+}
+
+// The first byte from pos on that could make a word look disguised (f*ck, sh1t, b!tch, $hit, a$$, fuuuck): *, a digit
+// after a letter, ! | + between letters, $ @ next to one, a rare double or a run. A borrow may add a false hit, which
+// costs only a failed decode
+std::size_t Deobfuscator::next_hot(const std::string& text, std::size_t pos) {
+    const std::uint64_t ones = 0x0101010101010101;
+    const std::uint64_t high_bits = 0x80 * ones;
+    auto has = [&](std::uint64_t word, char c) {
+        std::uint64_t x = word ^ (ones * static_cast<unsigned char>(c));
+        return (x - ones) & ~x & high_bits;
+    };
+    auto in = [&](std::uint64_t word, char from, char to) {
+        std::uint64_t low = word & ~high_bits;
+        return (low + (0x80 - from) * ones) & ~(low + (0x80 - to - 1) * ones) & ~word & high_bits;
+    };
+    // Eight bytes at a time, six a step so a pair or run across steps is seen
+    for (; pos < text.size(); pos += 6) {
+        std::uint64_t word = 0;
+        std::memcpy(&word, text.data() + pos, std::min<std::size_t>(8, text.size() - pos));
+        std::uint64_t letters = in(word, 'a', 'z');
+        std::uint64_t before = (letters << 8) | (pos > 0 && text[pos - 1] >= 'a' && text[pos - 1] <= 'z' ? 0x80 : 0);
+        std::uint64_t after = letters >> 8;
+        std::uint64_t pair = word ^ (word >> 8);
+        std::uint64_t same = (pair - ones) & ~pair & high_bits & letters;
+        std::uint64_t hits = has(word, '*') | (in(word, '0', '9') & before) | ((has(word, '$') | has(word, '@')) & (before | after))
+            | ((has(word, '!') | has(word, '|') | has(word, '+')) & before & after)
+            | (same & ((same >> 8) | in(word, 'h', 'j') | has(word, 'q') | in(word, 'u', 'y')));
+        if (hits != 0) {
+            return pos + static_cast<std::size_t>(std::countr_zero(hits)) / 8;
+        }
+    }
+    return text.size();
 }
 
 // The cheap part of the check: one byte between, and both parts start like a swear word with rare first letters

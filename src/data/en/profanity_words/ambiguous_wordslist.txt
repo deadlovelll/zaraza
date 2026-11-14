@@ -156,3 +156,6 @@ white power
 whitey{|s}
 wog
 wop{|s}
+fk
+fgt
+fgts
