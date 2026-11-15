@@ -260,6 +260,8 @@ TEST(ProfaneDetectorDictionaryTest, DefaultModeDecodesLightDisguises) {
     EXPECT_EQ(detector.censor("u r a f*ck, he's a f**k"), "u r a ****, he's a ****");
     // a digit or symbol inside a word, $ or @ on its edge, stretched letters, letters split by | or ,
     EXPECT_EQ(detector.censor("sh1t b!tch $hit a$$ fuuuck shiit"), "**** ***** **** *** ****** *****");
+    // # between letters masks one, but C# or #fuck is no mask
+    EXPECT_EQ(detector.censor("f#ck sh#t C# ok"), "**** **** C# ok");
     EXPECT_EQ(detector.censor("f|u|c|k f,u,c,k"), "******* *******");
     // the heavier rest stays opt-in; markup, numbers, addresses and real doubles stay
     EXPECT_EQ(detector.censor("f-ck fuckyou a55 pen15 1380s user@mail.com"), "f-ck fuckyou a55 pen15 1380s user@mail.com");
@@ -323,6 +325,12 @@ TEST(ProfaneDetectorDictionaryTest, GluedWordsFound) {
     EXPECT_EQ(detector.censor("you fu ck"), "you *****");
     EXPECT_EQ(detector.censor("fu ck"), "*****");
     EXPECT_EQ(detector.censor("you go me"), "you go me");
+    // spam longer than 63 bytes
+    std::string spam;
+    for (int i = 0; i < 20; ++i) {
+        spam += "fuck";
+    }
+    EXPECT_EQ(detector.censor("lol " + spam), "lol " + std::string(spam.size(), '*'));
 }
 
 TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsNeedContext) {
@@ -356,6 +364,18 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsNeedContext) {
     // a disguised or spaced context word counts too
     EXPECT_EQ(deobfuscating.censor("чou dick"), "чou ****");
     EXPECT_EQ(deobfuscating.censor("y o u dick"), "y o u ****");
+}
+
+TEST(ProfaneDetectorDictionaryTest, UsernameWrappedInXsFound) {
+    std::filesystem::path words = std::filesystem::temp_directory_path() / "xs_test_words.txt";
+    std::filesystem::path glue = std::filesystem::temp_directory_path() / "xs_test_glue.txt";
+    std::ofstream(words) << "fucker\n";
+    std::ofstream(glue) << "x\n";
+    ProfaneDetector detector("", words.string(), "", true, "", glue.string());
+    std::filesystem::remove(words);
+    std::filesystem::remove(glue);
+    EXPECT_EQ(detector.censor("xXfuckerXx"), "**********");
+    EXPECT_EQ(detector.censor("xxx"), "xxx");
 }
 
 TEST(ProfaneDetectorDictionaryTest, AddressesKeepTheirWords) {

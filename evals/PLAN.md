@@ -241,7 +241,7 @@ baseline before any change).
   run.py (one run): held-out unchanged in every mode. Saved: scratch stage2to7a_lists.patch, baseline_s7a.json +
   flags, lists_s7a/; venv lists synced.
 
-### 2026-11-15 (later) Smart App Control off: stand-in dropped; Stage 2 code ("stage 8") accepted (selfcheck pending)
+### 2026-11-15 (later) Smart App Control off: stand-in dropped; Stage 2 code ("stage 8") accepted
 
 - Coordinator: the user turned Smart App Control off; venv `import zaraza` and `pyarrow.parquet` load again. The
   parquet stand-in is no longer used; from here on everything runs on the real venv and evals/run.py. ctest on the
@@ -286,29 +286,122 @@ baseline before any change).
   that" in both modes, which the plan excludes: **rejected**. A phrase rule for line starts only would need its own
   code; bare "kill yourself" stays visible.
 
-### 2026-11-15 Final state and open questions
+### 2026-11-15 (later) Stage 6 code ("stage 10"): URLs, e-mail addresses, file paths keep their words: accepted
 
-- Working tree uncommitted. In it: stage 0 (evals/speed.py, evals/POLICY.md, evals/labels/twitch_dev.jsonl,
-  twitch.jsonl 6000 → 16 000 rows, twitch_guide.md note, run.py "Twitch dev" rows), stage 1 C++ (name filter, tested,
-  ctest 196/196 before the block), selfcheck.py case rule, and the list changes of stages 2–5. `evals/baseline.json`
-  = the final state (stage-1 build + final lists). Venv lists synced with src; the venv pyd is the stage-1 build but
-  Smart App Control now blocks that copy (the identical scratch copy pkg_s1 loads).
-- Before (stage-0 baseline: HEAD, 16k Twitch) → after, paired: scratch final_table.md (python final_table.py).
-- Speed, back to back on 2026-11-15 (machine slower than on 2026-11-14 for both builds), HEAD → final, one thread:
-  default c4 48.9 → 49.3, wikitext 64.3 → 62.8, jigsaw 47.3 → 47.5 MB/s, CONDA 483k → 589k msgs/s; both 31.1 → 30.5,
-  39.7 → 40.2, 30.0 → 29.4 MB/s, 476k → 464k msgs/s: within noise, no stage costs over 5%.
-- Plan goal (on the 16k held-out set): chat 89.73% words (goal 93%) with 13.54 clean /10k (goal ≤ 15): **not
-  reached on recall**; default 85.66% (goal 88%) with 6.45 /10k (goal ≤ 10): **not reached on recall**. The rest
-  needs the blocked code (line-edge rule of stage 2, glued usernames and masks of stage 5).
-- **Open questions for the user**:
-  1. Smart App Control (On) blocks every fresh build and pyarrow's parquet module since 2026-11-15: allow them, or
-     the remaining code (stage 2 rules parked in scratch stage1plus2_code.patch, stage 5, stage 6 URLs) cannot be
-     built, tested or measured, and evals need the scratch pyarrow shim.
-  2. Policy contradictions in the lists (evals/POLICY.md): remove or keep the mild/insult entries (goddamn, bollocks,
-     bugger off, piss off, screw you, jackass, douche, turd, scumbag, butthurt, "are you stupid"…), and the plain
-     insults hidden in chat mode (idiot, moron, loser, twit, scum, suck…)?
-  3. "ass" the animal: a narrow rule (an/the/wild ass, ass's) is C++; moving "ass" to ambiguous saves 381 clean lines
-     (Gutenberg −13.75 /10k) but loses ~500 recall items. Wanted once builds work?
+- `SwearWordHider::in_address` drops a span inside an address (after mapping, before the name check and
+  `drop_doubtful`, so an address word never makes others count): a URL from its scheme or "www." over URL characters
+  up to an HTML entity ("&#"); an e-mail address over its local part and domain (a '@' at the start is a mention:
+  @cocksucker stays hidden); a path with a real shape (C:\x, \\server, /home/x, ~/x, ./x; the first segment at
+  least 2 characters). `contains_profanity` keeps its fast path only for texts without / @ \ or "www.".
+  Test `AddressesKeepTheirWords`; ctest 198/198.
+- The first version took the whole space-free run: it unhid words glued to a URL (`...t.co/x&#8221;bitch`,
+  `shit...http://`): Davidson offensive −7; fixed with exact bounds (dev s8d → s10: Davidson −1, MHS −1, chat
+  cc_news +1 fixed; n.s.). The one run.py run then showed synthetic −421 (default) / −678 (deobfuscate): leet with
+  slashes and backslashes (f\_/ck, /\/igger, c\_/nt) and /r/name looked like paths: fixed with the path-shape rule
+  (checked directly with run.py's eval_synthetic, no extra full run). Lost by design: the synthetic families that
+  disguise a word *as* an address (http://x.com/fuck, fuck@mail.com, www.fuckyou.com: url_subdomain, url_path,
+  url_glued, email, ~99 items each): the plan says not to censor inside addresses and not to chase synthetic
+  numbers. Net synthetic after the fix: default 59.52 → 58.65, deobfuscate 84.67 → 83.52.
+- Held-out rows unchanged (Twitch; Civil within ±2 items, n.s.); Toxic Spans chars outside 15.05 → 14.95 ✅.
+  Gutenberg and wikitext hold no addresses, so stage 6's own test (those two down significantly) is **not met**;
+  "ass" the animal is deferred (the user has not decided). This run also covered the lone-name fix of stage 2.
+- selfcheck (one run): no new kind, mode counts unchanged; names sweep with the lone-name fix: surnames 53 → 19,
+  propernames 1 → 0, places 19/21 → 15/17, web2 157 → 142 (default).
+- Saved: scratch code_before_stage6.patch and code_before_stage11.patch (this stage = their difference),
+  zaraza_s10.pyd.
+
+### 2026-11-15 (later) Stage 5 code ("stage 11"): three of the four decoder items: accepted (selfcheck: see final state)
+
+- `#` between letters is now a hot byte in default mode, so f#ck, sh#t, b#tch, c#nt are decoded there too ("C#"
+  stays; `#` was already a mask in deobfuscate mode).
+- Glued spam longer than 63 bytes (deobfuscate): `is_glue` tracked reachable positions in a 64-bit mask; now a
+  `std::bitset<256>`, `may_be_glued` takes up to 255 bytes, and a part is at most 32 letters so long tokens stay
+  cheap. fuck×20, shitshitshit×8, fuckyou×12 hidden; lolololo… stays.
+- A swear word in a username wrapped in x's (xXfuckerXx, XxFuckerxX, xxfuckboyxx): the glue splitter already
+  joined "x" (glue rank 850) but the cheap gate in `may_be_glued` reads the token's first and last bytes; it now
+  skips leading and trailing x's. xxxtentacion, xxlarge, Maxx, exxon, boxxer stay visible.
+- **Not done**: an emoji between letters (f🦆ck) as a mask needs multi-byte masks in the decoder (masks are single
+  bytes today), and f_ck / f.ck need the tokenizer to keep '_' and '.' inside a word: both bigger than the plan's
+  minimal diffs; logged, not attempted.
+- Tests `UsernameWrappedInXsFound`, assertions for f#ck/C# and 80-byte spam; ctest 199/199.
+- Dev (s10 → s11): zero broken items; OLID offensive +3, Jigsaw +1; c4 +2 lines (0.1/10k: "c#nt", "F#ck Boys", both
+  real). run.py (one run): synthetic default 58.28 → 59.11 ✅ (+283/−0), deobfuscate 82.67 → 83.74 ✅ (+363/−0)
+  (includes the stage-6 path-fix recovery); no held-out row moved.
+- Saved: scratch code_after_stage11.patch (full code diff vs HEAD), baseline_s11.json + flags, zaraza_s11.pyd.
+
+### 2026-11-15 Final state and open questions (updated after the code stages)
+
+- **The user committed the working tree on 2026-11-15 18:28 as 3ae9a7a "feat: improve quality"** (stages 0–6 code
+  and lists, up to the address check). Not my commit. Uncommitted now: stage 5 (src/deobfuscator, its tests), the
+  final `evals/baseline.json` and these log entries. My scratch patches are relative to 1d39ce7; relative to the new
+  HEAD, stage 5 alone is `git diff -- src/deobfuscator tests`.
+- Stage-5 selfcheck (one run): no new kind; "ambiguous hides what both shows" and "default hides what deobfuscate
+  shows" 8 → 7; names sweep unchanged. ctest 199/199. Venv = final build + final lists.
+- Before (stage-0 baseline: HEAD 1d39ce7 on the 16k Twitch set) → after (final, real run.py), paired, * = sign test
+  p < 0.05; full table: scratch final_table.md.
+
+  | Row | default | chat (both) |
+  |---|---|---|
+  | Twitch held-out: words hidden % | 81.59 → 87.21 (+29/−0 *) | 86.05 → 89.73 (+19/−0 *) |
+  | Twitch held-out: clean flagged /10k | 6.45 → 9.67 (+0/−5) | 14.19 → 13.54 (+1/−0) |
+  | Twitch dev: words hidden % | 74.60 → 85.56 (+41/−0 *) | 81.82 → 89.84 (+31/−1 *) |
+  | Twitch dev: clean flagged /10k | 9.44 → 14.59 (−6 *) | 16.31 → 16.31 |
+  | Jigsaw obscene % | 87.04 → 88.69 (+200/−0 *) | 91.98 → 91.89 (+6/−16) |
+  | CONDA toxic tokens % | 65.04 → 67.24 (+127/−0 *) | 68.67 → 68.70 |
+  | Civil obscene / insults % | 44.57 → 45.86 (+7 *) / 12.47 → 13.30 (+48 *) | 51.20 → 50.83 / 21.30 → 20.72 (−34 *) |
+  | Civil non-toxic flagged /10k | 26.33 → 28.53 (−16 *) | 61.89 → 55.01 (+51/−4 *) |
+  | Clean lines /10k gutenberg, wikitext | 46.75 → 49.10, 45.00 → 46.30 | 111.5 → 97.1, 120.85 → 83.0 |
+  | Clean lines /10k c4, cc_news | 9.05 → 9.80, 12.70 → 13.25 | 21.85 → 19.15, 34.30 → 25.25 |
+  | Synthetic (phonetic aside) % | 59.16 → 59.11 (+278/−295) | 84.44 → 83.74 (+155/−392 *) |
+- Speed, one thread, back to back (HEAD 1d39ce7 → final): default c4 62.0 → 62.1, wikitext 77.5 → 78.7, jigsaw
+  61.3 → 61.3 MB/s, CONDA 641k → 660k msgs/s (no cost); deobfuscate MB/s equal (c4 38.4–38.7 → 37.7–39.1);
+  deobfuscate CONDA msgs/s 578k/612k/643k → 517k/550k/573k (three noisy pairs): **about −10% per short message in
+  deobfuscate mode** (the plan's 5% flag is for default mode, which is unchanged).
+- Plan goal on the 16k held-out set: chat 89.73% (goal 93%) with 13.54 clean /10k (goal ≤ 15); default 87.21%
+  (goal 88%) with 9.67 /10k (goal ≤ 10): **recall goals not reached**, both precision limits kept.
+- Not done: emoji between letters and f_ck/f.ck (stage 5, need multi-byte masks / tokenizer changes); bare "kill
+  yourself" at a line start (needs a phrase rule that ignores context words; the list-only form hid "you will kill
+  yourself if…"); "ass" the animal (deferred by the user).
+
+### 2026-11-15 Policy patch (parked, NOT applied): plain insults and mild profanity out of the lists
+
+- The user's 2026-11-13 decision (mild profanity and plain insults are not hidden), as one list patch: scratch
+  policy_lists.patch (and lists_policy/), made by scratch policy_patch.py. Removed: main 77 lines (are you stupid,
+  screw you, schmuck, scumbag, scum bag, scumbucket, scumsucker, the douche family (51 lines, not those that also
+  hold other profanity), turd, turd sandwich, goddam/goddammit/goddamn/goddamnit, bollock family + dog's bollocks,
+  bugger all/off, buggeration, buggered, buggerer, buggering, sod off, piss off, pissed off, pissing contest, the
+  piss-* idioms, rot in hell, burn in hell); ambiguous 11 (bugger, cretin, idiot, imbecile, loser, maggot, moron,
+  pissed, putz, scum, twit); edge 8 (cretin(s), idiot(s), imbecile(s), moron(s)); variant 323 spellings of the
+  removed words (jackass lives only there). Kept: pedo, arse, the "-ass" compounds, piss itself.
+- One run.py run on the final state + patch, then reverted (src and venv lists = final again, checked):
+
+  | Row | default | chat (both) |
+  |---|---|---|
+  | Twitch held-out: words hidden % | 87.21 = 87.21 | 89.73 = 89.73 |
+  | Twitch held-out: clean flagged /10k | 9.67 → 5.16 (+7/−0) | 13.54 → 7.09 (+10/−0) |
+  | Twitch dev: clean flagged /10k | 14.59 → 8.58 (+7/−0) | 16.31 → 9.44 (+8/−0) |
+  | Civil non-toxic flagged /10k | 28.53 → 24.43 (+28/−0) | 55.01 → 42.72 (+84/−0) |
+  | Civil insults caught % | 13.30 → 8.14 (−298) | 20.72 → 9.19 (−666) |
+  | Civil obscene caught % | 45.86 → 43.65 (−12) | 50.83 → 46.96 (−21) |
+  | Jigsaw obscene % | 88.69 → 86.33 (−287) | 91.89 → 88.93 (−360) |
+  | CONDA toxic tokens % | 67.24 → 63.10 (−239) | 68.70 → 64.04 (−269) |
+  | HateCheck hateful % | 25.17 → 23.21 (−50) | 27.55 → 25.13 (−62) |
+  | Clean lines fixed gutenberg / wikitext / c4 / cc_news | +57 / +45 / +33 / +18 | +187 / +140 / +91 / +86 |
+- Reading: on the target (Twitch, labelled by this policy) the patch is a pure precision gain (no word to hide is
+  lost, clean flags roughly halve); on datasets whose labels count insults as toxic (Jigsaw, CONDA, Civil insults)
+  it is a large recall loss by construction. The user's call.
+
+### 2026-11-15 Open questions for the user
+
+1. Apply the parked policy patch (numbers above)? It follows the 2026-11-13 decision; on Twitch it only removes
+   false positives, on Jigsaw/CONDA/Civil "insult" labels it costs a lot.
+2. "ass" the animal: a narrow C++ rule (an/the/wild ass, ass's) is now possible; moving "ass" to ambiguous saves 381
+   clean lines (Gutenberg −13.75 /10k) but loses ~500 recall items (stage 6 entry). Wanted?
+3. Deobfuscate mode is about 10% slower per short message (CONDA msgs/s, noisy); MB/s and default mode unchanged.
+   Acceptable, or profile it (the stage-2 doubt spans now reach map_to_source; long tokens may now go to the glue
+   check)?
+4. Bare "kill yourself" at a line start: worth a small phrase rule (line start / whole message only, no context
+   words)? The list-only form also hid "you will kill yourself if…".
 
 ### 2026-11-15 Stage 6: nothing applied (moves rejected by the 3× rule; URL/path/e-mail part BLOCKED)
 

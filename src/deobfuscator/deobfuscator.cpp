@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <bitset>
 #include <array>
 #include <bit>
 #include <cerrno>
@@ -197,7 +198,7 @@ std::size_t Deobfuscator::next_hot(const std::string& text, std::size_t pos) {
         std::uint64_t pair = word ^ (word >> 8);
         std::uint64_t same = (pair - ones) & ~pair & high_bits & letters;
         std::uint64_t hits = has(word, '*') | (in(word, '0', '9') & before) | ((has(word, '$') | has(word, '@')) & (before | after))
-            | ((has(word, '!') | has(word, '|') | has(word, '+')) & before & after)
+            | ((has(word, '!') | has(word, '|') | has(word, '+') | has(word, '#')) & before & after)
             | (same & ((same >> 8) | in(word, 'h', 'j') | has(word, 'q') | in(word, 'u', 'y')));
         if (hits != 0) {
             return pos + static_cast<std::size_t>(std::countr_zero(hits)) / 8;
@@ -404,20 +405,31 @@ bool Deobfuscator::is_short_swear_word(std::uint32_t gram) {
 // fuckyou, gofuck: an ASCII token that starts or ends like a swear word; the bits may say yes falsely
 bool Deobfuscator::may_be_glued(const std::string& text, const Token& token) {
     const std::size_t min_length = 5;
-    const std::size_t max_length = 63;
+    // Spam glues one word many times: fuckfuckfuck...
+    const std::size_t max_length = 255;
     std::size_t length = token.end - token.start;
     if (glue_ranks.empty() || token.separator != '\0' || length < min_length || length > max_length) {
         return false;
     }
+    // Usernames wrap the word in x's: xXfuckerXx
+    std::size_t start = token.start;
+    std::size_t end = token.end;
+    while (end - start > min_length && text[start] == 'x') {
+        ++start;
+    }
+    while (end - start > min_length && text[end - 1] == 'x') {
+        --end;
+    }
+    length = end - start;
     std::uint32_t first = 0;
     std::uint32_t last = 0;
     std::uint64_t first_long = 0;
     std::uint64_t last_long = 0;
-    std::memcpy(&first, text.data() + token.start, 4);
-    std::memcpy(&last, text.data() + token.end - 4, 4);
+    std::memcpy(&first, text.data() + start, 4);
+    std::memcpy(&last, text.data() + end - 4, 4);
     if (length >= 6) {
-        std::memcpy(&first_long, text.data() + token.start, 6);
-        std::memcpy(&last_long, text.data() + token.end - 6, 6);
+        std::memcpy(&first_long, text.data() + start, 6);
+        std::memcpy(&last_long, text.data() + end - 6, 6);
     }
     return ((first | last) & 0x80808080) == 0
         && (has_gram(first, glue_first_multiplier) || has_gram(last, glue_last_multiplier)
@@ -469,25 +481,28 @@ bool Deobfuscator::is_glue(
     std::size_t limit,
     bool swear_parts
 ) {
-    std::uint64_t reached = 1;
+    // Positions reached by whole parts; a part is a word, so at most 32 letters
+    const std::size_t max_part = 32;
+    std::bitset<256> reached;
+    reached.set(0);
     for (std::size_t i = 0; from + i < to; ++i) {
-        if ((reached >> i & 1) == 0) {
+        if (!reached.test(i)) {
             continue;
         }
         std::size_t digits = i;
         while (from + digits < to && text[from + digits] >= '0' && text[from + digits] <= '9') {
             ++digits;
         }
-        reached |= std::uint64_t{1} << digits;
-        for (std::size_t k = i + 1; from + k <= to; ++k) {
+        reached.set(digits);
+        for (std::size_t k = i + 1; from + k <= to && k - i <= max_part; ++k) {
             std::string part = text.substr(from + i, k - i);
             std::unordered_map<std::string, std::size_t>::const_iterator rank = glue_ranks.find(part);
             if ((rank != glue_ranks.end() && rank->second < limit) || (swear_parts && main_swear_words.contains(part))) {
-                reached |= std::uint64_t{1} << k;
+                reached.set(k);
             }
         }
     }
-    return (reached >> (to - from) & 1) != 0;
+    return reached.test(to - from);
 }
 
 // RLO (U+202E) shows the letters after it backwards up to LRO, PDF, PDI or a line end: kcuf reads fuck.
