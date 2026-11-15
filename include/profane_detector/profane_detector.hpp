@@ -27,10 +27,11 @@ public:
         const std::string& glue_dictionary = "",
         const std::string& substitutions = "",
         const std::string& context_dictionary = "",
-        const std::string& edge_dictionary = ""
+        const std::string& edge_dictionary = "",
+        bool ambiguous = false
     ) : profane_finder(
         lang, custom_dictionary, ambiguous_dictionary, deobfuscate, variant_dictionary, glue_dictionary, substitutions,
-        context_dictionary, edge_dictionary
+        context_dictionary, edge_dictionary, ambiguous
     ) {}
     std::string censor(std::string_view text);
     bool censor(std::string_view text, std::string& censored);

@@ -42,3 +42,10 @@ hesitate, and add a short `"note"`. Be consistent across the whole batch.
   hidden when it contains a word to hide (COCKA) but not peepoPISSED (angry); ASCII art, "autists" and an untargeted
   death wish are not hidden.
 - Held out: never mine rules or read examples from it.
+- 2026-11-14: 10 000 more held-out rows appended to `twitch.jsonl` (`random.Random(20261115).sample(range(8923544),
+  10500)`, minus rows of either file, first 10 000), each batch of 2000 labelled by two independent blind labellers
+  with this guide (hide lists differed on 3.0% of the messages either marked); disagreements and `unsure` rows
+  settled by a blind adjudicator. Also settled: "ass" as an intensifier (deadass, badass) and clinical words (penis,
+  semen) are not hidden; a misspelling is hidden only when the word is clearly recognisable.
+- `twitch_dev.jsonl`: 12 000 other rows (`random.Random(20261114)`, minus held-out rows) labelled the same way by one
+  blind labeller per batch, for mining rules.

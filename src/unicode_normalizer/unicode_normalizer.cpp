@@ -239,7 +239,7 @@ std::string UnicodeNormalizer::normalize_text(
                     if (event % 2 == 0) {
                         // A token that starts where the previous one ended mid-character shares its span
                         if (source_char.start != split_char) {
-                            spans->push_back({static_cast<std::size_t>(source_char.start), 0, 0});
+                            spans->push_back({static_cast<std::size_t>(source_char.start), 0, 0, token.doubt});
                             chars_before = produced - 1;
                         }
                     } else if (before < limit) {

@@ -77,13 +77,25 @@ std::vector<SourceSpan> ProfaneFinder::find_spans_serial(std::string_view text) 
     if (search.profane_tokens.empty()) {
         return {};
     }
-    return unicode_normalizer.map_to_source(text, std::move(search.profane_tokens), search.batch_starts);
+    std::vector<SourceSpan> spans = unicode_normalizer.map_to_source(text, std::move(search.profane_tokens), search.batch_starts);
+    // The normalized text is lowercase: names are told by the source
+    std::erase_if(spans, [&](const SourceSpan& span) {
+        return (span.doubt > 0 && swear_word_hider.looks_like_name(text, span)) || swear_word_hider.in_address(text, span);
+    });
+    swear_word_hider.drop_doubtful(text, spans);
+    return spans;
 }
 
 bool ProfaneFinder::contains_profanity(std::string_view text) {
     ProfaneSearch search;
     find_profane_tokens(text, search, true);
-    return !search.profane_tokens.empty();
+    if (search.profane_tokens.empty()) {
+        return false;
+    }
+    // Only doubtful words (a name? other profanity on the line?): the full search tells
+    bool may_hold_address = text.find_first_of("/@\\") != std::string_view::npos || text.find("www.") != std::string_view::npos;
+    return (!may_hold_address && std::ranges::any_of(search.profane_tokens, [](const Token& token) { return token.doubt == 0; }))
+        || !find_spans_serial(text).empty();
 }
 
 std::size_t ProfaneFinder::censor_inplace(std::span<char> text, tf::Executor* executor) {

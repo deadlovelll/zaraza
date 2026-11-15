@@ -11,7 +11,6 @@ bint
 blow me
 blue balls
 boner{|s}
-boob{|s|ies}
 boobie
 boong
 bugger{|s}
@@ -54,7 +53,6 @@ gang bang
 gangbang
 glory hole
 golliwog
-gook
 grundle
 gunt
 gypo
@@ -102,7 +100,6 @@ nig
 nigra
 nonce
 ooga booga
-paki
 pecker
 pegging
 penis{|es}
@@ -141,7 +138,6 @@ suck
 taig
 tar baby
 tard
-thot{|s}
 threesome{|s}
 tits
 titty
@@ -159,3 +155,8 @@ wop{|s}
 fk
 fgt
 fgts
+thot
+boob{|ies}
+asf
+smd
+wdf

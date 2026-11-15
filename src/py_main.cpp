@@ -47,16 +47,17 @@ Every hidden character becomes *. Censoring releases the GIL.
                     }
                     return std::make_unique<ProfaneDetector>(lang, custom_dictionary, "", deobfuscate, "", "", substitutions);
                 }
-                // Without ambiguous the ambiguous words still count next to a context word: you dick
-                std::string context_dictionary = ambiguous ? "" : (data / "context_wordslist.txt").string();
-                std::string edge_dictionary = ambiguous ? "" : (data / "edge_wordslist.txt").string();
+                // Without ambiguous the ambiguous words still count next to a context word (you dick); with it
+                // everywhere but in a name (Moby Dick), and next to a context word even there (you Dick)
+                std::string context_dictionary = (data / "context_wordslist.txt").string();
+                std::string edge_dictionary = (data / "edge_wordslist.txt").string();
                 // Common misspellings (phuck, fukk) count in every mode: plain words, ~3% slower and +0.1 s to load
                 std::string variant_dictionary = (data / "variant_wordslist.txt").string();
                 // Glued words for deobfuscate; its most common words also stay visible in hidden phrases
                 std::string glue_dictionary = (data / "glue_wordslist.txt").string();
                 return std::make_unique<ProfaneDetector>(
                     lang, (data / "profanity_wordslist.txt").string(), (data / "ambiguous_wordslist.txt").string(), deobfuscate,
-                    variant_dictionary, glue_dictionary, substitutions, context_dictionary, edge_dictionary
+                    variant_dictionary, glue_dictionary, substitutions, context_dictionary, edge_dictionary, ambiguous
                 );
             }),
             py::arg("lang") = "en",

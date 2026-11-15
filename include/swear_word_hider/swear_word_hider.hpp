@@ -29,14 +29,20 @@ public:
         std::span<char> text,
         const std::vector<SourceSpan>& spans
     );
+    bool looks_like_name(std::string_view text, const SourceSpan& span);
+    bool in_address(std::string_view text, const SourceSpan& span);
     // Words that make an ambiguous word count next to them: the context list and the main list
     std::unordered_set<std::string> context_words;
     // Words a hidden phrase leaves visible: i will **** you
     std::unordered_set<std::string> common_words;
     // Ambiguous words that need no context at the start or end of a line: moron, stay out of it
     std::unordered_set<std::string> edge_words;
+    // Ambiguous words out of context count too, unless they look like a name
+    bool ambiguous = false;
+    void drop_doubtful(std::string_view text, std::vector<SourceSpan>& spans);
 private:
-    bool in_context(
+    enum class Context { no, unless_name, yes };
+    Context in_context(
         const std::string& text,
         const std::vector<Token>& tokens,
         std::size_t first,

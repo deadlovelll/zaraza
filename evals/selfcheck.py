@@ -3,9 +3,10 @@
 Usage: python evals/selfcheck.py      # after python evals/fetch.py
 
 1. Modes, on the eval texts (held-out sets left out): deobfuscate and ambiguous only add to
-   default, both adds to each; censoring writes only '*', changes nothing the second time, and
-   in default and ambiguous mode doesn't depend on letter case or on the batch. A broken rule is
-   a bug, whatever the labels say.
+   default, both adds to each; censoring writes only '*', changes nothing the second time and
+   doesn't depend on the batch, and in default and ambiguous mode lowercase or uppercase text hides
+   at least as much (letter case only lets names through: Moby Dick). A broken rule is a bug,
+   whatever the labels say.
 2. Names and words, alone, in every mode: the English dictionary, US surnames and place names.
    A hidden one that is not a swear word is a false positive.
 
@@ -89,14 +90,15 @@ def main():
             alone = d.censor(t)
             if alone != o:
                 flag(f"{mode}: alone differs from in a batch", t, alone, o)
-    # deobfuscate reads case on purpose (FuckYou), the other two must not
+    # deobfuscate reads case on purpose (FuckYou); the other two only to let names through (Moby Dick), and
+    # lowercase or all-caps text has no names, so changing case may only hide more
     ascii_items = [(t, i) for i, t in enumerate(items) if t.isascii()]
     for mode in ("default", "ambiguous"):
         d = detectors[mode]
         for case in (str.lower, str.upper):
             for (t, i), o in zip(ascii_items, d.censor_batch([case(t) for t, _ in ascii_items])):
-                if censored_positions(case(t), o) != hidden[mode][i]:
-                    flag(f"{mode}: {case.__name__}case changes what is hidden", t, out[mode][i], o)
+                if not hidden[mode][i] <= censored_positions(case(t), o):
+                    flag(f"{mode}: {case.__name__}case hides less", t, out[mode][i], o)
     report["modes"] = {rule: {"count": len(found), "examples": found[:EXAMPLES]} for rule, found in broken.items()}
     for rule, found in sorted(broken.items()):
         print(f"{len(found):7d}  {rule}")

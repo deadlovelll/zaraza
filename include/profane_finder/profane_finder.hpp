@@ -31,12 +31,13 @@ public:
         const std::string& glue_dictionary,
         const std::string& substitutions,
         const std::string& context_dictionary,
-        const std::string& edge_dictionary
+        const std::string& edge_dictionary,
+        bool ambiguous
     ) : deobfuscate(deobfuscate), unicode_normalizer(deobfuscate) {
         censor_words_loader.load_censor_words(lang, custom_dictionary);
         deobfuscator.main_swear_words = censor_words_loader.get_censor_words();
         std::unordered_set<std::string> listed;
-        if (!context_dictionary.empty()) {
+        if (!ambiguous_dictionary.empty()) {
             listed = censor_words_loader.get_censor_words();
         }
         if (!substitutions.empty()) {
@@ -58,18 +59,22 @@ public:
         if (!ambiguous_dictionary.empty()) {
             censor_words_loader.load_file(ambiguous_dictionary);
         }
-        // With a context list the ambiguous words count only next to a context or main-list word
+        // With a context list the ambiguous words count only next to a context or main-list word; with ambiguous
+        // on they count everywhere but in a name (Moby Dick), and the context list still hides them there (you Dick)
         std::unordered_set<std::string> contextual;
-        if (!context_dictionary.empty()) {
+        swear_word_hider.ambiguous = ambiguous;
+        if (!ambiguous_dictionary.empty() && (!context_dictionary.empty() || ambiguous)) {
             for (const std::string& word : censor_words_loader.get_censor_words()) {
                 if (!listed.contains(word)) {
                     contextual.insert(word);
                 }
             }
+        }
+        if (!context_dictionary.empty()) {
             CensorWordsLoader context_loader;
             context_loader.load_file(context_dictionary);
             swear_word_hider.context_words = context_loader.get_censor_words();
-            if (deobfuscate) {
+            if (deobfuscate && !ambiguous) {
                 deobfuscator.context_trie = TrieLoader(context_loader.get_censor_words()).get_trie();
             }
             swear_word_hider.context_words.insert(listed.begin(), listed.end());

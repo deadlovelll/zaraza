@@ -104,6 +104,32 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsNeedTheirList) {
     std::filesystem::remove(ambiguous_list);
 }
 
+TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsLeaveNames) {
+    std::filesystem::path folder = std::filesystem::temp_directory_path();
+    std::ofstream(folder / "name_test_main.txt") << "fuck\n";
+    std::ofstream(folder / "name_test_ambiguous.txt") << "dick\nfuck it\n";
+    std::ofstream(folder / "name_test_context.txt") << "you\n";
+    ProfaneDetector detector(
+        "", (folder / "name_test_main.txt").string(), (folder / "name_test_ambiguous.txt").string(), false, "", "", "",
+        (folder / "name_test_context.txt").string(), "", true
+    );
+    for (const char* name : {"name_test_main.txt", "name_test_ambiguous.txt", "name_test_context.txt"}) {
+        std::filesystem::remove(folder / name);
+    }
+    EXPECT_EQ(detector.censor("Moby Dick is a novel"), "Moby Dick is a novel");
+    EXPECT_EQ(detector.censor("Dick Cheney spoke"), "Dick Cheney spoke");
+    EXPECT_EQ(detector.censor("I met Dick there"), "I met Dick there");
+    EXPECT_EQ(detector.censor("Dick. you are a dick"), "****. you are a ****");
+    EXPECT_EQ(detector.censor("YOU ARE A DICK"), "YOU ARE A ****");
+    EXPECT_EQ(detector.censor("@user Dick lol #Dick"), "@user **** lol #****");
+    // a main-list word inside an ambiguous phrase stays hidden
+    EXPECT_EQ(detector.censor("well Fuck it"), "well **** it");
+    // next to a context word it is hidden as without ambiguous
+    EXPECT_EQ(detector.censor("you Dick"), "you ****");
+    EXPECT_FALSE(detector.contains_profanity("Moby Dick"));
+    EXPECT_TRUE(detector.contains_profanity("Dick, you are"));
+}
+
 TEST(ProfaneDetectorDictionaryTest, PhraseAcrossBatchBoundaryFound) {
     ProfaneDetector detector = make_detector("son of a bitch\n");
     std::string padding(65530, 'x');
@@ -256,7 +282,7 @@ TEST(ProfaneDetectorDictionaryTest, DefaultModeMasksSpellMainWordsOnly) {
     EXPECT_EQ(detector.censor("this is sh*t, s**t"), "this is ****, ****");
     // with no main word to spell, a mask still opens into an ambiguous word under the context rule
     EXPECT_EQ(detector.censor("you d*ck"), "you ****");
-    EXPECT_EQ(detector.censor("moby d*ck"), "moby d*ck");
+    EXPECT_EQ(detector.censor("moby d*ck is a novel"), "moby d*ck is a novel");
 }
 
 TEST(ProfaneDetectorDictionaryTest, BracesSpellEveryAlternative) {
@@ -312,24 +338,66 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsNeedContext) {
     for (const char* name : {"context_test_words.txt", "context_test_ambiguous.txt", "context_test_context.txt"}) {
         std::filesystem::remove(folder / name);
     }
-    EXPECT_EQ(detector.censor("moby dick"), "moby dick");
-    EXPECT_FALSE(detector.contains_profanity("moby dick"));
+    EXPECT_EQ(detector.censor("moby dick is a novel"), "moby dick is a novel");
+    EXPECT_FALSE(detector.contains_profanity("moby dick is a novel"));
     // two words before, one after, a main-list word counts too
     EXPECT_EQ(detector.censor("you dick"), "you ****");
     EXPECT_EQ(detector.censor("suck my dick"), "suck my ****");
     EXPECT_EQ(detector.censor("dick you"), "**** you");
     EXPECT_EQ(detector.censor("fuck dick"), "**** ****");
     EXPECT_TRUE(detector.contains_profanity("you dick"));
-    EXPECT_EQ(detector.censor("you are a fine dick"), "you are a fine dick");
+    EXPECT_EQ(detector.censor("you are a fine dick indeed"), "you are a fine dick indeed");
     // one- and two-letter words don't count toward the two
     EXPECT_EQ(detector.censor("you're a dick"), "you're a ****");
-    EXPECT_EQ(detector.censor("you are an old dick"), "you are an old dick");
+    EXPECT_EQ(detector.censor("you are an old dick indeed"), "you are an old dick indeed");
     // masks open into ambiguous words too, with the same context rule
     EXPECT_EQ(deobfuscating.censor("you d*ck"), "you ****");
-    EXPECT_EQ(deobfuscating.censor("moby d*ck"), "moby d*ck");
+    EXPECT_EQ(deobfuscating.censor("moby d*ck is a novel"), "moby d*ck is a novel");
     // a disguised or spaced context word counts too
     EXPECT_EQ(deobfuscating.censor("чou dick"), "чou ****");
     EXPECT_EQ(deobfuscating.censor("y o u dick"), "y o u ****");
+}
+
+TEST(ProfaneDetectorDictionaryTest, AddressesKeepTheirWords) {
+    ProfaneDetector detector = make_detector("fuck\n");
+    EXPECT_EQ(
+        detector.censor("see https://example.com/fuck/index.html or www.fuck.org, mail fuck@mail.com, open C:\\fuck\\a.txt"),
+        "see https://example.com/fuck/index.html or www.fuck.org, mail fuck@mail.com, open C:\\fuck\\a.txt"
+    );
+    EXPECT_EQ(detector.censor("/home/fuck/notes fuck @fuck fuck/this"), "/home/fuck/notes **** @**** ****/this");
+    // a word glued to an address is not in it; leet and subreddits are no paths
+    EXPECT_EQ(detector.censor("fuck...http://t.co/x&#8221;fuck"), "****...http://t.co/x&#8221;****");
+    EXPECT_EQ(detector.censor("/r/fuck"), "/r/****");
+    EXPECT_FALSE(detector.contains_profanity("https://example.com/fuck"));
+    EXPECT_TRUE(detector.contains_profanity("@fuck"));
+}
+
+TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsAtLineEdgesOrNearProfanity) {
+    std::filesystem::path folder = std::filesystem::temp_directory_path();
+    std::ofstream(folder / "doubt_test_words.txt") << "fuck\n";
+    std::ofstream(folder / "doubt_test_ambiguous.txt") << "dick\ncock\nbastard\n";
+    std::ofstream(folder / "doubt_test_context.txt") << "you\n";
+    ProfaneDetector detector(
+        "", (folder / "doubt_test_words.txt").string(), (folder / "doubt_test_ambiguous.txt").string(), false, "", "",
+        "", (folder / "doubt_test_context.txt").string()
+    );
+    for (const char* name : {"doubt_test_words.txt", "doubt_test_ambiguous.txt", "doubt_test_context.txt"}) {
+        std::filesystem::remove(folder / name);
+    }
+    // alone or at an edge of a short line, unless a name or a play's speaker label
+    EXPECT_EQ(detector.censor("dick"), "****");
+    std::string paragraph = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen";
+    EXPECT_EQ(detector.censor(paragraph + " seventeen eighteen nineteen twenty dick"), paragraph + " seventeen eighteen nineteen twenty dick");
+    EXPECT_EQ(detector.censor("lol\ndick"), "lol\n****");
+    EXPECT_EQ(detector.censor("Moby Dick"), "Moby Dick");
+    EXPECT_EQ(detector.censor("Dick"), "Dick");
+    EXPECT_EQ(detector.censor("BASTARD. Hast thou no shame"), "BASTARD. Hast thou no shame");
+    // shouted, or with other profanity on its line
+    EXPECT_EQ(detector.censor("what a dick! ok"), "what a ****! ok");
+    EXPECT_EQ(detector.censor("Aye, Moby Dick! ok"), "Aye, Moby Dick! ok");
+    EXPECT_EQ(detector.censor("fuck it, what a lovely dick ok"), "**** it, what a lovely **** ok");
+    EXPECT_EQ(detector.censor("the dick and the cock ok"), "the dick and the cock ok");
+    EXPECT_EQ(detector.censor("fuck\nlol the old dick ok"), "****\nlol the old dick ok");
 }
 
 TEST(ProfaneDetectorDictionaryTest, ObfuscatedWordsAcrossStreamingBatchesFound) {

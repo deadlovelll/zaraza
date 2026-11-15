@@ -13,6 +13,7 @@ evals/results/latest.json (git-ignored).
 Each row also counts the items that got better or worse since the baseline run (same items, so
 noise can't hide); a change is marked only when that split is unlikely by chance (sign test, p < 0.05).
 Civil Comments, Toxic Spans and the labelled Twitch sample are held out: never mine rules or read examples from them.
+The Twitch dev sample (evals/labels/twitch_dev.jsonl) is for mining.
 """
 
 import argparse
@@ -357,12 +358,12 @@ def eval_civil(detector, rows):
     return result | share("non_toxic_flagged_per_10k", [hit for r, hit in zip(rows, hits) if r["toxicity"] < 0.1], 10000)
 
 
-def load_twitch():
+def load_twitch(name="twitch"):
     """A fixed random sample of Twitch chat, labelled by hand (evals/labels/twitch.jsonl): (text, words to hide, tags).
-    Held out: never mine rules from it."""
+    Held out: never mine rules from it. twitch_dev.jsonl is another sample, labelled the same way, for mining."""
     import pyarrow.parquet
 
-    labels = ROOT / "labels" / "twitch.jsonl"
+    labels = ROOT / "labels" / f"{name}.jsonl"
     if not labels.exists() or not (DATA / "twitch" / "train.parquet").exists():
         return None
     messages = pyarrow.parquet.read_table(DATA / "twitch" / "train.parquet").column(0)
@@ -570,6 +571,9 @@ HEADLINE = [
     ("real", "twitch", "words_to_hide_caught_pct", "Twitch chat (held out): words to hide caught, %", +1),
     ("real", "twitch", "messages_with_visible_profanity_per_1k", "Twitch chat (held out): messages with visible profanity /1k", -1),
     ("real", "twitch", "clean_messages_flagged_per_10k", "Twitch chat (held out): clean messages flagged /10k", -1),
+    ("real", "twitch_dev", "words_to_hide_caught_pct", "Twitch dev: words to hide caught, %", +1),
+    ("real", "twitch_dev", "messages_with_visible_profanity_per_1k", "Twitch dev: messages with visible profanity /1k", -1),
+    ("real", "twitch_dev", "clean_messages_flagged_per_10k", "Twitch dev: clean messages flagged /10k", -1),
     ("real", "conda", "toxic_tokens_caught_pct", "CONDA (Dota 2): toxic tokens caught, %", +1),
     ("real", "conda", "other_tokens_censored_per_10k", "CONDA (Dota 2): other tokens censored /10k", -1),
 ] + [
@@ -678,7 +682,7 @@ def main():
         data["jigsaw"] = load_jigsaw()
     if "real" in args.only:
         data["toxic_spans"], data["conda"], data["social"], data["civil"] = load_toxic_spans(), load_conda(), load_social(), load_civil()
-        data["twitch"] = load_twitch()
+        data["twitch"], data["twitch_dev"] = load_twitch(), load_twitch("twitch_dev")
         reasons = MissReasons()
     if "hate" in args.only:
         data["hatecheck"], data["mhs"] = load_hatecheck(), load_mhs()
@@ -710,8 +714,9 @@ def main():
                 "conda": eval_conda(detector, data["conda"]),
                 "civil": eval_civil(detector, data["civil"]),
             } | eval_social(detector, data["social"])
-            if data["twitch"]:
-                result["real"]["twitch"] = eval_twitch(detector, data["twitch"])
+            for name in ("twitch", "twitch_dev"):
+                if data[name]:
+                    result["real"][name] = eval_twitch(detector, data[name])
         if "robustness" in args.only:
             result["robustness"] = {name: eval_pairs(detector, data[name]) for name in ("noisyhate", "homoglyph_tweets", "homoglyph_terms")}
             recall, precision = data["synthetic"]
