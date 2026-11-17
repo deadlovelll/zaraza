@@ -8,3 +8,6 @@ asf
 smd
 wdf
 af
+bs
+lfg
+jfc

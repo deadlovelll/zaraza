@@ -12,8 +12,12 @@ evals/results/latest.json (git-ignored).
 
 Each row also counts the items that got better or worse since the baseline run (same items, so
 noise can't hide); a change is marked only when that split is unlikely by chance (sign test, p < 0.05).
+
+The target is the worse of the two held-out rulers (Twitch chat, YouTube comments), counting the words a list can
+catch: profanity, slurs, acronyms, sexual and disguised words, not hate or threats said without them. A change is
+kept when it helps there and hurts neither ruler.
 Civil Comments, Toxic Spans and the labelled Twitch sample are held out: never mine rules or read examples from them.
-The Twitch dev sample (evals/labels/twitch_dev.jsonl) is for mining.
+The Twitch dev sample (evals/labels/twitch_dev.jsonl) is for mining; so is youtube_dev.jsonl, while youtube.jsonl is held out.
 """
 
 import argparse
@@ -374,14 +378,26 @@ def load_twitch(name="twitch"):
     return items
 
 
+def load_youtube(name="youtube"):
+    """A fixed random sample of YouTube comments, labelled by hand like Twitch (evals/labels/youtube_guide.md)."""
+    labels = ROOT / "labels" / f"{name}.jsonl"
+    if not labels.exists() or not (DATA / "youtube" / "comments.csv").exists():
+        return None
+    comments = [row["CommentText"] or "" for row in read_csv(DATA / "youtube" / "comments.csv")]
+    return [(comments[label["row"]], label["hide"], label["tags"]) for label in map(json.loads, labels.read_text(encoding="utf-8").splitlines())]
+
+
 def eval_twitch(detector, items):
     outputs, flags = detector.censor([text for text, _, _ in items])
-    words, visible, clean = [], [], []
+    words, lexical, visible, clean = [], [], [], []
     by_tag = collections.defaultdict(list)
     for (text, hide, tags), out, hit in zip(items, outputs, flags):
         changed = censored_positions(text, out)
         found = [any(c in changed for c in range(at, at + len(w))) for w in hide if (at := text.find(w)) >= 0]
         words += found
+        # hate and threats said without a listed word are out of a list's reach: counted apart
+        if not {"hate", "threat"} & set(tags):
+            lexical += found
         visible.append(not all(found))
         if hide:
             for tag in tags:
@@ -390,6 +406,7 @@ def eval_twitch(detector, items):
             clean.append(hit)
     return {
         **share("words_to_hide_caught_pct", words),
+        **share("lexical_words_caught_pct", lexical),
         **share("messages_with_visible_profanity_per_1k", visible, 1000),
         **share("clean_messages_flagged_per_10k", clean, 10000),
         "caught_pct_by_tag": {tag: round(100 * sum(v) / len(v), 1) for tag, v in sorted(by_tag.items())},
@@ -559,6 +576,8 @@ def eval_clean(detector, lines, default_flags):
 # (section, dataset, metric, title, +1 when higher is better, -1 when lower, 0 when neither: unlabelled and
 # "normal" posts are mostly real profanity their annotators let pass, not false positives)
 HEADLINE = [
+    ("real", "twitch", "lexical_words_caught_pct", "Twitch chat (held out): words a list can catch, caught %", +1),
+    ("real", "youtube", "lexical_words_caught_pct", "YouTube comments (held out): words a list can catch, caught %", +1),
     ("real", "jigsaw", "obscene_caught_pct", "Jigsaw: obscene comments caught, %", +1),
     ("real", "jigsaw", "unlabelled_flagged_per_10k", "Jigsaw: unlabelled comments flagged /10k", 0),
     ("real", "civil", "obscene_caught_pct", "Civil Comments (held out): obscene caught, %", +1),
@@ -574,6 +593,12 @@ HEADLINE = [
     ("real", "twitch_dev", "words_to_hide_caught_pct", "Twitch dev: words to hide caught, %", +1),
     ("real", "twitch_dev", "messages_with_visible_profanity_per_1k", "Twitch dev: messages with visible profanity /1k", -1),
     ("real", "twitch_dev", "clean_messages_flagged_per_10k", "Twitch dev: clean messages flagged /10k", -1),
+    ("real", "youtube", "words_to_hide_caught_pct", "YouTube comments (held out): words to hide caught, %", +1),
+    ("real", "youtube", "messages_with_visible_profanity_per_1k", "YouTube comments (held out): comments with visible profanity /1k", -1),
+    ("real", "youtube", "clean_messages_flagged_per_10k", "YouTube comments (held out): clean comments flagged /10k", -1),
+    ("real", "youtube_dev", "words_to_hide_caught_pct", "YouTube dev: words to hide caught, %", +1),
+    ("real", "youtube_dev", "messages_with_visible_profanity_per_1k", "YouTube dev: comments with visible profanity /1k", -1),
+    ("real", "youtube_dev", "clean_messages_flagged_per_10k", "YouTube dev: clean comments flagged /10k", -1),
     ("real", "conda", "toxic_tokens_caught_pct", "CONDA (Dota 2): toxic tokens caught, %", +1),
     ("real", "conda", "other_tokens_censored_per_10k", "CONDA (Dota 2): other tokens censored /10k", -1),
 ] + [
@@ -610,6 +635,10 @@ def lookup(results, mode, section, dataset, metric):
 def print_report(results, baseline, flags, old_flags):
     for mode, result in results["modes"].items():
         print(f"\n## {mode}  ({result['seconds']} s)\n")
+        rulers = {name: lookup(results, mode, "real", name, "lexical_words_caught_pct") for name in ("twitch", "youtube")}
+        if None not in rulers.values():
+            worst = min(rulers, key=rulers.get)
+            print(f"Target, the worse held-out ruler: {worst} {rulers[worst]}% of the words a list can catch\n")
         print("| Metric | Now | Baseline | Items +better / −worse |")
         print("|---|---|---|---|")
         for section, dataset, metric, title, better in HEADLINE:
@@ -683,6 +712,7 @@ def main():
     if "real" in args.only:
         data["toxic_spans"], data["conda"], data["social"], data["civil"] = load_toxic_spans(), load_conda(), load_social(), load_civil()
         data["twitch"], data["twitch_dev"] = load_twitch(), load_twitch("twitch_dev")
+        data["youtube"], data["youtube_dev"] = load_youtube(), load_youtube("youtube_dev")
         reasons = MissReasons()
     if "hate" in args.only:
         data["hatecheck"], data["mhs"] = load_hatecheck(), load_mhs()
@@ -714,7 +744,7 @@ def main():
                 "conda": eval_conda(detector, data["conda"]),
                 "civil": eval_civil(detector, data["civil"]),
             } | eval_social(detector, data["social"])
-            for name in ("twitch", "twitch_dev"):
+            for name in ("twitch", "twitch_dev", "youtube", "youtube_dev"):
                 if data[name]:
                     result["real"][name] = eval_twitch(detector, data[name])
         if "robustness" in args.only:

@@ -363,6 +363,52 @@ baseline before any change).
   yourself" at a line start (needs a phrase rule that ignores context words; the list-only form hid "you will kill
   yourself if…"); "ass" the animal (deferred by the user).
 
+### 2026-11-17 New target rule; first-letter masks; acronyms from the policy
+
+- Rule (user agreed): the target is the worse of the two held-out rulers, counting only words a list can catch
+  (run.py "words a list can catch": messages tagged hate or threat left out); a change is kept when it helps there and
+  hurts neither ruler. Changes come from the policy and from language mechanisms, not from words seen in a dev set;
+  dev sets find classes of errors and check changes.
+- Decoder: a first letter and stars, one per letter, opens for a, b, f, n, s only (f***, s***, a**, b****, n*****);
+  not h*** (hell), d*** (damn), c*** (crap). Up to 6 stars after a one-letter token. Test updated (f*** was asserted
+  visible before) and extended.
+- Lists, each measured on both dev sets and 800k clean lines first: bs, lfg, jfc → ambiguous + edge; fjb, dgaf, acab
+  → main; effin/effing out (mild per the policy). Rejected: sob (107 clean lines: "she began to sob"), pos (no gain).
+- run.py: held out YouTube words default 65.18 → 69.64 ✅ (+15/−0), chat 68.45 → 75.89 ✅ (+25/−0); Twitch +1/−0;
+  clean flagged unchanged on both rulers. Target (worse ruler, words a list can catch): default 73.48, chat 80.19
+  (YouTube; Twitch 87.77 / 90.29). Cost elsewhere: Civil non-toxic flagged 23.85 → 34.53 (default), 38.33 → 63.64
+  (chat), clean c4/cc_news/wikitext +2/10k in chat mode, CONDA other tokens +34 (bs). On clean text and non-toxic
+  Jigsaw the new hits are mostly right by the policy (quoted f***, "unsourced BS"); wrong ones: BS as a degree
+  ("McNinch, BS, MS, RN"), codes (BS:5400, ADX9-BS), Business Spur highways, B&Bs. Baseline saved.
+
+### 2026-11-17 Second ruler: YouTube comments (held out 10k, dev 6k)
+
+- Source `AmaanP314/youtube-comment-sentiment` (CC BY-SA 4.0, 1.03M comments 2020-2025), frame = 856k comments from
+  US/GB/AU/CA/IE/NZ; Reddit (`cowWhySo/reddit_top_comments`) rejected: shards are per subreddit, a fair sample needs
+  all 7.7 GB. Sampling, labelling and agreement: `labels/youtube_guide.md`. run.py rows "YouTube comments (held out)"
+  and "YouTube dev"; fetch.py downloads the CSV. Scratch: `youtube/` (batches, yt.py prep/merge/devprep/dev).
+- First numbers (baseline saved): held out, words hidden default 65.2%, chat 68.5% (Twitch 87.4 / 89.9); clean
+  comments flagged 13.4 / 20.6 per 10k. By tag (chat): profanity 84.6, acronym 51.7, disguised 46.9, slur 62.5,
+  sexual 33.3, threat 11.1, hate 7.7 (% of tagged comments fully hidden).
+- Dev (chat mode) 55 misses: bs ×16 (not listed at all), other acronyms (tf, sob, fjb, jfc, lfg, dgaf) ×8, masks and
+  disguises (f***, s***, axx, @$$, f$@k, fvukin, mfkr, chit, a holes) ×12, hate and threats without a listed word ×15
+  (out of reach for a list). 22 clean comments flagged: "ass" as an intensifier (weak ass, grown ass, expensive ass)
+  ×5, porn ×4, pedo/p*do ×2, penis ×2, effing, pisses (me off), numbnuts, cockroach, inbred, azz, chavs, spaff,
+  tranny (a car's transmission).
+
+### 2026-11-17 Policy leftovers removed; sound-alike matching rejected
+
+- The 11-15 policy patch missed: main phrases u/ur/you stupid, you dumb, you (are) pathetic, you worthless, what an idiot
+  (in the list since the 10-12 import), plain insults in the "is a(n) …" / "are …" templates (idiot, moron, imbecile,
+  cretin, douche; retard, dumbass, dick, prick, twat stay), 13 variants of removed words (ddouche, jjackass, ggoddamn,
+  sscumbag…), and "suck" in the ambiguous list (mild per POLICY.md; stays a context word). All removed.
+- run.py: Twitch held-out words unchanged in every mode; clean flagged default 5.16 → 3.22, chat 7.09 → 4.51 /10k
+  (n.s.); clean corpora down in every mode (gutenberg +33/−0 default, +99/−0 chat); policy losses Jigsaw obscene −271,
+  Civil insults −98, CONDA toxic −95 (default). Synthetic set not rebuilt (keeps the paired row). Baseline re-saved.
+- Rejected with numbers (scratch phon.py): hide an unknown token whose consonant skeleton equals a main word's
+  (fakkk, pwussee, bech). On 800k clean lines it hits 98k tokens (iago → ahegao, figs → fags, mods → moids) and 957
+  tokens in Twitch dev clean messages (pog, schizo, batchest), for ~5 real dev finds. A dictionary cannot make it safe.
+
 ### 2026-11-15 (evening) Policy patch applied; acronyms af and wh-tf (main session, user: "делай")
 
 - Policy patch from scratch `agentQ/policy_lists.patch` applied, plus the plain-insult parts of three 11-12 templates:

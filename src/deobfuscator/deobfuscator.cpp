@@ -62,6 +62,7 @@ void Deobfuscator::decode(
     bool lite
 ) {
     const std::size_t max_edge = 3;
+    const std::size_t max_initial_masks = 6;
     const std::size_t min_marked_length = 3;
     const std::size_t max_stem = 3;
     const std::size_t max_retry_tokens = 6;
@@ -121,7 +122,9 @@ void Deobfuscator::decode(
         }
         std::size_t end = tokens[last].end;
         std::size_t trailing_masks = 0;
-        while (end < text.size() && end - tokens[last].end < max_edge && is_trailing_symbol(text[end])) {
+        // After one letter the stars may stand for the whole word: n*****
+        std::size_t edge = last == i && tokens[i].end - tokens[i].start == 1 ? max_initial_masks : max_edge;
+        while (end < text.size() && end - tokens[last].end < edge && is_trailing_symbol(text[end])) {
             trailing_masks += is_mask(text[end]) ? 1 : 0;
             ++end;
         }
@@ -846,10 +849,16 @@ bool Deobfuscator::decode_chunk(
     const std::size_t min_leet_units = 4;
     bool leet_heavy = letters >= 1 && letters + substitutes >= min_leet_units && weak_masks == 0 && filler_count == 0
         && !long_number && (letters < substitutes || (digit_count > 0 && letters < 3));
+    // A first letter and stars, one per letter: f***, s***, a**, b****, n*****. Only letters whose masked word is a
+    // swear word, not a mild one (h*** hell, d*** damn, c*** crap)
+    bool initial_masked = units >= 3 && letters == 1 && mask_count + 1 == units
+        && std::string_view("abfns").find(static_cast<char>(text[start])) != std::string_view::npos
+        && std::all_of(text.begin() + static_cast<std::ptrdiff_t>(start) + 1, text.begin() + static_cast<std::ptrdiff_t>(end), [](char c) { return c == '*'; });
     if (
+        !initial_masked && (
         (letters < (symbols_only ? 1 : 2) && !leet_heavy) || (!symbols_only && letters < substitutes && !leet_heavy)
         || mask_count > mask_limit || filler_count > max_fillers || (digit_count > 0 && letters < 3 && !leet_heavy)
-        || (weak_masks > 0 && letters < 3) || (substitutes + mask_count == 0 && filler_count < 2 && !stretch)
+        || (weak_masks > 0 && letters < 3) || (substitutes + mask_count == 0 && filler_count < 2 && !stretch))
     ) {
         return false;
     }
@@ -863,7 +872,7 @@ bool Deobfuscator::decode_chunk(
         bool extra = run_index[k] >= 2;
         bool stretched = run_index[k] == 1 && (run_index[k + 1] == 2 || is_rare_double(c));
         // More than max_masks masks fix the word's length: each one is a letter
-        bool spacer = ascii && ((is_mask(c) && mask_count <= max_masks + 1) || is_filler(c) || is_control(c) || (c >= 'A' && c <= 'Z'));
+        bool spacer = ascii && ((is_mask(c) && mask_count <= max_masks + 1 && !initial_masked) || is_filler(c) || is_control(c) || (c >= 'A' && c <= 'Z'));
         options[k] = extra ? std::string_view() : !ascii ? letters_for(code_points[k]) : turned ? turned_letters_for(c) : letters_for(c);
         literal[k] = !extra && !ascii && code_points[k] < leet_sequence_code;
         skippable[k] = extra || stretched || spacer;

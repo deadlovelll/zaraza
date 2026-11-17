@@ -47,6 +47,8 @@ FILES = {
     **{f"olid/{s}.parquet": HF + f"cardiffnlp/tweet_eval/resolve/main/offensive/{s}-00000-of-00001.parquet" for s in ("train", "validation", "test")},
     # held out: 8.9M Twitch chat messages (CC BY-SA 4.0); a fixed random sample is hand-labelled in evals/labels/twitch.jsonl
     "twitch/train.parquet": HF + "lparkourer10/twitch_chat/resolve/main/data/train-00000-of-00001.parquet",
+    # held out: 1M YouTube comments, 2020-2025 (CC BY-SA 4.0); a fixed random sample is hand-labelled in evals/labels/youtube.jsonl
+    "youtube/comments.csv": HF + "AmaanP314/youtube-comment-sentiment/resolve/main/youtube-comments-sentiment.csv",
     # held out: 97k comments rated by about 10 people each, never used to pick rules
     "civil/test.parquet": HF + "google/civil_comments/resolve/main/data/test-00000-of-00001.parquet",
     # word lists for the synthetic generators (the macOS /usr/share/dict files)

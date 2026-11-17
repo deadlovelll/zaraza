@@ -192,8 +192,8 @@ TEST(ProfaneDetectorDictionaryTest, ObfuscatedWordsFound) {
 
 TEST(ProfaneDetectorDictionaryTest, ObfuscationNeedsEnoughLetters) {
     ProfaneDetector detector = make_detector("ass\nasses\nfuck\nshit\nwhore\n", true);
-    // one letter and three masks, a common double, words outside the dictionary, markup, a model name, two words, a dash for a consonant
-    EXPECT_EQ(detector.censor("f*** assess covid19 well-known #hi# shi* 4ss who.re who-e"), "f*** assess covid19 well-known #hi# shi* 4ss who.re who-e");
+    // a common double, words outside the dictionary, markup, a model name, two words, a dash for a consonant
+    EXPECT_EQ(detector.censor("assess covid19 well-known #hi# shi* 4ss who.re who-e"), "assess covid19 well-known #hi# shi* 4ss who.re who-e");
     // Russian роги normalizes to porи; a weak mask needs three letters
     EXPECT_EQ(make_detector("porn\n", true).censor("роги"), "роги");
     EXPECT_EQ(make_detector("ass\n", true).censor("A&S"), "A&S");
@@ -266,6 +266,11 @@ TEST(ProfaneDetectorDictionaryTest, DefaultModeDecodesLightDisguises) {
     // the heavier rest stays opt-in; markup, numbers, addresses and real doubles stay
     EXPECT_EQ(detector.censor("f-ck fuckyou a55 pen15 1380s user@mail.com"), "f-ck fuckyou a55 pen15 1380s user@mail.com");
     EXPECT_EQ(detector.censor("*bold* 2*3 note* skiing in hawaii, a, b, c"), "*bold* 2*3 note* skiing in hawaii, a, b, c");
+    // a first letter and stars, one per letter; **a** is markup
+    EXPECT_EQ(detector.censor("what the f***, holy s***, kiss my a**, b****, **a**"), "what the ****, holy ****, kiss my ***, *****, **a**");
+    // but not for letters whose masked word is mostly a mild one: h*** hell, d*** damn
+    ProfaneDetector mild = make_detector("hell\ndamn\n");
+    EXPECT_EQ(mild.censor("what the h***, d*** it"), "what the h***, d*** it");
 }
 
 TEST(ProfaneDetectorDictionaryTest, DefaultModeMasksSpellMainWordsOnly) {

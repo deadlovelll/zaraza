@@ -124,7 +124,6 @@ spick
 spooge
 squaw
 subhuman{|s}
-suck
 taig
 tar baby
 tard
@@ -150,3 +149,6 @@ asf
 smd
 wdf
 af
+bs
+lfg
+jfc
