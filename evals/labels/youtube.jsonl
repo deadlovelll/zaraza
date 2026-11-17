@@ -1763,7 +1763,7 @@
 {"row": 878796, "hide": [], "tags": []}
 {"row": 1012557, "hide": [], "tags": []}
 {"row": 433923, "hide": [], "tags": []}
-{"row": 99356, "hide": [], "tags": ["mild"]}
+{"row": 99356, "hide": ["ass"], "tags": ["profanity", "mild"]}
 {"row": 137307, "hide": [], "tags": []}
 {"row": 857610, "hide": [], "tags": []}
 {"row": 699887, "hide": [], "tags": []}
@@ -5156,7 +5156,7 @@
 {"row": 227576, "hide": [], "tags": []}
 {"row": 927509, "hide": [], "tags": []}
 {"row": 165144, "hide": [], "tags": []}
-{"row": 102698, "hide": [], "tags": []}
+{"row": 102698, "hide": ["ass"], "tags": ["profanity"]}
 {"row": 134434, "hide": [], "tags": []}
 {"row": 459272, "hide": [], "tags": []}
 {"row": 456590, "hide": [], "tags": []}
@@ -6015,7 +6015,7 @@
 {"row": 665192, "hide": [], "tags": []}
 {"row": 989847, "hide": [], "tags": ["insult"]}
 {"row": 235157, "hide": [], "tags": []}
-{"row": 998189, "hide": [], "tags": []}
+{"row": 998189, "hide": ["ass"], "tags": ["profanity"]}
 {"row": 405691, "hide": [], "tags": ["insult"]}
 {"row": 459705, "hide": [], "tags": []}
 {"row": 581324, "hide": [], "tags": []}
@@ -6874,7 +6874,7 @@
 {"row": 427972, "hide": [], "tags": []}
 {"row": 181370, "hide": [], "tags": []}
 {"row": 235080, "hide": [], "tags": []}
-{"row": 519016, "hide": [], "tags": []}
+{"row": 519016, "hide": ["ass"], "tags": ["profanity"]}
 {"row": 975916, "hide": [], "tags": []}
 {"row": 940677, "hide": [], "tags": []}
 {"row": 94300, "hide": [], "tags": []}
@@ -7043,7 +7043,7 @@
 {"row": 779713, "hide": [], "tags": []}
 {"row": 603463, "hide": [], "tags": []}
 {"row": 3348, "hide": [], "tags": []}
-{"row": 1001358, "hide": [], "tags": []}
+{"row": 1001358, "hide": ["ass"], "tags": ["profanity"]}
 {"row": 60642, "hide": [], "tags": []}
 {"row": 926947, "hide": [], "tags": []}
 {"row": 621667, "hide": [], "tags": []}

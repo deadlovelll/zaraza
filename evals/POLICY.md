@@ -29,8 +29,9 @@ no ML: what a list cannot see (hate without a listed word) is out of reach, not 
 
 ## Ambiguous words (chat mode vs default mode)
 
-Words with a common harmless sense (dick, cock, pussy, coon, homo, hoe, tits; clinical anatomy such as penis, vagina)
-are on the ambiguous list. Chat mode (`ProfaneDetector(ambiguous=True, deobfuscate=True)`) hides them everywhere;
+Words with a common harmless sense (dick, cock, pussy, coon, homo, hoe, tits) are on the ambiguous list. Clinical
+and borderline words (penis, vagina, anus, horny, masturbate, threesome, hookers) are hidden in no mode (2026-11-17,
+as all three rulers' labellers judge them). Chat mode (`ProfaneDetector(ambiguous=True, deobfuscate=True)`) hides them everywhere;
 default mode hides them only in context: next to a context word (you dick, suck my dick), and a few strong insults at
 the start or end of a line. Not "Moby Dick", "Dick Cheney", "Maine Coon", "Rio Negro".
 

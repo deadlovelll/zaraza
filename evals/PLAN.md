@@ -363,6 +363,36 @@ baseline before any change).
   yourself" at a line start (needs a phrase rule that ignores context words; the list-only form hid "you will kill
   yourself if…"); "ass" the animal (deferred by the user).
 
+### 2026-11-17 Third ruler: Reddit comments; one "ass" rule; clinical words out
+
+- Reddit: `cowWhySo/reddit_top_comments` (unlicense, 15.7M top comments of 30 subreddits); frame = comments of at most
+  1000 characters (14.8M); 16k smallest sha1 keys; held out 10k (`labels/reddit.jsonl`, 950 words), dev 6k (546).
+  Labelled by Sonnet 5.5, agreement 5.3% (YouTube 10.9%, Twitch 3.0%). Sample and labels: `labels/reddit_guide.md`;
+  fetch.py rebuilds `data/reddit/comments.jsonl` shard by shard; run.py rows "Reddit comments (held out)" / "Reddit
+  dev"; the target is the worst of the three rulers.
+- The YouTube guide had left "big ass" visible, against the Twitch labels and POLICY.md (why the intensifier rule
+  failed on Twitch): one rule now in all guides ("X ass" hidden; badass/deadass/kick-ass not); 40 YouTube comments
+  with a word + ass settled again blind (10 labels changed). YouTube target 73.16 → 73.58, clean flagged 13.4 → 8.3.
+- Reddit first numbers: words a list can catch default 91.8, chat 95.7 (dense, standard profanity); clean comments
+  flagged 39.2 / 65.4 per 10k (Twitch 2.6 / 4.5): the dev FPs were clinical and borderline sexual words
+  (penis, vagina, anus, horny, masturbate, threesome, hookers) that every guide calls clean.
+- Those 8 entries out of the ambiguous list: recall unchanged on all three rulers; clean flagged Reddit default 39.2 →
+  28.3 ✅, chat 65.4 → 36.0 ✅, Twitch and YouTube slightly down; Jigsaw obscene −102 / −161 (its labels count them).
+  Kept; POLICY.md updated; baseline saved. Target now: YouTube 73.58 (default) / 80.50 (chat).
+
+### 2026-11-17 "ass" as an intensifier: rejected by the rule; porn and pedo out (policy)
+
+- Tried: "ass" between an adjective and a noun (weak ass excuse, grown-ass men) doubtful, i.e. hidden only next to
+  other profanity; noun after determiners, pronouns, prepositions, kiss/whoop/save..., and insult adjectives
+  (dumb, lazy, fat). run.py: Twitch held out −9 words ⚠️ in every mode, Jigsaw obscene −10, YouTube clean +2 (n.s.):
+  the Twitch labels hide "big ass" and the like. Fails the rule (hurts a ruler): reverted, code and test.
+- Not done: "bs" false hits in documents (degrees, codes, highways): no effect on either ruler, and a caps/Title-case
+  neighbour rule would also free "Thats BS Kappa".
+- porn, porno{|s} (ambiguous) and pedo{|s} (main) removed: POLICY.md lists them as contradictions (not vulgar; an
+  accusation) and neither ruler's labellers hide them. run.py: target default 73.48 → 73.16 (−1 item, n.s.), chat
+  80.19 = 80.19; Twitch chat mode −1 (n.s.); clean flagged YouTube chat 20.64 → 16.51, Civil non-toxic chat −14 ✅,
+  wikitext/cc_news chat ✅; CONDA toxic −7 ⚠️ (CONDA counts porn). Kept; baseline saved.
+
 ### 2026-11-17 New target rule; first-letter masks; acronyms from the policy
 
 - Rule (user agreed): the target is the worse of the two held-out rulers, counting only words a list can catch

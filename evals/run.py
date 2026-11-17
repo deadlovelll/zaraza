@@ -13,11 +13,12 @@ evals/results/latest.json (git-ignored).
 Each row also counts the items that got better or worse since the baseline run (same items, so
 noise can't hide); a change is marked only when that split is unlikely by chance (sign test, p < 0.05).
 
-The target is the worse of the two held-out rulers (Twitch chat, YouTube comments), counting the words a list can
+The target is the worst of the held-out rulers (Twitch chat, YouTube comments, Reddit comments), counting the words a list can
 catch: profanity, slurs, acronyms, sexual and disguised words, not hate or threats said without them. A change is
 kept when it helps there and hurts neither ruler.
 Civil Comments, Toxic Spans and the labelled Twitch sample are held out: never mine rules or read examples from them.
-The Twitch dev sample (evals/labels/twitch_dev.jsonl) is for mining; so is youtube_dev.jsonl, while youtube.jsonl is held out.
+The Twitch dev sample (evals/labels/twitch_dev.jsonl) is for mining; so are youtube_dev.jsonl and reddit_dev.jsonl,
+while youtube.jsonl and reddit.jsonl are held out.
 """
 
 import argparse
@@ -387,6 +388,15 @@ def load_youtube(name="youtube"):
     return [(comments[label["row"]], label["hide"], label["tags"]) for label in map(json.loads, labels.read_text(encoding="utf-8").splitlines())]
 
 
+def load_reddit(name="reddit"):
+    """A fixed sample of Reddit top comments, labelled by hand like Twitch (evals/labels/reddit_guide.md)."""
+    labels = ROOT / "labels" / f"{name}.jsonl"
+    if not labels.exists() or not (DATA / "reddit" / "comments.jsonl").exists():
+        return None
+    comments = {c["row"]: c["text"] for c in map(json.loads, (DATA / "reddit" / "comments.jsonl").read_text(encoding="utf-8").splitlines())}
+    return [(comments[label["row"]], label["hide"], label["tags"]) for label in map(json.loads, labels.read_text(encoding="utf-8").splitlines())]
+
+
 def eval_twitch(detector, items):
     outputs, flags = detector.censor([text for text, _, _ in items])
     words, lexical, visible, clean = [], [], [], []
@@ -578,6 +588,7 @@ def eval_clean(detector, lines, default_flags):
 HEADLINE = [
     ("real", "twitch", "lexical_words_caught_pct", "Twitch chat (held out): words a list can catch, caught %", +1),
     ("real", "youtube", "lexical_words_caught_pct", "YouTube comments (held out): words a list can catch, caught %", +1),
+    ("real", "reddit", "lexical_words_caught_pct", "Reddit comments (held out): words a list can catch, caught %", +1),
     ("real", "jigsaw", "obscene_caught_pct", "Jigsaw: obscene comments caught, %", +1),
     ("real", "jigsaw", "unlabelled_flagged_per_10k", "Jigsaw: unlabelled comments flagged /10k", 0),
     ("real", "civil", "obscene_caught_pct", "Civil Comments (held out): obscene caught, %", +1),
@@ -599,6 +610,12 @@ HEADLINE = [
     ("real", "youtube_dev", "words_to_hide_caught_pct", "YouTube dev: words to hide caught, %", +1),
     ("real", "youtube_dev", "messages_with_visible_profanity_per_1k", "YouTube dev: comments with visible profanity /1k", -1),
     ("real", "youtube_dev", "clean_messages_flagged_per_10k", "YouTube dev: clean comments flagged /10k", -1),
+    ("real", "reddit", "words_to_hide_caught_pct", "Reddit comments (held out): words to hide caught, %", +1),
+    ("real", "reddit", "messages_with_visible_profanity_per_1k", "Reddit comments (held out): comments with visible profanity /1k", -1),
+    ("real", "reddit", "clean_messages_flagged_per_10k", "Reddit comments (held out): clean comments flagged /10k", -1),
+    ("real", "reddit_dev", "words_to_hide_caught_pct", "Reddit dev: words to hide caught, %", +1),
+    ("real", "reddit_dev", "messages_with_visible_profanity_per_1k", "Reddit dev: comments with visible profanity /1k", -1),
+    ("real", "reddit_dev", "clean_messages_flagged_per_10k", "Reddit dev: clean comments flagged /10k", -1),
     ("real", "conda", "toxic_tokens_caught_pct", "CONDA (Dota 2): toxic tokens caught, %", +1),
     ("real", "conda", "other_tokens_censored_per_10k", "CONDA (Dota 2): other tokens censored /10k", -1),
 ] + [
@@ -635,10 +652,11 @@ def lookup(results, mode, section, dataset, metric):
 def print_report(results, baseline, flags, old_flags):
     for mode, result in results["modes"].items():
         print(f"\n## {mode}  ({result['seconds']} s)\n")
-        rulers = {name: lookup(results, mode, "real", name, "lexical_words_caught_pct") for name in ("twitch", "youtube")}
-        if None not in rulers.values():
+        rulers = {name: lookup(results, mode, "real", name, "lexical_words_caught_pct") for name in ("twitch", "youtube", "reddit")}
+        rulers = {name: value for name, value in rulers.items() if value is not None}
+        if rulers:
             worst = min(rulers, key=rulers.get)
-            print(f"Target, the worse held-out ruler: {worst} {rulers[worst]}% of the words a list can catch\n")
+            print(f"Target, the worst held-out ruler: {worst} {rulers[worst]}% of the words a list can catch\n")
         print("| Metric | Now | Baseline | Items +better / −worse |")
         print("|---|---|---|---|")
         for section, dataset, metric, title, better in HEADLINE:
@@ -713,6 +731,7 @@ def main():
         data["toxic_spans"], data["conda"], data["social"], data["civil"] = load_toxic_spans(), load_conda(), load_social(), load_civil()
         data["twitch"], data["twitch_dev"] = load_twitch(), load_twitch("twitch_dev")
         data["youtube"], data["youtube_dev"] = load_youtube(), load_youtube("youtube_dev")
+        data["reddit"], data["reddit_dev"] = load_reddit(), load_reddit("reddit_dev")
         reasons = MissReasons()
     if "hate" in args.only:
         data["hatecheck"], data["mhs"] = load_hatecheck(), load_mhs()
@@ -744,7 +763,7 @@ def main():
                 "conda": eval_conda(detector, data["conda"]),
                 "civil": eval_civil(detector, data["civil"]),
             } | eval_social(detector, data["social"])
-            for name in ("twitch", "twitch_dev", "youtube", "youtube_dev"):
+            for name in ("twitch", "twitch_dev", "youtube", "youtube_dev", "reddit", "reddit_dev"):
                 if data[name]:
                     result["real"][name] = eval_twitch(detector, data[name])
         if "robustness" in args.only:

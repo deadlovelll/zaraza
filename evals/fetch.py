@@ -157,6 +157,31 @@ CORPORA = {
 }
 
 
+def reddit_comments():
+    """The labelled Reddit comments (evals/labels/reddit*.jsonl) from the 26 shards of cowWhySo/reddit_top_comments
+    (unlicense, 7.7 GB), one shard at a time, each deleted once read."""
+    import pyarrow.parquet
+
+    rows = set()
+    for labels in (DATA.parent / "labels").glob("reddit*.jsonl"):
+        rows |= {json.loads(line)["row"] for line in labels.read_text(encoding="utf-8").splitlines()}
+    kept, offset = [], 0
+    for shard in range(26):
+        path = DATA / "raw" / f"reddit-{shard:05d}.parquet"
+        print(f"get  reddit shard {shard + 1}/26", flush=True)
+        download(HF + f"cowWhySo/reddit_top_comments/resolve/main/data/train-{shard:05d}-of-00026.parquet", path)
+        table = pyarrow.parquet.read_table(path, columns=["top_comment", "subreddit"])
+        for i, (text, subreddit) in enumerate(zip(table.column("top_comment").to_pylist(), table.column("subreddit").to_pylist())):
+            if offset + i in rows:
+                kept.append({"row": offset + i, "subreddit": subreddit, "text": text})
+        offset += table.num_rows
+        path.unlink()
+    target = DATA / "reddit" / "comments.jsonl"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in kept), encoding="utf-8")
+    print(f"reddit/comments.jsonl: {len(kept)} comments")
+
+
 def main():
     for name, url in FILES.items():
         target = DATA / name
@@ -167,6 +192,8 @@ def main():
     for name, lines in CORPORA.items():
         if not (DATA / "clean" / f"{name}.txt").exists():
             write_lines(name, lines())
+    if not (DATA / "reddit" / "comments.jsonl").exists():
+        reddit_comments()
     print("data ready in", DATA)
     return 0
 

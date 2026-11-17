@@ -33,7 +33,8 @@ zaraza and do not look at any filter output.
 - Acronyms of strong profanity are hidden even when not in the list above: bs (bullshit), tf (what tf), sob, pos,
   mfers, lfg, fafo, jfc, fjb, idgaf, acab, fn (fucking). lmao is not hidden (as on Twitch); neither is an acronym
   with a harmless reading (MTF = male to female).
-- "ass" after a word: an insult (dumb ass, lazy ass) is hidden, an intensifier (bad ass, big ass, weak ass) is not.
+- "ass" after a word (big ass, weak ass, dumb ass, lazy ass) is vulgar and hidden; one-word compounds (badass,
+  deadass, kick-ass) are not.
 - "pissed", "pissing me off" (angry) are mild, not hidden; "piss" itself is.
 - A name that contains a word stays clean: Redskins (the team), Bitchute (the site), Dick Cheney.
 - An emoji standing for a word (💩, 🖕) is not hidden.
@@ -72,3 +73,6 @@ insult, unsure. Use `unsure` when you hesitate, and add a short `"note"`. Be con
   acronyms, emoji, "x ass", piss) were settled by a blind adjudicator: 246 by Claude Opus 5.5, the last 42 by Claude
   Sonnet 5.5 after a usage limit. Dev: 160 such rows settled the same way (80 + 80). Result: held out 310 comments /
   336 words to hide, dev 199 / 212.
+- 2026-11-17 later: the first version of this guide left "ass" after a word visible as an intensifier (big ass, weak
+  ass), against the Twitch labels and POLICY.md; the rule above now matches them, and every comment with a word + ass
+  was settled again by a blind adjudicator (Claude Sonnet 5.5).
