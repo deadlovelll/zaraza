@@ -13,7 +13,6 @@ blue balls
 boner{|s}
 boobie
 boong
-bugger{|s}
 bunghole
 bussy
 chinaman
@@ -26,7 +25,6 @@ coolie{|s}
 coon{|s}
 cooze
 cotton picker
-cretin{|s}
 cum{|ming}
 dago
 darkie
@@ -64,8 +62,6 @@ honky
 hookers
 horny
 hymie
-idiot{|s}
-imbecile{|s}
 inbred
 injun{|s}
 jack off
@@ -79,9 +75,7 @@ kaffir
 kill all muslims
 kill the jews
 kraut
-loser
 macaca
-maggot
 mangina
 masturbate
 masturbating
@@ -92,7 +86,6 @@ money shot
 mong
 mongoloid{|s}
 mongrel
-moron{|s}
 mud race
 negress
 negro{|es}
@@ -105,7 +98,6 @@ pegging
 penis{|es}
 perv
 pikey
-pissed
 polack{|s}
 poove
 porn
@@ -113,14 +105,12 @@ porno{|s}
 precum
 prick{|s}
 pum pum
-putz
 quim
 retarded
 retards
 rimming
 road head
 sambos
-scum
 shag{|ging}
 shat
 shite
@@ -144,7 +134,6 @@ titty
 tosser{|s}
 troon
 turd burglar
-twit
 uncle tom
 vagina
 wank
@@ -160,3 +149,4 @@ boob{|ies}
 asf
 smd
 wdf
+af

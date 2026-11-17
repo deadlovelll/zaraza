@@ -34,7 +34,10 @@ are on the ambiguous list. Chat mode (`ProfaneDetector(ambiguous=True, deobfusca
 default mode hides them only in context: next to a context word (you dick, suck my dick), and a few strong insults at
 the start or end of a line. Not "Moby Dick", "Dick Cheney", "Maine Coon", "Rio Negro".
 
-## List entries that contradict this policy (awaiting the user's decision; nothing removed)
+## List entries that contradicted this policy
+
+Removed 2026-11-15 (the user's decision): the plain insults and mild words below, and the plain-insult parts of three
+phrase templates (you're stupid/useless, you're a jerk/clown, shut up idiot). pedo, arse and the -ass compounds stay.
 
 Probed 2026-11-14 at HEAD 1d39ce7: each is hidden in default mode ("D") and/or chat mode ("C"). Dev hits = Twitch dev
 messages containing it / of those, the labellers hid it.

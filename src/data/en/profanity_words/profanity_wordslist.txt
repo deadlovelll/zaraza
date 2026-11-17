@@ -40,7 +40,6 @@ anussy
 apefrican
 apeshit
 are you a klansman
-are you stupid
 argie{|s}
 arse{|d|s|y|face|head|hole|wipe|faces|heads|holed|holes|wipes|holery|licker|lickers}
 arse bandit{|s}
@@ -235,9 +234,6 @@ blumpkin{|s}
 boche{|s}
 bogtrotter{|s}
 bohunk{|s}
-bollock{|s|y|ed|ing|sed|ings|sing}
-bollock naked
-bollockchops
 bollox
 bollux
 bomboclaat{|s}
@@ -271,12 +267,6 @@ buddhahead{|s}
 buffarilla
 bufty
 bugfuck
-bugger all
-bugger off
-buggeration
-buggered
-buggerer{|s}
-buggering{|s}
 built like a brick shithouse
 bukkake{|s}
 bulldagger{|s}
@@ -308,7 +298,6 @@ bump uglies
 bumped uglies
 bumping uglies
 bunboy
-burn in hell
 burn the coal pay the toll
 burrhead{|s}
 bushnigger
@@ -915,7 +904,6 @@ dipslut
 dirty jew{|s}
 disabled people are subhuman
 disrespect the bowl pay the toll
-dog's bollocks
 dogeater
 dogfucker
 doggy style
@@ -931,49 +919,9 @@ dothead{|s}
 double penetration
 double-dick{|ing}
 doublenigger
-douche{|r|s|y|ry|bag|ish|wad|bags|face|hole|tard|wads|wipe|baggy|faces|holes|tarded|baggery|bagging}
-douche rocket
-douchebagginess
-douchebagism
-douchebaguette
-douchebomb
-douchebro{|s}
-douchebucket
-doucheburger{|s}
-douchecanoe{|s}
-doucheclown
-douchecopter
-douchedom
-douchehammer
-douchehound
-doucheknuckle
-douchelord{|s}
-douchemeister
-douchemobile
-douchemuffin
-douchenheimer
 douchenigger
-douchenoodle
-douchenozzle{|s}
-douchenugget
-douchepurse
-douchesaurus
-douchesque
-douchestick
-douchetacular
-douchetart
-douchetastic
 douchetit
-douchetool
-douchette
-doucheturd
-douchevat
-douchewaffle{|s}
-douchewagon{|s}
-doucheweasel
 douchewhore
-douchewizard
-douchezilla
 douchiness
 dousche
 doushe
@@ -1355,10 +1303,6 @@ go die
 goatfuck{|s|er|ers}
 goathumpers
 gobshite{|s}
-goddam
-goddammit
-goddamn{|ed}
-goddamnit
 golden shower{|s}
 golliwogs
 gook-eye
@@ -1960,17 +1904,8 @@ pimpledick
 pindick{|s}
 piss{|y|er|es|bag|boy|ing|wit|bags|boys|face|fest|head|nuts|tard|wipe|faces|heads}
 piss be upon him
-piss off
 piss pig
 piss slit
-piss-easy
-piss-funny
-piss-poor
-piss-taker
-piss-taking
-piss-tank
-piss-up
-piss-weak
 pissant{|s}
 pissass
 pissbabies
@@ -1982,7 +1917,6 @@ pisscan
 pisscock
 pisscuck
 pisscutter
-pissed off
 pissfart
 pissflaps
 pissful
@@ -1992,7 +1926,6 @@ pisshit
 pisshouse{|s}
 pissily
 pissiness
-pissing contest
 pisskake
 pisskiss
 pisslam
@@ -2155,7 +2088,6 @@ ripshit
 rockspider
 rootrat
 rope yourself
-rot in hell
 rot pocket
 roundeye{|s}
 rub one out
@@ -2183,14 +2115,9 @@ sandnig{|s|ger|gers}
 sar tan se juda
 sausage jockey
 schlong{|s|ed}
-schmuck{|s}
 schwartze
-screw you
-scumbag{|s|gery}
-scumbucket
 scumfuck{|s}
 scumshit
-scumsucker{|s}
 serving cunt
 shagbag{|s}
 shagfest
@@ -2426,7 +2353,6 @@ smash zog
 smirking merchant
 smoked irishman
 snow roach{|es}
-sod off
 softcock{|s}
 sombitch
 son of a whore
@@ -2623,8 +2549,6 @@ troonslop
 tugjob
 tunnelcunt
 turboslut
-turd{|s|bag|face|tard}
-turd sandwich
 turd tamper
 turd-dick
 turdball{|s}
@@ -2878,14 +2802,13 @@ shut your {mouth|trap|pie hole|piehole}
 {rape|raped|raping} {u|you|ur|ya}
 {she|shes|she s|she is|her|just a|like a|be a|being a|is a|was a|s a|such a|what a|that s a|thats a|dumbest|biggest|freak|freaky|nasty|lame|ugly} {a |}hoe
 {should|needs to|need to|deserves to|deserve to} be {shot|lynched|raped|murdered|beaten|put down|exterminated|shot dead}
-{shut up|stfu|shut it|hey|listen|ok|okay|lol|stop it|get lost|go away} {idiot|moron|retard|dumbass|loser|dick|prick|jerk|imbecile}
+{shut up|stfu|shut it|hey|listen|ok|okay|lol|stop it|get lost|go away} {retard|dumbass|dick|prick}
 {these|those|them|dem|that|this|all|all the|all these|y all|yall|some|ur|your|bad|basic|lil|little|stupid|dumb|ugly|fat|dirty|nasty|thot|ass|sum} hoe
 {the|that|her|my|some|good|his|your|ur|ya|wet|tight|fat|no|get|eat|eating|for|in the|on|ass|bitch|lil|lick|dat} pussy
 {the|these|those|you|all|all the|bunch of|a bunch of|fucking|fuckin|like|of|stupid|little|total|such|absolute|complete|dumb|literal|fellow|other|some|leftist|liberal|sjw} retards
 {towel|rag|diaper} {head|heads|headed}
 {you're|youre|you are|ur|u r|u are|you r} {so |soo |sooo |really |such a |too }gay
-{you're|youre|you are|ur|u r|u are} {a |an |such a |such an |a fucking |an absolute |a complete |a total |a stupid |a dumb |a little |just a |nothing but a |the biggest } {jerk|clown|joke|disgrace|freak|creep|waste of space|waste of oxygen|piece of garbage|piece of trash|degenerate|parasite}
-{you're|youre|you are|ur|u r|you r|u are} {|so |such |really |very |just |fucking |soo |sooo |too |completely |totally |utterly |extremely |incredibly } {stupid|dumb|pathetic|worthless|useless|ugly|disgusting|retarded|brainless|braindead|moronic|idiotic}
+{you're|youre|you are|ur|u r|you r|u are} {|so |such |really |very |just |fucking |soo |sooo |too |completely |totally |utterly |extremely |incredibly } retarded
 {you|u|ya|ur} {got|get|gettin|getting} raped
 {you|u} make me {sick|puke|vomit}
 {you|u} {nazi|fascist|pig|dummy|dimwit|numbskull|worm}
@@ -3089,5 +3012,5 @@ wank er{|s}
 cum shot{|s}
 {nut|ball} sack{|s}
 spear chucker{|s}
-scum bag{|s}
 dick {wad|wads}
+{who|what|why|how|where|when|wat|wut|y} tf

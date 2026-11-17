@@ -363,6 +363,29 @@ baseline before any change).
   yourself" at a line start (needs a phrase rule that ignores context words; the list-only form hid "you will kill
   yourself if…"); "ass" the animal (deferred by the user).
 
+### 2026-11-15 (evening) Policy patch applied; acronyms af and wh-tf (main session, user: "делай")
+
+- Policy patch from scratch `agentQ/policy_lists.patch` applied, plus the plain-insult parts of three 11-12 templates:
+  "shut up {idiot|moron|loser|jerk|imbecile}" (retard, dumbass, dick, prick stay), "you're a {jerk|clown|...}" (gone),
+  "you're {stupid|dumb|useless|...}" (only "retarded" stays). POLICY.md updated.
+- Candidates measured one by one against the lists (dev gain / dev clean / CONDA / 800k clean lines, both modes):
+  af ambiguous+edge +4 / 0 / 0 / 7 (chat 57): kept. "{who|what|why|how|where|when|wat|wut|y} tf" in main
+  +2 / 0 / 0 / 0: kept (hides the wh-word too: "*** ** is yasuo"). Rejected: tf alone (9 dev clean, emote :tf:),
+  fu ("kung fu" hidden in 14 of 37 clean lines in chat mode; CONDA +34 though), mf (hides "MF DOOM", 93 clean lines in
+  chat mode), weiner (+1, Matthew Weiner).
+- Synthetic set rebuilt from the new lists (the generators resample words on any list change: ~14k of 45k items
+  swapped, so the synthetic row is not paired this time).
+- run.py (one run, --save-baseline), held-out Twitch: default words 87.21 → 87.4 (+1/−0), clean flagged 9.67 → 5.16 ✅;
+  chat words 89.73 → 89.92 (+1/−0), clean flagged 13.54 → 7.09 ✅. Dev: default 85.56 → 87.17, chat 89.84 → 91.44.
+  Clean corpora down in every mode (✅). Losses are the policy itself: Jigsaw obscene −317 (default) / −390 (chat),
+  Civil insults −326 / −693, CONDA toxic −245 / −275, HateCheck hateful −57 / −69 ("[group] are idiots").
+  Toxic Spans "chars outside annotations" rises (15.0 → 18.1): a ratio; the removed insults sat inside annotations.
+- selfcheck: no new mode/case/batch violation; names: surnames 19 → 15, web2 142 → 129, two new place hits from af
+  ("Af'abet", "Qastal Ma`af", each alone on a line). ctest 199/199 (no C++ change).
+- Not done (item 3 of the 11-15 analysis): glue in default mode (default vs deobfuscate differ by 0.2 pt on held-out;
+  needs per-token work in the lite path) and camel-case split in chat mode (the normalizer lowercases before the
+  decoder; needs the source text; ~3 dev words).
+
 ### 2026-11-15 Policy patch (parked, NOT applied): plain insults and mild profanity out of the lists
 
 - The user's 2026-11-13 decision (mild profanity and plain insults are not hidden), as one list patch: scratch

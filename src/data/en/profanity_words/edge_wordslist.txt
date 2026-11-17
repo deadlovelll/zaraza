@@ -1,11 +1,3 @@
-cretin
-cretins
-idiot
-idiots
-imbecile
-imbeciles
-moron
-morons
 retarded
 retards
 tard
@@ -15,3 +7,4 @@ ffs
 asf
 smd
 wdf
+af
