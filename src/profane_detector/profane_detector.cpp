@@ -1,5 +1,4 @@
 #include "profane_detector/profane_detector.hpp"
-#include <functional>
 #include <map>
 #include <optional>
 #include <stdexcept>
@@ -35,77 +34,48 @@ std::size_t ProfaneDetector::censor_file(const std::filesystem::path& path) {
     return file_censor.censor_file(profane_finder, path, use_pool(executor));
 }
 
-std::vector<std::optional<std::string>> ProfaneDetector::censor_batch(const std::vector<std::string_view>& texts) {
-    std::vector<std::optional<std::string>> censored(texts.size());
-    tf::Executor* interop = use_pool(interop_executor);
-    if (interop == nullptr) {
-        for (std::size_t index = 0; index < texts.size(); ++index) {
-            censor_batch_item(texts, censored, index);
+template<class F>
+static void for_each_item(tf::Executor* pool, std::size_t count, F process) {
+    if (!pool) {
+        for (std::size_t i = 0; i < count; ++i) {
+            process(i);
         }
-        return censored;
+        return;
     }
-    tf::Taskflow taskflow;
-    taskflow.for_each_index(std::size_t{0}, texts.size(), std::size_t{1}, std::bind_front(
-        &ProfaneDetector::censor_batch_item,
-        this,
-        std::cref(texts),
-        std::ref(censored)
-    ));
-    interop->run(taskflow).get();
-    return censored;
+    tf::Taskflow tasks;
+    tasks.for_each_index(std::size_t{0}, count, std::size_t{1}, process);
+    pool->run(tasks).get();
 }
 
-void ProfaneDetector::censor_batch_item(
-    const std::vector<std::string_view>& texts,
-    std::vector<std::optional<std::string>>& censored,
-    std::size_t index
-) {
-    std::string censored_text;
-    if (censor(texts[index], censored_text)) {
-        censored[index] = std::move(censored_text);
-    }
+std::vector<std::optional<std::string>> ProfaneDetector::censor_batch(const std::vector<std::string_view>& texts) {
+    std::vector<std::optional<std::string>> censored(texts.size());
+    for_each_item(use_pool(interop_executor), texts.size(), [&](std::size_t i) {
+        std::string result;
+        if (censor(texts[i], result)) {
+            censored[i] = std::move(result);
+        }
+    });
+    return censored;
 }
 
 std::vector<std::exception_ptr> ProfaneDetector::censor_files(const std::vector<std::filesystem::path>& paths) {
     std::vector<std::size_t> first = first_occurrences(paths);
     std::vector<std::exception_ptr> errors(paths.size());
-    tf::Executor* interop = use_pool(interop_executor);
-    if (interop == nullptr) {
-        for (std::size_t index = 0; index < paths.size(); ++index) {
-            censor_files_item(paths, first, errors, index);
+    for_each_item(use_pool(interop_executor), paths.size(), [&](std::size_t i) {
+        if (first[i] != i) {
+            return;
         }
-    } else {
-        tf::Taskflow taskflow;
-        taskflow.for_each_index(std::size_t{0}, paths.size(), std::size_t{1}, std::bind_front(
-            &ProfaneDetector::censor_files_item,
-            this,
-            std::cref(paths),
-            std::cref(first),
-            std::ref(errors)
-        ));
-        interop->run(taskflow).get();
-    }
+        try {
+            censor_file(paths[i]);
+        } catch (...) {
+            errors[i] = std::current_exception();
+        }
+    });
     // a file listed twice is censored once and shares the result
     for (std::size_t index = 0; index < paths.size(); ++index) {
         errors[index] = errors[first[index]];
     }
     return errors;
-}
-
-void ProfaneDetector::censor_files_item(
-    const std::vector<std::filesystem::path>& paths,
-    const std::vector<std::size_t>& first,
-    std::vector<std::exception_ptr>& errors,
-    std::size_t index
-) {
-    if (first[index] != index) {
-        return;
-    }
-    try {
-        censor_file(paths[index]);
-    } catch (...) {
-        errors[index] = std::current_exception();
-    }
 }
 
 std::vector<std::size_t> ProfaneDetector::first_occurrences(const std::vector<std::filesystem::path>& paths) {

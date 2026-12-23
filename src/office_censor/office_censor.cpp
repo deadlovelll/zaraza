@@ -9,16 +9,7 @@
 #include "office_archive/office_archive.hpp"
 #include "office_text/office_text.hpp"
 
-std::size_t OfficeCensor::count_chars(std::string_view text) {
-    std::size_t chars = 0;
-    for (char byte : text) {
-        // 10xxxxxx is a utf8 continuation byte
-        if ((static_cast<unsigned char>(byte) & 0xC0) != 0x80) {
-            ++chars;
-        }
-    }
-    return chars;
-}
+#include "simdutf.h"
 
 std::string_view OfficeCensor::local_name(pugi::xml_node node) {
     std::string_view name = node.name();
@@ -205,7 +196,7 @@ void OfficeCensor::hide_segments(
             std::size_t to = std::min(spans[next].end, segment.end);
             if (from < to) {
                 std::string_view part(text.data() + from, to - from);
-                std::size_t chars = count_chars(part);
+                std::size_t chars = simdutf::count_utf8(part.data(), part.size());
                 std::size_t here = to == spans[next].end ? stars : std::min(stars, chars);
                 clipped.push_back({from - segment.start, to - segment.start, here});
                 stars -= here;

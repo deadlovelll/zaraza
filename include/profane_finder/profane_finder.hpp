@@ -34,11 +34,10 @@ public:
         const std::string& edge_dictionary,
         bool ambiguous
     ) : deobfuscate(deobfuscate), unicode_normalizer(deobfuscate) {
+        CensorWordsLoader censor_words_loader;
         censor_words_loader.load_censor_words(lang, custom_dictionary);
-        deobfuscator.main_swear_words = censor_words_loader.get_censor_words();
-        std::unordered_set<std::string> listed;
-        if (!ambiguous_dictionary.empty()) {
-            listed = censor_words_loader.get_censor_words();
+        if (!deobfuscate || glue_dictionary.empty()) {
+            deobfuscator.main_swear_words = censor_words_loader.get_censor_words();
         }
         if (!substitutions.empty()) {
             deobfuscator.load_substitutions(substitutions);
@@ -56,6 +55,7 @@ public:
                 deobfuscator.load_glue_words(censor_words_loader.get_censor_words(), std::move(ranks));
             }
         }
+        const auto& listed = deobfuscator.main_swear_words;
         if (!ambiguous_dictionary.empty()) {
             censor_words_loader.load_file(ambiguous_dictionary);
         }
@@ -77,7 +77,9 @@ public:
             if (deobfuscate && !ambiguous) {
                 deobfuscator.context_trie = TrieLoader(context_loader.get_censor_words()).get_trie();
             }
-            swear_word_hider.context_words.insert(listed.begin(), listed.end());
+            if (!ambiguous_dictionary.empty()) {
+                swear_word_hider.context_words.insert(listed.begin(), listed.end());
+            }
         }
         if (!edge_dictionary.empty()) {
             CensorWordsLoader edge_loader;
@@ -88,7 +90,7 @@ public:
         if (!variant_dictionary.empty()) {
             censor_words_loader.load_file(variant_dictionary);
         }
-        std::unordered_set<std::string> words = censor_words_loader.get_censor_words();
+        const auto& words = censor_words_loader.get_censor_words();
         TrieLoader trie_loader(words, contextual);
         this->trie = trie_loader.get_trie();
     }
@@ -105,7 +107,6 @@ private:
     Trie trie;
     SwearWordHider swear_word_hider;
     Deobfuscator deobfuscator;
-    CensorWordsLoader censor_words_loader;
     UnicodeNormalizer unicode_normalizer;
     Tokenizer tokenizer;
 

@@ -23,7 +23,7 @@ if(ipo_supported)
 endif()
 
 file(COPY ${CMAKE_SOURCE_DIR}/src/data DESTINATION ${CMAKE_BINARY_DIR}/)
-file(COPY
+set(WORD_LISTS
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/profanity_wordslist.txt
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/ambiguous_wordslist.txt
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/context_wordslist.txt
@@ -31,8 +31,8 @@ file(COPY
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/variant_wordslist.txt
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/glue_wordslist.txt
     ${CMAKE_SOURCE_DIR}/src/data/en/profanity_words/substitutions.txt
-    DESTINATION ${CMAKE_BINARY_DIR}/faster_profanity_data/en
 )
+file(COPY ${WORD_LISTS} DESTINATION ${CMAKE_BINARY_DIR}/faster_profanity_data/en)
 
 add_library(simdutf STATIC
     third_party/simdutf/simdutf.cpp
@@ -270,16 +270,7 @@ elseif(UNIX)
     set_target_properties(zaraza PROPERTIES INSTALL_RPATH "\$ORIGIN")
 endif()
 
-install(FILES
-    src/data/en/profanity_words/profanity_wordslist.txt
-    src/data/en/profanity_words/ambiguous_wordslist.txt
-    src/data/en/profanity_words/context_wordslist.txt
-    src/data/en/profanity_words/edge_wordslist.txt
-    src/data/en/profanity_words/variant_wordslist.txt
-    src/data/en/profanity_words/glue_wordslist.txt
-    src/data/en/profanity_words/substitutions.txt
-    DESTINATION faster_profanity_data/en
-)
+install(FILES ${WORD_LISTS} DESTINATION faster_profanity_data/en)
 
 if(FASTER_PROFANITY_BUILD_TESTS)
     set(BUILD_GMOCK OFF)

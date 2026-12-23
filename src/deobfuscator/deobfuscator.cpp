@@ -255,7 +255,7 @@ bool Deobfuscator::is_split_word(const std::string& text, const Token& left, con
         if (pos == left.end) {
             continue;
         }
-        node = next_node(glue_trie, node, static_cast<char32_t>(static_cast<unsigned char>(text[pos])));
+        node = glue_trie.next(node, static_cast<char32_t>(static_cast<unsigned char>(text[pos])));
     }
     if (!ends_word(glue_trie, node, length)) {
         return false;
@@ -449,8 +449,8 @@ bool Deobfuscator::decode_glued(std::string& text, Token& token) {
     std::size_t length = token.end - token.start;
     std::uint32_t node = 0;
     for (std::size_t pos = token.start; pos < token.end; ++pos) {
-        node = next_node(glue_trie, node, static_cast<char32_t>(text[pos]));
-        for (const Match& match : node_at(glue_trie, node).matches) {
+        node = glue_trie.next(node, static_cast<char32_t>(text[pos]));
+        for (const Match& match : glue_trie.at(node).matches) {
             std::size_t start = pos + 1 - match.length;
             if (match.spaces != 0 || match.length < min_word || match.length == length) {
                 continue;
@@ -924,10 +924,10 @@ bool Deobfuscator::decode_chunk(
         if (choices[k] < spelled) {
             bool letter = choices[k] < options[k].size();
             char32_t ch = letter ? static_cast<char32_t>(options[k][choices[k]]) : code_points[k];
-            std::uint32_t next = next_node(trie, nodes[k], ch);
+            std::uint32_t next = trie.next(nodes[k], ch);
             std::size_t length = lengths[k] + (letter ? 1 : unit_starts[k + 1] - unit_starts[k]);
             // A fail transition means the spelling left the dictionary's prefixes
-            if (node_at(trie, next).depth != length) {
+            if (trie.at(next).depth != length) {
                 ++choices[k];
                 continue;
             }
@@ -1003,33 +1003,11 @@ std::string_view Deobfuscator::turned_letters_for(char c) {
     return letters == turned_symbol_letters.end() ? letters_for(c) : std::string_view(letters->second);
 }
 
-const Node& Deobfuscator::node_at(const Trie& trie, std::uint32_t node) {
-    return *reinterpret_cast<const Node*>(reinterpret_cast<const char*>(trie.nodes.data()) + node);
-}
-
 bool Deobfuscator::ends_word(const Trie& trie, std::uint32_t node, std::size_t length) {
-    for (const Match& match : node_at(trie, node).matches) {
+    for (const Match& match : trie.at(node).matches) {
         if (match.spaces == 0 && match.length == length) {
             return true;
         }
     }
     return false;
-}
-
-std::uint32_t Deobfuscator::next_node(const Trie& trie, std::uint32_t node, char32_t ch) {
-    const char* base = reinterpret_cast<const char*>(trie.nodes.data());
-    if (ch < trie.columns.size()) {
-        return *reinterpret_cast<const std::uint32_t*>(base + sizeof(std::uint32_t) * trie.columns[ch] + node);
-    }
-    for (;;) {
-        const Node& current = *reinterpret_cast<const Node*>(base + node);
-        std::unordered_map<char32_t, std::uint32_t>::const_iterator child = current.others.find(ch);
-        if (child != current.others.end()) {
-            return child->second;
-        }
-        if (node == 0) {
-            return 0;
-        }
-        node = current.fail;
-    }
 }

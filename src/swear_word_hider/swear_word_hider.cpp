@@ -30,7 +30,7 @@ void SwearWordHider::find_profane_tokens(
                 node = 0;
             }
             next = k + 1;
-            node = next_node(trie, node, U' ');
+            node = trie.next(node, U' ');
             const Token token = tokens[k];
             for (std::size_t i = token.start; i < token.end;) {
                 if (bytes[i] == static_cast<utf8proc_uint8_t>(token.separator)) {
@@ -38,7 +38,7 @@ void SwearWordHider::find_profane_tokens(
                     continue;
                 }
                 if (bytes[i] < 0x80) {
-                    node = next_node(trie, node, bytes[i]);
+                    node = trie.next(node, bytes[i]);
                     ++i;
                     continue;
                 }
@@ -49,13 +49,10 @@ void SwearWordHider::find_profane_tokens(
                 for (std::size_t j = 1; j < len; ++j) {
                     code_point = (code_point << 6) | (bytes[i + j] & 0x3Fu);
                 }
-                node = next_node(trie, node, code_point);
+                node = trie.next(node, code_point);
                 i += len;
             }
-            for (
-                const Match& match : 
-                reinterpret_cast<const Node*>(reinterpret_cast<const char*>(trie.nodes.data()) + node)->matches
-            ) {
+            for (const Match& match : trie.at(node).matches) {
                 std::size_t matched = matched_tokens(text, tokens, k, match);
                 std::size_t skipped = matched == 0 ? leading_article(text, token, match) : 0;
                 if (matched == 0 && skipped == 0) {
@@ -269,24 +266,6 @@ bool SwearWordHider::in_address(std::string_view text, const SourceSpan& span) {
     return local < at && run.substr(at, domain_end - at).find('.') != std::string_view::npos && covers(local, domain_end);
 }
 
-std::uint32_t SwearWordHider::next_node(const Trie& trie, std::uint32_t node, char32_t ch) {
-    const char* base = reinterpret_cast<const char*>(trie.nodes.data());
-    if (ch < trie.columns.size()) {
-        return *reinterpret_cast<const std::uint32_t*>(base + sizeof(std::uint32_t) * trie.columns[ch] + node);
-    }
-    for (;;) {
-        const Node& current = *reinterpret_cast<const Node*>(base + node);
-        std::unordered_map<char32_t, std::uint32_t>::const_iterator child = current.others.find(ch);
-        if (child != current.others.end()) {
-            return child->second;
-        }
-        if (node == 0) {
-            return 0;
-        }
-        node = current.fail;
-    }
-}
-
 std::size_t SwearWordHider::matched_tokens(
     const std::string& text,
     const std::vector<Token>& tokens,
@@ -378,25 +357,20 @@ void SwearWordHider::drop_doubtful(std::string_view text, std::vector<SourceSpan
     if (std::ranges::none_of(spans, [](const SourceSpan& span) { return span.doubt == 2; })) {
         return;
     }
-    std::vector<std::size_t> line(spans.size());
-    for (std::size_t i = 0, lines = 0, from = 0; i < spans.size(); from = spans[i++].end) {
-        lines += static_cast<std::size_t>(std::ranges::count(text.substr(from, spans[i].start - from), '\n'));
-        line[i] = lines;
-    }
-    std::vector<bool> keep(spans.size(), true);
-    for (std::size_t a = 0, b = 0; a < spans.size(); a = b) {
-        bool other = false;
-        for (b = a; b < spans.size() && line[b] == line[a]; ++b) {
-            other = other || spans[b].doubt < 2;
-        }
-        for (std::size_t e = a; e < b; ++e) {
-            keep[e] = spans[e].doubt < 2 || other;
-        }
-    }
     std::size_t kept = 0;
-    for (std::size_t i = 0; i < spans.size(); ++i) {
-        if (keep[i]) {
-            spans[kept++] = spans[i];
+    for (std::size_t a = 0, b = 0; a < spans.size(); a = b) {
+        bool sure = spans[a].doubt < 2;
+        for (b = a + 1; b < spans.size(); ++b) {
+            auto from = spans[b - 1].end;
+            if (text.substr(from, spans[b].start - from).find('\n') != std::string_view::npos) {
+                break;
+            }
+            sure = sure || spans[b].doubt < 2;
+        }
+        if (sure) {
+            for (std::size_t i = a; i < b; ++i) {
+                spans[kept++] = spans[i];
+            }
         }
     }
     spans.resize(kept);

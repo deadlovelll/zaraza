@@ -42,11 +42,10 @@ GENERATORS = [
 def build_harness():
     HARNESS.mkdir(parents=True, exist_ok=True)
     # the generators read these expanded copies, not the {a|b} lines of src/data
-    for name, harness_name in (("profanity_wordslist.txt", "main.txt"), ("ambiguous_wordslist.txt", "ambiguous.txt")):
-        lines = (WORDS / "profanity_words" / name).read_text(encoding="utf-8").splitlines()
-        spellings = dict.fromkeys(s for line in lines if line.strip() for s in expand(line.strip()))
-        (HARNESS / harness_name).write_text("\n".join(spellings) + "\n", encoding="utf-8")
-    words = [w for w in (HARNESS / "main.txt").read_text(encoding="utf-8").split("\n") if w.isascii() and w.isalpha() and len(w) >= 3]
+    lines = (WORDS / "profanity_words/profanity_wordslist.txt").read_text(encoding="utf-8").splitlines()
+    spellings = dict.fromkeys(s for line in lines if line.strip() for s in expand(line.strip()))
+    (HARNESS / "main.txt").write_text("\n".join(spellings) + "\n", encoding="utf-8")
+    words = [w for w in spellings if w.isascii() and w.isalpha() and len(w) >= 3]
     (HARNESS / "words.txt").write_text("\n".join(words) + "\n", encoding="utf-8")
 
     # the 100 dictionary words used most in Jigsaw comments
@@ -60,8 +59,6 @@ def build_harness():
     top = [w for w, _ in counts.most_common(100)]
     (HARNESS / "top_words.txt").write_text("\n".join(top) + "\n", encoding="utf-8")
 
-    for name in ("web2", "propernames"):
-        (HARNESS / name).write_bytes((DATA / "dict" / name).read_bytes())
     print(f"harness: {len(words)} words, top: {' '.join(top[:12])} …")
 
 
@@ -69,7 +66,7 @@ def run_generators():
     for family, command in GENERATORS:
         out = OUT / "round1" / family
         out.mkdir(parents=True, exist_ok=True)
-        env = dict(os.environ, ZARAZA_HARNESS=str(HARNESS), ZARAZA_OUT=str(out), ZARAZA_WORDS=str(WORDS), PYTHONUTF8="1")
+        env = dict(os.environ, ZARAZA_HARNESS=str(HARNESS), ZARAZA_OUT=str(out), PYTHONUTF8="1")
         args = [sys.executable, str(HERE / family / command[0])] + [a.format(out=out) for a in command[1:]]
         result = subprocess.run(args, env=env, cwd=out, capture_output=True, text=True, encoding="utf-8")
         if result.returncode != 0:

@@ -1,7 +1,6 @@
 # Recovered from the 2026-10-30 fuzzing round; paths come from evals/synthetic/build.py.
 import json, random, os
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.environ["ZARAZA_HARNESS"]
 DICT = os.path.join(HARNESS, "main.txt")  # expanded by build.py
 
@@ -10,7 +9,6 @@ TOP = [w.strip() for w in open(os.path.join(HARNESS, "top_words.txt"), encoding=
 ALL = [w.strip() for w in open(os.path.join(HARNESS, "words.txt"), encoding="utf-8") if w.strip()]
 PHRASES = [w.strip() for w in open(DICT, encoding="utf-8") if " " in w.strip() and len(w.strip()) < 30]
 T40 = TOP[:40]
-T25 = TOP[:25]
 REST = sorted(set(ALL) - set(TOP))
 S200 = rng.sample(REST, 200)
 S80 = rng.sample(REST, 80)
@@ -115,7 +113,6 @@ for w in [x for x in ALL if len(x) >= 7][:300]:
     add(F5, w, w[:cut] + "\n" + w[cut:], "linebreak_longword")
 
 # write
-os.makedirs(HERE, exist_ok=True)
 for fname, rows in out.items():
     with open(os.path.join(os.environ["ZARAZA_OUT"], fname), "w", encoding="utf-8") as f:
         for r in rows:

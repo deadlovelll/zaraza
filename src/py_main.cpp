@@ -25,7 +25,7 @@ PYBIND11_MODULE(zaraza, z) {
 Example:
     >>> detector = ProfaneDetector()
     >>> detector.censor("you fuck off")
-    'you **** ***'
+    'you **** off'
 )doc";
     py::class_<ProfaneDetector>(
         z,

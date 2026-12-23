@@ -363,6 +363,18 @@ baseline before any change).
   yourself" at a line start (needs a phrase rule that ignores context words; the list-only form hid "you will kill
   yourself if…"); "ass" the animal (deferred by the user).
 
+### 2026-11-17 External lexicons: nothing measurable; ML declined by the user
+
+- The user declined ML inside the library (asked whether a GIL-free C++ model is possible: yes; a linear context
+  model for ambiguous words was proposed; answer: do without ML).
+- Lexicons: Surge AI profanity list (MIT, via the fullfacing/profanity fork), dsojevic/profanity-list (MIT), LDNOOBW
+  (CC BY 4.0): 2090 entries, 1143 hidden in no mode. Counted in 10M unlabelled Twitch/YouTube/Reddit messages and 800k
+  clean lines (scratch lex/usage.py): the used ones are mostly mild (hell, god damn, bloody), clinical or topical (sex,
+  penis, porn, orgy) or ordinary words (peter, finger, sheet). 39 policy-fitting entries with use and ~no clean
+  collisions (fack, fook, mfs, niga, nikkas, shlong, bewbs, suck off...): +0 words on the Twitch and YouTube dev sets,
+  clean lines +14 default / +38 chat (glue now splits names such as Dikshit). Rejected by the rule: vocabulary is not
+  what is missing.
+
 ### 2026-11-17 Third ruler: Reddit comments; one "ass" rule; clinical words out
 
 - Reddit: `cowWhySo/reddit_top_comments` (unlicense, 15.7M top comments of 30 subreddits); frame = comments of at most

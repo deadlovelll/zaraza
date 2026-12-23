@@ -19,7 +19,7 @@ if(TEST_SOURCES)
     endif()
 
     include(GoogleTest)
-    gtest_discover_tests(word_finder_tests WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+    gtest_discover_tests(word_finder_tests NO_PRETTY_VALUES WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 else()
     message(FATAL_ERROR "No test sources found in ${CMAKE_CURRENT_SOURCE_DIR}")
 endif()

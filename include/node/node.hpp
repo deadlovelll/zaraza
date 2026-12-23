@@ -32,4 +32,24 @@ struct Trie {
     std::array<std::uint8_t, 128> columns{};
     std::size_t max_spaces = 0;
     WordFilter filter;
+
+    const Node& at(std::uint32_t offset) const {
+        return *reinterpret_cast<const Node*>(reinterpret_cast<const char*>(nodes.data()) + offset);
+    }
+    std::uint32_t next(std::uint32_t offset, char32_t ch) const {
+        if (ch < columns.size()) {
+            return at(offset).ascii[columns[ch]];
+        }
+        for (;;) {
+            const auto& node = at(offset);
+            auto it = node.others.find(ch);
+            if (it != node.others.end()) {
+                return it->second;
+            }
+            if (offset == 0) {
+                return 0;
+            }
+            offset = node.fail;
+        }
+    }
 };

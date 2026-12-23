@@ -12,20 +12,21 @@ Trie TrieLoader::get_trie() {
 }
 
 std::size_t TrieLoader::count_nodes(const std::unordered_set<std::string>& words) {
-    std::unordered_set<std::string_view> prefixes;
-    for (const std::string& word : words) {
+    std::vector<std::string_view> sorted(words.begin(), words.end());
+    std::ranges::sort(sorted);
+    std::size_t count = 1;
+    std::string_view previous;
+    for (auto word : sorted) {
         if (word.size() <= 1) continue;
-        for (std::size_t i = 0; i < word.size();) {
-            utf8proc_int32_t code_point;
-            i += static_cast<std::size_t>(utf8proc_iterate(
-                reinterpret_cast<const utf8proc_uint8_t*>(word.data()) + i,
-                static_cast<utf8proc_ssize_t>(word.size() - i),
-                &code_point
-            ));
-            prefixes.insert(std::string_view(word).substr(0, i));
+        auto first = std::ranges::mismatch(word, previous).in1;
+        // A shared prefix may stop in the middle of a UTF-8 character.
+        while (first != word.begin() && first != word.end() && (*first & 0xC0) == 0x80) {
+            --first;
         }
+        count += std::count_if(first, word.end(), [](unsigned char c) { return (c & 0xC0) != 0x80; });
+        previous = word;
     }
-    return prefixes.size() + 1;
+    return count;
 }
 
 void TrieLoader::add_columns() {

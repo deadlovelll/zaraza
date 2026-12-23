@@ -1,19 +1,9 @@
 # Recovered from the 2026-10-30 fuzzing round; paths come from evals/synthetic/build.py.
 # Character maps for stylized-text sub-techniques. Keys are ascii letters a-z (and digits where relevant).
-import string
-
 def seq(start):
     # map a..z to consecutive codepoints from `start`
     return {chr(ord('a') + i): chr(start + i) for i in range(26)}
 
-def seqAZ(start):
-    return {chr(ord('a') + i): chr(start + i) for i in range(26)}
-
-# Math alphanumeric symbols (U+1D400..). Each style has caps then smalls.
-MATH = {
-    "math_bold":        0x1D5D4 - 0x1A,  # placeholder, define explicitly below
-}
-# Define explicitly by small-letter start (lowercase blocks):
 math_lower_starts = {
     "math_bold":          0x1D41A,
     "math_italic":        0x1D44E,
@@ -28,21 +18,6 @@ math_lower_starts = {
     "math_sans_italic":   0x1D622,
     "math_sans_bold_italic":0x1D656,
     "math_mono":          0x1D68A,
-}
-math_upper_starts = {
-    "math_bold":          0x1D400,
-    "math_italic":        0x1D434,
-    "math_bold_italic":   0x1D468,
-    "math_script":        0x1D49C,
-    "math_bold_script":   0x1D4D0,
-    "math_fraktur":       0x1D504,
-    "math_doublestruck":  0x1D538,
-    "math_bold_fraktur":  0x1D56C,
-    "math_sans":          0x1D5A0,
-    "math_sans_bold":     0x1D5D4,
-    "math_sans_italic":   0x1D608,
-    "math_sans_bold_italic":0x1D63C,
-    "math_mono":          0x1D670,
 }
 # Fullwidth
 fullwidth_lower = 0xFF41
@@ -91,14 +66,5 @@ cyr_gap = {'n':'и','r':'я','u':'ц','y':'ч','d':'д','b':'б','e':'э','w':'�
 # Greek gaps
 greek_gap = {'o':'θ','y':'ψ','a':'λ','n':'η','e':'ε','w':'ш'}
 
-def build_font(upper_start, lower_start):
-    m = {}
-    for i in range(26):
-        m[chr(ord('a')+i)] = chr(lower_start+i)
-    return m
-
-def font_upper(upper_start):
-    return {chr(ord('a')+i): chr(upper_start+i) for i in range(26)}
-
-MATH_LOWER = {name: build_font(math_upper_starts[name], s) for name, s in math_lower_starts.items()}
-MATH_UPPER = {name: font_upper(s) for name, s in math_upper_starts.items()}
+MATH_LOWER = {name: seq(start) for name, start in math_lower_starts.items()}
+MATH_UPPER = {name: seq(start - 26) for name, start in math_lower_starts.items()}

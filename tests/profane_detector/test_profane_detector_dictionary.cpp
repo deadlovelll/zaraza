@@ -394,6 +394,7 @@ TEST(ProfaneDetectorDictionaryTest, AddressesKeepTheirWords) {
     EXPECT_EQ(detector.censor("fuck...http://t.co/x&#8221;fuck"), "****...http://t.co/x&#8221;****");
     EXPECT_EQ(detector.censor("/r/fuck"), "/r/****");
     EXPECT_FALSE(detector.contains_profanity("https://example.com/fuck"));
+    EXPECT_FALSE(detector.contains_profanity("WWW.fuck.com"));
     EXPECT_TRUE(detector.contains_profanity("@fuck"));
 }
 

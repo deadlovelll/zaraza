@@ -9,7 +9,6 @@
 #include "unicode_normalizer/unicode_normalizer.hpp"
 
 class CensorWordsLoader {
-    std::ifstream file;
     std::unordered_set<std::string> censor_words;
     UnicodeNormalizer unicode_normalizer;
     Tokenizer tokenizer;

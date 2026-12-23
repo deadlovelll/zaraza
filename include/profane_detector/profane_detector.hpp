@@ -56,16 +56,5 @@ private:
 
     tf::Executor* use_pool(const std::unique_ptr<tf::Executor>& pool);
     tf::Executor* pool_for(std::size_t size);
-    void censor_batch_item(
-        const std::vector<std::string_view>& texts,
-        std::vector<std::optional<std::string>>& censored,
-        std::size_t index
-    );
-    void censor_files_item(
-        const std::vector<std::filesystem::path>& paths,
-        const std::vector<std::size_t>& first,
-        std::vector<std::exception_ptr>& errors,
-        std::size_t index
-    );
     std::vector<std::size_t> first_occurrences(const std::vector<std::filesystem::path>& paths);
 };

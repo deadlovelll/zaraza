@@ -46,7 +46,6 @@ private:
     SwearWordHider swear_word_hider;
 
     bool is_text_type(std::string_view type);
-    std::size_t count_chars(std::string_view text);
     std::string_view local_name(pugi::xml_node node);
     bool collect_node(
         pugi::xml_node node,

@@ -56,7 +56,6 @@ private:
     std::vector<std::uint64_t> glue_grams;
     std::vector<std::uint32_t> glue_short_words;
 
-    std::uint32_t next_node(const Trie& trie, std::uint32_t node, char32_t ch);
     bool symbols_between(const std::string& text, std::size_t from, std::size_t to);
     bool is_symbol(char c);
     bool is_leading_symbol(char c);
@@ -121,6 +120,5 @@ private:
     std::size_t leet_sequence_at(const std::string& text, std::size_t pos, std::size_t end);
     std::string_view letters_for(char c);
     std::string_view letters_for(char32_t code_point);
-    const Node& node_at(const Trie& trie, std::uint32_t node);
     bool ends_word(const Trie& trie, std::uint32_t node, std::size_t length);
 };
