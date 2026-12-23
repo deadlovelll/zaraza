@@ -22,7 +22,8 @@
 static const std::string substitutions = "data/en/profanity_words/substitutions.txt";
 
 static ProfaneDetector make_detector(const std::string& words, bool deobfuscate = false) {
-    std::filesystem::path path = std::filesystem::temp_directory_path() / "profane_detector_dictionary_test.txt";
+    const std::string test = ::testing::UnitTest::GetInstance()->current_test_info()->name();
+    auto path = std::filesystem::temp_directory_path() / ("profane_detector_" + test + ".txt");
     std::ofstream(path) << words;
     ProfaneDetector detector("", path.string(), "", deobfuscate, "", "", substitutions);
     std::filesystem::remove(path);
@@ -188,6 +189,11 @@ TEST(ProfaneDetectorDictionaryTest, ObfuscatedWordsFound) {
     EXPECT_EQ(detector.censor("f|_|ck f&ck f\u2013ck"), "****** **** ****");
     EXPECT_EQ(detector.censor("\u202Ekcuf\u202C \u2810\u280B\u2825\u2809\u2805"), "\u202E****\u202C \u2810****");
     EXPECT_EQ(detector.censor("\u025Fn\u0254\u029E \u029E\u0254n\u025F"), "**** ****");
+}
+
+TEST(ProfaneDetectorDictionaryTest, ReversedSequencesFitAfterForwardLimit) {
+    auto detector = make_detector("fabababababababababababk\n", true);
+    EXPECT_EQ(detector.censor("ʞ3|a3|a3|a3|a3|a3|a3|a3|a3|a3|a3|aɟ"), std::string(35, '*'));
 }
 
 TEST(ProfaneDetectorDictionaryTest, ObfuscationNeedsEnoughLetters) {

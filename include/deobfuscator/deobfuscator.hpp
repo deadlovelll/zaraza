@@ -3,122 +3,110 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
+#include "deobfuscator/rules.hpp"
+#include "deobfuscator/spelling.hpp"
 #include "node/node.hpp"
 #include "token/token.hpp"
 
-// Opt-in decoding of disguised spellings (sh1t, f*ck, fцck, fuckyou, fu ck): rewrites the normalized text in place,
-// same length, so the matcher finds the dictionary word
-class Deobfuscator {
-public:
-    void load_substitutions(const std::string& path);
-    void decode(
-        std::string& text,
-        std::vector<Token>& tokens,
-        std::size_t first,
-        const Trie& trie,
-        bool lite = false
-    );
-    void load_glue_words(
-        const std::unordered_set<std::string>& swear_words,
-        std::unordered_map<std::string, std::size_t> ranks
-    );
-    // Words of the context list, decoded like swear words but never hidden
-    Trie context_trie;
-    // Masks spell main words first, in every mode: sh*t is shit, not the ambiguous shat; you d*ck is still dick
-    std::unordered_set<std::string> main_swear_words;
-    std::unordered_set<std::string> mask_words;
-private:
-    // From the substitutions file: one character (1 -> il1, и -> n), the same next to upside-down letters (n -> un),
-    // upside-down letters, several ASCII characters (|_| -> u, longest first)
-    std::unordered_map<char32_t, std::string> symbol_letters;
-    std::unordered_map<char32_t, std::string> turned_symbol_letters;
-    std::unordered_set<char32_t> turned_letters;
-    std::vector<std::string> leet_sequences;
-    std::vector<std::string> leet_sequence_letters;
-    std::array<bool, 128> sequence_starts{};
-    // Code points past Unicode stand for the sequences
-    const char32_t leet_sequence_code = 0x110000;
-    // Controls but \t to \r, ! " # $ % & ( ) * + - . / < = > ? below 64, @ [ \\ ] ^ _ ` { | } ~ DEL above
-    const std::uint64_t symbol_low = 0xF000EF7EFFFFC1FE;
-    const std::uint64_t symbol_high = 0xF8000001F8000001;
-    const std::size_t glue_joiners = 3000;
-    const std::uint64_t glue_first_multiplier = 0xC2B2AE3D27D4EB4F;
-    const std::uint64_t glue_last_multiplier = 0xBF58476D1CE4E5B9;
-    Trie glue_trie;
-    std::unordered_map<std::string, std::size_t> glue_ranks;
-    std::unordered_set<std::string> glue_words;
-    std::vector<std::uint64_t> glue_grams;
-    std::vector<std::uint32_t> glue_short_words;
+namespace decoding {
 
-    bool symbols_between(const std::string& text, std::size_t from, std::size_t to);
-    bool is_symbol(char c);
-    bool is_leading_symbol(char c);
-    bool is_trailing_symbol(char c);
-    bool is_mask(char c);
-    bool is_weak_mask(char c);
-    bool is_filler(char c);
-    bool is_control(char c);
-    bool is_rare_double(char c);
-    std::size_t next_hot(const std::string& text, std::size_t pos);
-    bool joinable(const std::string& text, const Token& left, const Token& right);
-    std::size_t reverse_overridden(std::string& text, std::vector<Token>& tokens, std::size_t first);
-    bool is_direction_char(const std::string& text, std::size_t pos);
-    void reverse_code_points(std::string& text, std::size_t start, std::size_t end);
-    bool decode_reversed(
-        std::string& text,
-        std::size_t start,
-        std::size_t end,
-        const Trie& trie
-    );
-    bool is_turned(char32_t code_point);
-    std::string_view turned_letters_for(char c);
-    bool may_be_split(const std::string& text, const Token& left, const Token& right);
-    bool is_split_word(const std::string& text, const Token& left, const Token& right);
-    std::size_t join_across_gaps(
-        std::string& text,
-        std::vector<Token>& tokens,
-        std::size_t first,
-        std::size_t end
-    );
-    void join_tokens(std::string& text, Token& left, const Token& right);
-    bool same_gap(
-        const std::string& text,
-        const Token& left,
-        const Token& right,
-        std::string_view gap
-    );
-    bool is_gap(char c);
-    bool is_single_char(const std::string& text, const Token& token);
-    bool has_marks(const std::string& text, const Token& token);
-    bool has_latin_letter(const std::string& text, const Token& token);
-    bool has_runs(std::uint64_t word, std::uint64_t pair, std::uint64_t valid);
-    bool decode_chunk(
-        std::string& text,
-        std::size_t start,
-        std::size_t end,
-        const Trie& trie
-    );
-    bool may_be_glued(const std::string& text, const Token& token);
-    bool decode_glued(std::string& text, Token& token);
-    bool has_gram(std::uint64_t gram, std::uint64_t multiplier);
-    bool is_short_swear_word(std::uint32_t gram);
-    void add_gram(std::uint64_t gram, std::uint64_t multiplier);
-    bool is_glue(
-        const std::string& text,
-        std::size_t from,
-        std::size_t to,
-        std::size_t limit,
-        bool swear_parts
-    );
-    bool is_color(const std::string& text, const Token& token);
-    std::size_t leet_sequence_at(const std::string& text, std::size_t pos, std::size_t end);
-    std::string_view letters_for(char c);
-    std::string_view letters_for(char32_t code_point);
-    bool ends_word(const Trie& trie, std::uint32_t node, std::size_t length);
+constexpr char32_t sequence_code = 0x110000; // Outside Unicode
+constexpr std::size_t edge_slots = 1 << 16;
+constexpr std::size_t ascii_triples = 1 << 21;
+constexpr std::uint64_t prefix_multiplier = 0xC2B2AE3D27D4EB4F;
+constexpr std::uint64_t suffix_multiplier = 0xBF58476D1CE4E5B9;
+
+// The low and high bit in each of the eight bytes of a scan window.
+constexpr std::uint64_t ones = 0x0101010101010101;
+constexpr std::uint64_t high = 128 * ones;
+
+constexpr std::uint64_t zero_bytes(std::uint64_t word) {
+    return (word - ones) & ~word & high;
+}
+
+constexpr std::uint64_t byte_range(std::uint64_t word, char first, char last) {
+    const std::uint64_t low = word & ~high;
+    return (low + (128 - first) * ones) & ~(low + (127 - last) * ones) & ~word & high;
+}
+
+constexpr std::uint64_t any_byte(std::uint64_t word, std::string_view chars) {
+    std::uint64_t bits = 0;
+    for (char c : chars) bits |= zero_bytes(word ^ (c * ones));
+    return bits;
+}
+
+} // namespace decoding
+
+class Deobfuscator {
+    using WordSet = std::unordered_set<std::string>;
+    using Ranks = std::unordered_map<std::string, std::size_t>;
+
+    struct CodePoint { int value; std::size_t width; };
+    struct Substitution { std::string key, letters; };
+    struct Glyph { std::string letters, flipped; bool turns = false; };
+    std::array<Glyph, 128> ascii;
+    std::unordered_map<char32_t, Glyph> other;
+    std::array<std::vector<Substitution>, 128> sequences;
+    Ranks glue_ranks;
+    std::vector<bool> glue_edges;
+
+public:
+    Trie context_trie;
+    WordSet main_swear_words, mask_words;
+
+    Deobfuscator() {
+        for (char c : alphabet.substr(1)) ascii[c].letters = c;
+        const std::string_view letters = alphabet.substr(alphabet.find('a'));
+        for (unsigned c = 0; c < ascii.size(); ++c) {
+            if (decoding::mask(c) || decoding::weak(c)) ascii[c].letters = letters;
+        }
+    }
+
+    void load_substitutions(const std::string& path);
+    void load_glue_words(const WordSet& words, Ranks ranks);
+    void decode(std::string& text, std::vector<Token>& tokens, std::size_t first, const Trie& trie, bool lite = false) const;
+
+private:
+    CodePoint read_utf8(std::string_view text) const;
+    std::string_view part(std::string_view text, Token token) const {
+        return text.substr(token.start, token.end - token.start);
+    }
+    std::string_view gap(std::string_view text, Token left, Token right) const {
+        return text.substr(left.end, right.start - left.end);
+    }
+    bool single_letter(std::string_view text, Token token) const;
+    void merge(std::string& text, Token& left, Token right) const;
+    void reverse_utf8(std::string& text, Token token) const;
+    std::size_t reverse_overridden(std::string& text, std::vector<Token>& tokens, std::size_t first) const;
+
+    bool joinable(std::string_view text, Token left, Token right) const;
+    bool is_color(std::string_view text, Token token) const;
+    bool has_marks(std::string_view word) const;
+    bool needs_decoding(const std::string& text, Token token) const;
+    Token extend_window(std::string_view text, Token first, Token last, std::size_t floor) const;
+    std::size_t next_marker(std::string_view text, std::size_t pos) const;
+
+    const Glyph* lookup_glyph(char32_t code) const;
+    bool find_spelling(const Trie& trie, std::span<const spelling::Choices> pattern,
+                       decoding::Words policy, spelling::Spelling& path) const;
+    bool decode_chunk(std::string& text, Token chunk, const Trie& trie, bool whole) const;
+
+    std::string_view word_edge(std::string_view word, std::size_t length, bool suffix) const {
+        return word.substr(suffix ? word.size() - length : 0, length);
+    }
+    std::uint32_t edge(std::string_view word, std::size_t length, bool suffix = false) const;
+    bool has_edge(std::string_view word, std::size_t length) const {
+        return glue_edges[edge(word, length)] || glue_edges[edge(word, length, true)];
+    }
+    bool is_split_word(std::string_view text, Token left, Token right) const;
+    bool can_segment(std::string_view text, std::size_t limit, bool allow_swear) const;
+    void decode_glued(std::string& text, Token& token, const Trie& trie) const;
+    std::size_t join_across_gaps(std::string& text, std::span<Token> tokens) const;
 };
