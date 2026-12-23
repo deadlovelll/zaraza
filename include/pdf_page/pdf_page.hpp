@@ -1,9 +1,7 @@
 #pragma once
 
-#include <cstddef>
 #include <memory>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "fpdf_text.h"
@@ -14,17 +12,9 @@
 
 class PdfPage {
 public:
-    PdfPage(
-        FPDF_DOCUMENT document,
-        int index
-    ) : document(document), page(load(document, index)), text_page(FPDFText_LoadPage(page.get())) {
-        read_text();
-    }
-    const std::string& text() const;
-    std::vector<PdfWord> words(const std::vector<SourceSpan>& spans);
-    void redact(const std::vector<PdfWord>& words);
-    void draw_text(const PdfWord& word);
-    void commit();
+    PdfPage(FPDF_DOCUMENT document, int index);
+    const std::string& text() const { return utf8_text; }
+    void redact(const std::vector<SourceSpan>& spans);
 private:
     FPDF_DOCUMENT document;
     std::unique_ptr<fpdf_page_t__, PdfCloser> page;
@@ -32,21 +22,7 @@ private:
     std::string utf8_text;
     std::vector<int> char_of_byte;
 
-    void read_text();
-    FPDF_PAGE load(
-        FPDF_DOCUMENT document,
-        int index
-    );
-    PdfWord make_word(
-        int first,
-        int last
-    );
-    std::vector<std::pair<FPDF_PAGEOBJECT, std::size_t>> detach_background(
-        const std::vector<PdfWord>& words
-    );
-    bool overlaps_words(
-        FPDF_PAGEOBJECT object,
-        const std::vector<PdfWord>& words
-    );
-    void restore_background(const std::vector<std::pair<FPDF_PAGEOBJECT, std::size_t>>& detached);
+    PdfWord make_word(const SourceSpan& span);
+    bool overlaps_words(FPDF_PAGEOBJECT object, const std::vector<PdfWord>& words);
+    void draw_text(const PdfWord& word);
 };

@@ -3,213 +3,107 @@
 #include <algorithm>
 #include <sstream>
 #include <stdexcept>
-#include <string_view>
 #include <utility>
 
 #include "office_archive/office_archive.hpp"
 #include "office_text/office_text.hpp"
-
 #include "simdutf.h"
 
-std::string_view OfficeCensor::local_name(pugi::xml_node node) {
-    std::string_view name = node.name();
-    std::size_t colon = name.find(':');
-    return colon == std::string_view::npos ? name : name.substr(colon + 1);
-}
-
-// collects text of the node into text and segments,
-// returns true if the node is a container and its children must be visited
-bool OfficeCensor::collect_node(
-    pugi::xml_node node,
-    std::string& text,
-    std::vector<TextSegment>& segments
-) {
-    if (node.type() != pugi::node_element) {
-        return false;
-    }
-    std::string_view name = local_name(node);
-    // this is text according to OXML specification
-    if (name == "t") {
-        std::string_view value = node.text().get();
-        segments.push_back({node, text.size(), text.size() + value.size()});
-        text += value;
-        return false;
-    }
-    if (
-        // tabulation
-        name == "tab"
-        // line or page break
-        || name == "br"
-        // carriage return
-        || name == "cr"
-    ) {
-        text += ' ';
-        return false;
-    }
-    return true;
-}
-
-// adds \n after a paragraph so paragraphs do not glue together
-void OfficeCensor::end_paragraph(pugi::xml_node node, std::string& text) {
-    std::string_view name = local_name(node);
-    if (
-        // word and powerpoint paragraph
-        name == "p"
-        // excel shared string
-        || name == "si"
-        // excel inline string
-        || name == "is"
-    ) {
-        text += '\n';
-    }
-}
-
-// every office file like doc excel powerpoint etc is just an archive with xmls
 std::vector<std::string> OfficeCensor::text_parts(OfficeArchive& archive) {
-    std::string content_types;
-    // read the head of the archive
-    if (!archive.read("[Content_Types].xml", content_types)) {
+    std::string xml;
+    if (!archive.read("[Content_Types].xml", xml)) {
         throw std::invalid_argument("censor_file: only DOCX, XLSX and PPTX archives are supported");
     }
-    // parse text xml into tree
-    pugi::xml_document document;
-    if (!document.load_buffer_inplace(content_types.data(), content_types.size())) {
+    pugi::xml_document manifest;
+    if (!manifest.load_buffer_inplace(xml.data(), xml.size())) {
         throw std::invalid_argument("censor_file: broken or unsupported ZIP archive");
     }
     std::vector<std::string> parts;
-    // archive parts listed in [Content_Types].xml
-    for (pugi::xml_node part : document.document_element().children("Override")) {
+    for (pugi::xml_node part : manifest.document_element().children("Override")) {
         std::string_view type = part.attribute("ContentType").value();
         std::string_view name = part.attribute("PartName").value();
-        if (
-            // based on OXML specification name of the part should start with /
-            // otherwise its not a valid one
-            // ECMA-376 Part 2, 6.2.2.2: part_name = 1*( "/" isegment-nz )
-            // https://ecma-international.org/publications-and-standards/standards/ecma-376/
-            name.starts_with('/') 
-            // check if this part is containing text of the doc
-            && is_text_type(type)
-        ) {
-            parts.emplace_back(name.substr(1));
+        if (!name.starts_with('/')) continue;
+        for (std::string_view suffix : text_types) {
+            if (type.ends_with(suffix)) {
+                parts.emplace_back(name.substr(1));
+                break;
+            }
         }
     }
     return parts;
 }
 
-bool OfficeCensor::is_text_type(std::string_view type) {
-    for (std::string_view text_type : text_types) {
-        if (type.ends_with(text_type)) {
-            return true;
-        }
-    }
-    return false;
-}
+bool OfficeCensor::load(OfficeArchive& archive, const std::string& name, OfficeText& part) {
+    if (!archive.read(name, part.xml)) return false;
+    if (part.xml.find(":t>") == part.xml.npos && part.xml.find(":t ") == part.xml.npos
+        && part.xml.find("<t>") == part.xml.npos && part.xml.find("<t ") == part.xml.npos) return false;
 
-bool OfficeCensor::load(
-    OfficeArchive& archive,
-    const std::string& name,
-    OfficeText& text
-) {
-    if (!archive.read(name, text.xml)) {
-        return false;
-    }
-    // this is fast-path check if the current xml file really contains something
-    // by OXML specification text contains in the <t> blocks
-    if (
-        text.xml.find(":t>") == std::string::npos
-        && text.xml.find(":t ") == std::string::npos
-        && text.xml.find("<t>") == std::string::npos
-        && text.xml.find("<t ") == std::string::npos
-    ) {
-        return false;
-    }
-    // keep declaration, comments, processing instructions and doctype
-    unsigned int flags = pugi::parse_full;
-    // keep whitespace-only text, e.g. a space between words in <w:t>
-    flags |= pugi::parse_ws_pcdata;
-    // keep \r\n line endings as is
-    flags &= ~pugi::parse_eol;
-    // keep tabs and newlines inside attribute values as is
-    flags &= ~pugi::parse_wconv_attribute;
-
-    // load text xml into tree
-    if (!text.document.load_buffer_inplace(text.xml.data(), text.xml.size(), flags, pugi::encoding_utf8)) {
+    // Preserve whitespace-only runs, attributes, comments and original line endings.
+    constexpr unsigned flags = (pugi::parse_full | pugi::parse_ws_pcdata) & ~pugi::parse_eol & ~pugi::parse_wconv_attribute;
+    if (!part.document.load_buffer_inplace(part.xml.data(), part.xml.size(), flags, pugi::encoding_utf8)) {
         throw std::invalid_argument("censor_file: broken XML in the archive");
     }
-    collect(text.document, text.text, text.segments);
+    collect(part);
     return true;
 }
 
-std::string OfficeCensor::hide(
-    OfficeText& text,
-    const std::vector<SourceSpan>& spans
-) {
-    hide_segments(text.text, text.segments, spans);
-    // write xml as is, without added indentation and line breaks
-    unsigned int format = pugi::format_raw;
-    // do not add <?xml?> declaration if the part had none
-    format |= pugi::format_no_declaration;
-    // office xml parts are always utf-8
-    pugi::xml_encoding encoding = pugi::encoding_utf8;
-    std::ostringstream saved;
-    text.document.save(saved, "", format, encoding);
-    return std::move(saved).str();
-}
-
-void OfficeCensor::collect(
-    pugi::xml_node root,
-    std::string& text,
-    std::vector<TextSegment>& segments
-) {
-    pugi::xml_node node = root.first_child();
+void OfficeCensor::collect(OfficeText& part) {
+    // Visit each element on entry and close paragraphs and spreadsheet cells on exit.
+    pugi::xml_node node = part.document.first_child();
     while (node) {
-        bool container = collect_node(node, text, segments);
-        if (container && node.first_child()) {
-            node = node.first_child();
-            continue;
+        if (node.type() == pugi::node_element) {
+            std::string_view name = local_name(node.name());
+            if (name == "t") {
+                std::size_t start = part.text.size();
+                part.text += node.text().get();
+                part.segments.push_back({node, start, part.text.size()});
+            } else if (name == "tab" || name == "br" || name == "cr") {
+                part.text += ' ';
+            } else if (node.first_child()) {
+                node = node.first_child();
+                continue;
+            }
         }
-        if (container) {
-            end_paragraph(node, text);
-        }
-        while (!node.next_sibling() && node.parent() != root) {
+        for (;;) {
+            if (node.type() == pugi::node_element) {
+                std::string_view name = local_name(node.name());
+                if (name == "p" || name == "si" || name == "is") part.text += '\n';
+            }
+            if (node.next_sibling() || node.parent() == part.document) break;
             node = node.parent();
-            end_paragraph(node, text);
         }
         node = node.next_sibling();
     }
 }
 
-void OfficeCensor::hide_segments(
-    const std::string& text,
-    const std::vector<TextSegment>& segments,
-    const std::vector<SourceSpan>& spans
-) {
-    std::size_t next = 0;
-    std::size_t stars = spans[0].stars;
-    // segments is the words we found in the xml document
-    for (const TextSegment& segment : segments) {
-        std::vector<SourceSpan> clipped;
-        // spans is the profane words we found
+std::string OfficeCensor::hide(OfficeText& part, const std::vector<SourceSpan>& spans) {
+    std::size_t next = 0, remaining = spans.empty() ? 0 : spans.front().stars;
+    for (const TextSegment& segment : part.segments) {
+        if (next == spans.size()) break;
+        if (spans[next].start >= segment.end) continue;
+        std::size_t copied = segment.start;
+        std::string result;
         while (next < spans.size() && spans[next].start < segment.end) {
-            // this code block decides which part of the match is in this segment and how many stars it gets
-            std::size_t from = std::max(spans[next].start, segment.start);
-            std::size_t to = std::min(spans[next].end, segment.end);
+            const SourceSpan& span = spans[next];
+            std::size_t from = std::max(span.start, segment.start);
+            std::size_t to = std::min(span.end, segment.end);
             if (from < to) {
-                std::string_view part(text.data() + from, to - from);
-                std::size_t chars = simdutf::count_utf8(part.data(), part.size());
-                std::size_t here = to == spans[next].end ? stars : std::min(stars, chars);
-                clipped.push_back({from - segment.start, to - segment.start, here});
-                stars -= here;
+                // A match can cross several formatting runs. The last run gets all remaining stars.
+                std::size_t stars = to == span.end ? remaining
+                    : std::min(remaining, simdutf::count_utf8(part.text.data() + from, to - from));
+                result.append(part.text, copied, from - copied);
+                result.append(stars, '*');
+                remaining -= stars;
+                copied = to;
             }
-            if (spans[next].end > segment.end) {
-                break;
-            }
-            ++next;
-            stars = next < spans.size() ? spans[next].stars : 0;
+            if (span.end > segment.end) break;
+            if (++next < spans.size()) remaining = spans[next].stars;
         }
-        if (!clipped.empty()) {
-            std::string_view value(text.data() + segment.start, segment.end - segment.start);
-            segment.node.text().set(swear_word_hider.hide_tokens(value, clipped).c_str());
-        }
+        if (copied == segment.start) continue;
+        result.append(part.text, copied, segment.end - copied);
+        segment.node.text().set(result.c_str());
     }
+    std::ostringstream saved;
+    part.document.save(saved, "", pugi::format_raw | pugi::format_no_declaration, pugi::encoding_utf8);
+    return std::move(saved).str();
 }
