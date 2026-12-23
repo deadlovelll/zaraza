@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <bit>
-#include <bitset>
 #include <cerrno>
 #include <cstring>
 #include <fstream>
@@ -253,71 +252,82 @@ std::uint32_t Deobfuscator::edge(std::string_view word, std::size_t length, bool
     return (bytes * multiplier) >> 48;
 }
 
-void Deobfuscator::load_glue_words(std::unordered_set<std::string> words, Ranks ranks) {
-    main_swear_words = std::move(words);
-    glue_ranks = std::move(ranks);
+std::unordered_set<std::string> Deobfuscator::load_glue_words(
+    std::istream& file, const std::unordered_set<std::string>& words, bool full
+) {
+    glue.clear();
+    // Only full decoding needs more than the words left visible in phrases.
+    std::unordered_set<std::string> common;
+    for (std::string line; (full || common.size() < decoding::common_words) && std::getline(file, line);) {
+        if (common.size() < decoding::common_words) common.insert(line);
+        if (full) glue.try_emplace(line, GlueWord{glue.size()});
+    }
+    if (glue.empty()) return common;
     glue_edges.assign(decoding::edge_slots + decoding::ascii_triples, false);
     for (bool suffix : {false, true}) {
         std::unordered_map<std::string_view, int> counts;
-        for (const Ranks::value_type& entry : glue_ranks) {
+        for (const decltype(glue)::value_type& entry : glue) {
             if (entry.first.size() >= 4) ++counts[word_edge(entry.first, 4, suffix)];
         }
-        for (std::string_view w : main_swear_words) {
+        for (std::string_view w : words) {
             if (w.size() < 3 || w.find(' ') != w.npos) continue;
             if (w.size() == 3 && ((w[0] | w[1] | w[2]) & 128)) continue;
-            const bool common = w.size() >= 6 && counts[word_edge(w, 4, suffix)] > decoding::max_shared_edges;
-            const std::size_t n = common ? 6 : std::min<std::size_t>(4, w.size());
+            const bool frequent = w.size() >= 6 && counts[word_edge(w, 4, suffix)] > decoding::max_shared_edges;
+            const std::size_t n = frequent ? 6 : std::min<std::size_t>(4, w.size());
             glue_edges[edge(w, n, suffix)] = true;
         }
     }
+    for (const std::string& word : words) glue[word].main = true;
+    return common;
 }
 
-bool Deobfuscator::is_split_word(std::string_view text, Token left, Token right) const {
+bool Deobfuscator::is_split_word(std::string_view text, Token left, Token right, const Trie& trie) const {
     if (left.separator || right.separator || right.start != left.end + 1 || !decoding::split(text[left.end])) return false;
-    if (right.end - left.start < 5 || right.end - left.start > 33) return false;
-
+    const std::size_t length = right.end - left.start - 1;
+    if (length < 4 || length > decoding::max_piece) return false;
     char prefix[4];
     for (std::size_t i = 0; i < 4; ++i) prefix[i] = text[left.start + i + (left.start + i >= left.end)];
     if (!glue_edges[edge({prefix, 4}, 4)]) return false;
 
-    std::string a(part(text, left)), b(part(text, right));
-    if (!main_swear_words.contains(a + b)) return false;
-    for (std::size_t i = left.start; i < right.end; ++i) if (static_cast<unsigned char>(text[i]) >= 128) return false;
-    const std::string_view before = text.substr(0, left.start);
+    // Read through the gap without allocating a joined string.
+    std::uint32_t node = 0;
+    for (std::size_t i = left.start; i < right.end; ++i) {
+        if (i == left.end) continue;
+        if (static_cast<unsigned char>(text[i]) >= 128) return false;
+        node = trie.next(node, text[i]);
+    }
+    const std::vector<Match>& hits = trie.at(node).matches;
+    if (hits.empty() || hits.front().kind != WordKind::main || hits.front().length != length) return false;
+    const std::string_view a = part(text, left), b = part(text, right), before = text.substr(0, left.start);
     if (a.size() == 1 && (before.ends_with("'") || before.ends_with("\u2019"))) return false;
-    if (decoding::protect_known_pairs && (a.size() == 1 || glue_ranks.contains(a))
-        && (b.size() == 1 || glue_ranks.contains(b))) return false;
-    return !main_swear_words.contains(a) && !main_swear_words.contains(b);
+    const GlueWord first = lookup(a), second = lookup(b);
+    bool known = (a.size() == 1 || first.rank != SIZE_MAX) && (b.size() == 1 || second.rank != SIZE_MAX);
+    return !first.main && !second.main && !(decoding::protect_known_pairs && known);
 }
 
 // Mark boundaries reachable via whole words or digit runs.
 bool Deobfuscator::can_segment(std::string_view text, std::size_t limit, bool allow_swear) const {
-    std::bitset<256> reached(1);
+    bool reached[decoding::max_glued + 1] = {true};
     for (std::size_t i = 0; i < text.size(); ++i) {
         if (!reached[i]) continue;
-        const std::size_t after_digits = text.find_first_not_of("0123456789", i);
-        if (after_digits == text.npos) return true;
-        reached.set(after_digits);
-        for (std::size_t end = i + 1; end <= text.size() && end <= i + 32; ++end) {
-            const std::string piece(text.substr(i, end - i));
-            const Ranks::const_iterator rank = glue_ranks.find(piece);
-            const bool common = rank != glue_ranks.end() && rank->second < limit;
-            if (common || (allow_swear && main_swear_words.contains(piece))) reached.set(end);
+        const std::size_t end = text.find_first_not_of("0123456789", i);
+        if (end == text.npos) return true;
+        reached[end] = true;
+        for (std::size_t n = 1; n <= decoding::max_piece && i + n <= text.size(); ++n) {
+            const GlueWord piece = lookup(text.substr(i, n));
+            if (piece.rank < limit || (allow_swear && piece.main)) reached[i + n] = true;
         }
     }
-    return reached.test(text.size());
+    return reached[text.size()];
 }
 
 void Deobfuscator::decode_glued(std::string& text, Token& token, const Trie& trie) const {
-    if (glue_ranks.empty() || token.separator) return;
     const std::string_view word = part(text, token);
-    if (word.size() < 5 || word.size() > 255) return;
+    if (glue.empty() || token.separator || word.size() < 5 || word.size() > decoding::max_glued) return;
     std::string_view core = word;
     while (core.size() > 5 && core.front() == 'x') core.remove_prefix(1);
     while (core.size() > 5 && core.back() == 'x') core.remove_suffix(1);
-    for (std::size_t i = 0; i < 4; ++i) {
-        if ((core[i] | core[core.size() - 4 + i]) & 128) return;
-    }
+    for (std::size_t i = 0; i < 4; ++i) if ((core[i] | core[core.size() - 4 + i]) & 128) return;
     if (!has_edge(core, 4) && !(core.size() >= 6 && has_edge(core, 6)) && !has_edge(core, 3)) return;
 
     std::uint32_t node = 0;
@@ -327,10 +337,9 @@ void Deobfuscator::decode_glued(std::string& text, Token& token, const Trie& tri
             if (m.kind != WordKind::main || m.spaces || m.length < decoding::min_glued_word
                 || m.length > end || m.length == word.size()) continue;
             const std::size_t start = end - m.length;
-            if (decoding::protect_known_words && glue_ranks.contains(std::string(word))) return;
+            if (decoding::protect_known_words && lookup(word).rank != SIZE_MAX) return;
             const unsigned limit = m.length >= decoding::min_long_word ? decoding::glue_joiners : decoding::short_joiners;
-            if (!can_segment(word.substr(0, start), limit, true)) continue;
-            if (!can_segment(word.substr(end), limit, true)) continue;
+            if (!can_segment(word.substr(0, start), limit, true) || !can_segment(word.substr(end), limit, true)) continue;
             if (decoding::protect_common_phrases && can_segment(word, decoding::glue_joiners, false)) return;
 
             std::fill_n(text.data() + token.start, start, '*');
@@ -341,24 +350,23 @@ void Deobfuscator::decode_glued(std::string& text, Token& token, const Trie& tri
     }
 }
 
-std::size_t Deobfuscator::join_across_gaps(std::string& text, std::span<Token> tokens) const {
+std::size_t Deobfuscator::join_across_gaps(std::string& text, std::span<Token> tokens, const Trie& trie) const {
     std::size_t kept = 0;
     for (std::size_t i = 0; i < tokens.size(); ++i) {
         Token token = tokens[i];
         std::size_t last = i;
-        if (i + 1 < tokens.size() && !token.separator && single_letter(text, token)) {
+        if (i + 2 < tokens.size() && !token.separator && single_letter(text, token)) {
             const std::string_view spacing = gap(text, token, tokens[i + 1]);
             if (!spacing.empty() && spacing.size() <= decoding::max_gap && spacing != ". " && spacing != ", "
                 && std::ranges::all_of(spacing, decoding::separator)) {
                 while (last + 1 < tokens.size() && !tokens[last + 1].separator
-                       && single_letter(text, tokens[last + 1]) && gap(text, tokens[last], tokens[last + 1]) == spacing) {
-                    ++last;
-                }
+                       && single_letter(text, tokens[last + 1]) && gap(text, tokens[last], tokens[last + 1]) == spacing) ++last;
             }
         }
+        // A run needs three letters. A pair must spell a main-list word.
         if (last < i + 2) {
-            const bool pair = i + 1 < tokens.size() && !glue_ranks.empty() && is_split_word(text, token, tokens[i + 1]);
-            last = pair ? i + 1 : i;
+            bool split = i + 1 < tokens.size() && !glue.empty() && is_split_word(text, token, tokens[i + 1], trie);
+            last = split ? i + 1 : i;
         }
         while (i < last) merge(text, token, tokens[++i]);
         tokens[kept++] = token;
@@ -420,6 +428,6 @@ void Deobfuscator::decode(std::string& text, std::vector<Token>& tokens, std::si
             i = to + 1;
         }
     }
-    if (!lite) kept = first + join_across_gaps(text, std::span<Token>(tokens).subspan(first, kept - first));
+    if (!lite) kept = first + join_across_gaps(text, std::span<Token>(tokens).subspan(first, kept - first), trie);
     tokens.resize(kept);
 }

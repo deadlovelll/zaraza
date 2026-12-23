@@ -43,12 +43,3 @@ std::unordered_set<std::string> CensorWordsLoader::load_file(const std::string& 
     }
     return words;
 }
-
-std::unordered_map<std::string, std::size_t> CensorWordsLoader::load_ranks(const std::string& path, std::size_t limit) {
-    if (path.empty()) return {};
-    std::ifstream file(path);
-    if (!file) throw std::system_error(errno, std::generic_category(), "cannot open the word list " + path);
-    std::unordered_map<std::string, std::size_t> ranks;
-    for (std::string line; ranks.size() < limit && std::getline(file, line);) ranks.emplace(line, ranks.size());
-    return ranks;
-}

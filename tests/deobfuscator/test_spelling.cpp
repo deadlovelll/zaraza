@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <sstream>
 
 #include "deobfuscator/deobfuscator.hpp"
 #include "deobfuscator/rules.hpp"
@@ -68,10 +69,23 @@ TEST(DecodingRulesTest, SelectsDictionariesByEvidence) {
 TEST(DeobfuscatorTest, OnlyMainDictionaryWordsCanBeGlued) {
     Deobfuscator decoder;
     const WordLists lists{{"abc"}, {}};
-    decoder.load_glue_words(lists.main, {{"go", 0}});
+    std::istringstream ranks("go\n");
+    decoder.load_glue_words(ranks, lists.main, true);
     const Trie trie = TrieLoader({"abc", "abcd"}, lists).get_trie();
     std::string text = "abcdgo abcgo";
     std::vector<Token> tokens = {{0, 6, 0}, {7, 12, 0}};
     decoder.decode(text, tokens, 0, trie);
     EXPECT_EQ(text, "abcdgo abc**");
+}
+
+TEST(DeobfuscatorTest, RankedWordsKeepBothRoles) {
+    const WordLists lists{{"abc", "abcd", "abcde", "xyz"}, {}};
+    const Trie trie = TrieLoader(lists.main, lists).get_trie();
+    Deobfuscator decoder;
+    std::istringstream ranks("go\nabc\n");
+    decoder.load_glue_words(ranks, lists.main, true);
+    std::string text = "abcgo xyzabc ab cd abc de";
+    std::vector<Token> tokens = {{0, 5, 0}, {6, 12, 0}, {13, 15, 0}, {16, 18, 0}, {19, 22, 0}, {23, 25, 0}};
+    decoder.decode(text, tokens, 0, trie);
+    EXPECT_EQ(text, "abcgo xyz*** ab*cd abc de");
 }

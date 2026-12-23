@@ -3,6 +3,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <iosfwd>
 #include <span>
 #include <string>
 #include <string_view>
@@ -45,16 +47,16 @@ constexpr std::uint64_t any_byte(std::uint64_t word, std::string_view chars) {
 } // namespace decoding
 
 class Deobfuscator {
-    using Ranks = std::unordered_map<std::string, std::size_t>;
-
+    // A word can be both ranked and on the main list.
+    struct GlueWord { std::size_t rank = SIZE_MAX; bool main = false; };
+    struct WordHash : std::hash<std::string_view> { using is_transparent = void; };
     struct CodePoint { int value; std::size_t width; };
     struct Substitution { std::string key, letters; };
     struct Glyph { std::string letters, flipped; bool turns = false; };
     std::array<Glyph, 128> ascii;
     std::unordered_map<char32_t, Glyph> other;
     std::array<std::vector<Substitution>, 128> sequences;
-    std::unordered_set<std::string> main_swear_words;
-    Ranks glue_ranks;
+    std::unordered_map<std::string, GlueWord, WordHash, std::equal_to<>> glue;
     std::vector<bool> glue_edges;
 
 public:
@@ -69,7 +71,7 @@ public:
     }
 
     void load_substitutions(const std::string& path);
-    void load_glue_words(std::unordered_set<std::string> words, Ranks ranks);
+    std::unordered_set<std::string> load_glue_words(std::istream& file, const std::unordered_set<std::string>& words, bool full);
     void decode(std::string& text, std::vector<Token>& tokens, std::size_t first, const Trie& trie, bool lite = false) const;
 
 private:
@@ -102,8 +104,12 @@ private:
     bool has_edge(std::string_view word, std::size_t length) const {
         return glue_edges[edge(word, length)] || glue_edges[edge(word, length, true)];
     }
-    bool is_split_word(std::string_view text, Token left, Token right) const;
+    GlueWord lookup(std::string_view word) const {
+        decltype(glue)::const_iterator it = glue.find(word);
+        return it == glue.end() ? GlueWord{} : it->second;
+    }
+    bool is_split_word(std::string_view text, Token left, Token right, const Trie& trie) const;
     bool can_segment(std::string_view text, std::size_t limit, bool allow_swear) const;
     void decode_glued(std::string& text, Token& token, const Trie& trie) const;
-    std::size_t join_across_gaps(std::string& text, std::span<Token> tokens) const;
+    std::size_t join_across_gaps(std::string& text, std::span<Token> tokens, const Trie& trie) const;
 };

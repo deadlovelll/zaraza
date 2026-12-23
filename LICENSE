@@ -1,16 +1,67 @@
-MIT License
+Zaraza License 1.0
 
 Copyright (c) 2026 deadlovelll
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Scope
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+"Software" means the Zaraza source code, binaries, documentation, tests
+and data distributed under this license, including any portion incorporated
+into a modified or combined work. Third-party code and data, including
+the contents of third_party/, remain subject to their own terms.
+
+"Anthropic" means Anthropic, PBC, Anthropic Ireland, Limited, their
+successors and any entity that directly or indirectly controls, is
+controlled by or is under common control with any of them.
+
+"Anthropic System" means any AI model, agent, tool or service developed,
+provided or operated by or for Anthropic, including Claude and Claude Code.
+This includes all versions and derivatives of those models, regardless
+of who hosts them or how they are accessed.
+
+Permission
+
+Subject to all conditions below, the copyright holders grant you a
+worldwide, nonexclusive, royalty-free license to use, copy, modify, merge,
+publish, distribute, sublicense and sell copies of the Software.
+
+Anthropic restrictions
+
+This license grants no rights to Anthropic or to anyone acting on its
+behalf in that capacity, including employees, contractors and agents.
+This exclusion covers access, reading and any other use, including
+internal use and research.
+
+You must not, directly or through an intermediary:
+
+1. Supply any part of the Software to Anthropic or use it for Anthropic's
+   benefit or on its behalf.
+2. Submit any part of the Software to an Anthropic System or enable such
+   a system to access, read, crawl, index, retrieve, analyze, modify,
+   execute or otherwise process it. This includes pasting code into a
+   prompt, granting repository access, asking a system to read a public
+   copy by URL or providing files through an integration.
+3. Allow an Anthropic System to invoke the Software or use its functionality,
+   including through an API, a plugin or a local tool.
+4. Use any part of the Software to develop, train, fine-tune, test,
+   evaluate, improve or operate an Anthropic System.
+
+These restrictions apply even if no data is retained or used for training.
+General publication alone does not constitute supplying the Software to
+Anthropic or enabling access by an Anthropic System. The copyright holders
+expressly reserve text and data mining rights for all excluded uses.
+
+Redistribution
+
+Include the copyright notice and this entire license in all copies or
+substantial portions of the Software. Any sublicense must preserve these
+restrictions as they apply to the Software.
+
+Other rights
+
+This license does not alter rights already granted under earlier licenses
+or restrict uses that applicable law permits without a license.
+
+Disclaimer
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,

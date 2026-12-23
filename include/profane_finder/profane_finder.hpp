@@ -1,14 +1,14 @@
 #pragma once
 
+#include <cerrno>
 #include <cstddef>
-#include <cstdint>
 #include <format>
+#include <fstream>
 #include <span>
 #include <string>
 #include <string_view>
-#include <unordered_map>
+#include <system_error>
 #include <unordered_set>
-#include <utility>
 #include <vector>
 
 #include "censor_words_loader/censor_words_loader.hpp"
@@ -42,14 +42,11 @@ public:
             ? std::format("data/{}/profanity_words/profanity_wordslist.txt", lang) : custom_dictionary);
         if (!substitutions.empty()) deobfuscator.load_substitutions(substitutions);
 
-        // Only the most frequent words stay visible inside phrases.
-        constexpr std::size_t common = 150;
-        std::unordered_map<std::string, std::size_t> ranks =
-            loader.load_ranks(glue_dictionary, deobfuscate ? SIZE_MAX : common);
-        for (const std::pair<const std::string, std::size_t>& entry : ranks) {
-            if (entry.second < common) swear_word_hider.common_words.insert(entry.first);
+        if (!glue_dictionary.empty()) {
+            std::ifstream file(glue_dictionary);
+            if (!file) throw std::system_error(errno, std::generic_category(), "cannot open the word list " + glue_dictionary);
+            swear_word_hider.common_words = deobfuscator.load_glue_words(file, lists.main, deobfuscate);
         }
-
         lists.ambiguous = loader.load_file(ambiguous_dictionary);
         lists.use_context = ambiguous || !context_dictionary.empty();
         swear_word_hider.ambiguous = ambiguous;
@@ -66,7 +63,6 @@ public:
         words.insert(lists.main.begin(), lists.main.end());
         words.insert(lists.ambiguous.begin(), lists.ambiguous.end());
         trie = TrieLoader(words, lists).get_trie();
-        if (deobfuscate && !ranks.empty()) deobfuscator.load_glue_words(std::move(lists.main), std::move(ranks));
     }
     std::vector<SourceSpan> find_spans(std::string_view text, tf::Executor* executor);
     bool worth_splitting(std::size_t size);

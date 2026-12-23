@@ -19,6 +19,7 @@ inline constexpr Group punctuation{"!\"#$%&()*+-./<=>?@[\\]^_`{|}~"}, latin{"dfg
 constexpr std::string_view beside = "$@", between = "!|+#";
 
 constexpr unsigned max_gap = 3, max_inner = 6, max_edge = 3, max_stem = 3, max_retry_tokens = 6;
+constexpr unsigned common_words = 150, max_piece = 32, max_glued = 255;
 constexpr unsigned short_joiners = 300, glue_joiners = 3000, min_long_word = 4, min_glued_word = 3;
 constexpr int max_shared_edges = 5;
 constexpr bool protect_known_pairs = true, protect_known_words = true, protect_common_phrases = true;
