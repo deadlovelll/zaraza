@@ -1,40 +1,49 @@
 #include <gtest/gtest.h>
 
-#include <span>
-#include <string_view>
-
 #include "deobfuscator/deobfuscator.hpp"
 #include "deobfuscator/rules.hpp"
 #include "deobfuscator/spelling.hpp"
 #include "trie_loader/trie_loader.hpp"
 
 using spelling::Choices;
-using spelling::Verdict;
 
 TEST(SpellingTest, PolicyCanPreferALaterWordOrKeepTheFirstFallback) {
-    const Trie trie = TrieLoader({"cat", "cot", "cut"}).get_trie();
+    const WordLists lists{{"cut"}, {"cat", "cot", "cut"}, true};
+    const Trie trie = TrieLoader({"cat", "cot", "cut"}, lists).get_trie();
     const Choices pattern[] = {{"c"}, {"aou"}, {"t"}};
     spelling::Spelling result;
-    ASSERT_TRUE(spelling::find(trie, pattern, result, [](std::span<const std::string_view>) { return Verdict::accept; }));
+    ASSERT_TRUE(spelling::find(trie, pattern, result, decoding::Words::any));
     EXPECT_EQ(result[1], "a");
-    ASSERT_TRUE(spelling::find(trie, pattern, result, [](std::span<const std::string_view> parts) {
-        return parts[1] == "u" ? Verdict::accept : Verdict::fallback;
-    }));
+    ASSERT_TRUE(spelling::find(trie, pattern, result, decoding::Words::prefer_main));
     EXPECT_EQ(result[1], "u");
-    ASSERT_TRUE(spelling::find(trie, pattern, result, [](std::span<const std::string_view>) { return Verdict::fallback; }));
+    EXPECT_TRUE(spelling::find(trie, pattern, result, decoding::Words::main_only));
+    const Choices fallback[] = {{"c"}, {"ao"}, {"t"}};
+    ASSERT_TRUE(spelling::find(trie, fallback, result, decoding::Words::prefer_main));
     EXPECT_EQ(result[1], "a");
+    EXPECT_FALSE(spelling::find(trie, fallback, result, decoding::Words::main_only));
+}
+
+TEST(SpellingTest, VariantIsNotAMaskFallbackUnlessTheMainListIsEmpty) {
+    const Choices pattern[] = {{"c"}, {"a"}, {"t"}};
+    spelling::Spelling result;
+    const Trie restricted = TrieLoader({"cat", "cot"}, {{"cot"}, {}}).get_trie();
+    EXPECT_FALSE(spelling::find(restricted, pattern, result, decoding::Words::prefer_main));
+    EXPECT_TRUE(spelling::find(restricted, pattern, result, decoding::Words::any));
+    const Trie unrestricted = TrieLoader({"cat"}).get_trie();
+    EXPECT_TRUE(spelling::find(unrestricted, pattern, result, decoding::Words::prefer_main));
+    EXPECT_FALSE(spelling::find(unrestricted, pattern, result, decoding::Words::reject));
 }
 
 TEST(SpellingTest, RequiresAWholeWordAndExplicitPermissionToSkip) {
     const Trie trie = TrieLoader({"cat", "cât", "xcake"}).get_trie();
     Choices pattern[] = {{"x"}, {"c"}, {"a", U'â', "â"}, {"t"}};
     spelling::Spelling result;
-    EXPECT_FALSE(spelling::find(trie, pattern, result, [](std::span<const std::string_view>) { return Verdict::accept; }));
+    EXPECT_FALSE(spelling::find(trie, pattern, result, decoding::Words::any));
     pattern[0].skippable = true;
-    ASSERT_TRUE(spelling::find(trie, pattern, result, [](std::span<const std::string_view>) { return Verdict::accept; }));
+    ASSERT_TRUE(spelling::find(trie, pattern, result, decoding::Words::any));
     EXPECT_EQ(result[2], "a");
     pattern[2].letters = {};
-    ASSERT_TRUE(spelling::find(trie, pattern, result, [](std::span<const std::string_view>) { return Verdict::accept; }));
+    ASSERT_TRUE(spelling::find(trie, pattern, result, decoding::Words::any));
     EXPECT_EQ(result[2], "â");
 }
 
@@ -44,7 +53,7 @@ TEST(SpellingTest, BoundsTheSearchEvenWhenEveryAlternativeFails) {
     letters += 'c';
     const Choices pattern[] = {{letters}, {"a"}, {"t"}};
     spelling::Spelling result;
-    EXPECT_FALSE(spelling::find(trie, pattern, result, [](std::span<const std::string_view>) { return Verdict::accept; }));
+    EXPECT_FALSE(spelling::find(trie, pattern, result, decoding::Words::any));
 }
 
 TEST(DecodingRulesTest, SelectsDictionariesByEvidence) {
@@ -58,8 +67,9 @@ TEST(DecodingRulesTest, SelectsDictionariesByEvidence) {
 
 TEST(DeobfuscatorTest, OnlyMainDictionaryWordsCanBeGlued) {
     Deobfuscator decoder;
-    decoder.load_glue_words({"abc"}, {{"go", 0}});
-    const Trie trie = TrieLoader({"abc", "abcd"}).get_trie();
+    const WordLists lists{{"abc"}, {}};
+    decoder.load_glue_words(lists.main, {{"go", 0}});
+    const Trie trie = TrieLoader({"abc", "abcd"}, lists).get_trie();
     std::string text = "abcdgo abcgo";
     std::vector<Token> tokens = {{0, 6, 0}, {7, 12, 0}};
     decoder.decode(text, tokens, 0, trie);

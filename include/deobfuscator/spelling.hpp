@@ -6,6 +6,7 @@
 #include <span>
 #include <string_view>
 
+#include "deobfuscator/rules.hpp"
 #include "node/node.hpp"
 
 namespace spelling {
@@ -19,15 +20,13 @@ struct Choices {
     std::string_view literal{};
     bool skippable = false;
 };
-enum class Verdict { reject, fallback, accept };
 
 // Each edge consumes one input position. Only literal edges can occupy multiple bytes.
-template<class Rank>
 struct Search {
     const Trie& trie;
     std::span<const Choices> pattern;
     Spelling& path;
-    Rank& rank;
+    decoding::Words policy;
     std::optional<Spelling> backup{};
     unsigned steps = 0;
 
@@ -45,9 +44,9 @@ struct Search {
             if (++steps > max_steps || prefix.matches.empty()) return false;
             const Match& match = prefix.matches.front();
             if (match.spaces || match.length != prefix.depth) return false;
-            const Verdict verdict = rank(std::span<std::string_view>(path).first(i));
-            if (verdict == Verdict::fallback && !backup) backup = path;
-            return verdict == Verdict::accept;
+            const decoding::Verdict verdict = decoding::rank(policy, match.kind);
+            if (verdict == decoding::Verdict::fallback && !backup) backup = path;
+            return verdict == decoding::Verdict::accept;
         }
 
         const Choices& slot = pattern[i];
@@ -62,10 +61,9 @@ struct Search {
     }
 };
 
-template<class Rank>
-bool find(const Trie& trie, std::span<const Choices> pattern, Spelling& path, Rank rank) {
-    if (pattern.empty() || pattern.size() > max_units || trie.nodes.empty()) return false;
-    Search<Rank> search{trie, pattern, path, rank};
+inline bool find(const Trie& trie, std::span<const Choices> pattern, Spelling& path, decoding::Words policy) {
+    if (policy == decoding::Words::reject || trie.nodes.empty() || pattern.empty() || pattern.size() > max_units) return false;
+    Search search{trie, pattern, path, trie.has_main ? policy : decoding::Words::any};
     if (search.walk(0, 0)) return true;
     if (search.backup) path = *search.backup;
     return search.backup.has_value();

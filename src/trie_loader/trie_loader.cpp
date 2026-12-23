@@ -7,17 +7,29 @@
 
 #include <utf8proc.h>
 
-TrieLoader::TrieLoader(const std::unordered_set<std::string>& words, const std::unordered_set<std::string>& contextual) {
+TrieLoader::TrieLoader(const std::unordered_set<std::string>& words, const WordLists& lists) {
     trie.filter = WordFilter(words);
-    const std::size_t count = count_nodes(words);
+    trie.has_main = !lists.main.empty();
+    // The main list takes precedence when a spelling occurs in several lists.
+    std::vector<Entry> sorted;
+    sorted.reserve(words.size());
+    for (const std::string& word : words) {
+        if (word.size() <= 1) continue;
+        WordKind kind = WordKind::variant;
+        if (lists.main.contains(word)) kind = WordKind::main;
+        else if (lists.ambiguous.contains(word)) kind = WordKind::ambiguous;
+        sorted.push_back({word, kind});
+    }
+    std::ranges::sort(sorted, {}, &Entry::word);
+    const std::size_t count = count_nodes(sorted);
     if (count - 1 > UINT32_MAX / sizeof(Node)) throw std::length_error("Dictionary too large");
     trie.nodes.reserve(count);
     trie.nodes.emplace_back();
     for (std::size_t i = 0; i < alphabet.size(); ++i) {
         trie.columns[static_cast<unsigned char>(alphabet[i])] = static_cast<std::uint8_t>(i + 1);
     }
-    for (const std::string& word : words) {
-        if (word.size() > 1) insert(word, contextual.contains(word));
+    for (const Entry& entry : sorted) {
+        insert(entry.word, entry.kind, lists.use_context && entry.kind == WordKind::ambiguous);
     }
     build_links();
 }
@@ -26,13 +38,11 @@ Trie TrieLoader::get_trie() {
     return std::move(trie);
 }
 
-std::size_t TrieLoader::count_nodes(const std::unordered_set<std::string>& words) {
-    std::vector<std::string_view> sorted(words.begin(), words.end());
-    std::ranges::sort(sorted);
+std::size_t TrieLoader::count_nodes(const std::vector<Entry>& sorted) {
     std::size_t count = 1;
     std::string_view previous;
-    for (std::string_view word : sorted) {
-        if (word.size() <= 1) continue;
+    for (const Entry& entry : sorted) {
+        std::string_view word = entry.word;
         std::string_view::const_iterator first = std::ranges::mismatch(word, previous).in1;
         // A shared prefix may stop in the middle of a UTF-8 character.
         while (first != word.begin() && first != word.end() && (*first & 0xC0) == 0x80) {
@@ -44,7 +54,7 @@ std::size_t TrieLoader::count_nodes(const std::unordered_set<std::string>& words
     return count;
 }
 
-void TrieLoader::insert(const std::string& word, bool contextual) {
+void TrieLoader::insert(std::string_view word, WordKind kind, bool contextual) {
     const std::uint8_t* bytes = reinterpret_cast<const std::uint8_t*>(word.data());
     // Transitions store byte offsets so the matcher can use them directly.
     std::uint32_t offset = 0;
@@ -65,7 +75,7 @@ void TrieLoader::insert(const std::string& word, bool contextual) {
         trie.nodes.emplace_back().depth = static_cast<std::uint32_t>(i);
     }
     std::size_t spaces = std::count(word.begin(), word.end(), ' ');
-    trie.nodes[offset / sizeof(Node)].matches.push_back({word.size(), spaces, contextual});
+    trie.nodes[offset / sizeof(Node)].matches.push_back({word.size(), spaces, kind, contextual});
     trie.max_spaces = std::max(trie.max_spaces, spaces);
 }
 

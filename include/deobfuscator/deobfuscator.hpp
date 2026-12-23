@@ -45,7 +45,6 @@ constexpr std::uint64_t any_byte(std::uint64_t word, std::string_view chars) {
 } // namespace decoding
 
 class Deobfuscator {
-    using WordSet = std::unordered_set<std::string>;
     using Ranks = std::unordered_map<std::string, std::size_t>;
 
     struct CodePoint { int value; std::size_t width; };
@@ -54,12 +53,12 @@ class Deobfuscator {
     std::array<Glyph, 128> ascii;
     std::unordered_map<char32_t, Glyph> other;
     std::array<std::vector<Substitution>, 128> sequences;
+    std::unordered_set<std::string> main_swear_words;
     Ranks glue_ranks;
     std::vector<bool> glue_edges;
 
 public:
     Trie context_trie;
-    WordSet main_swear_words, mask_words;
 
     Deobfuscator() {
         for (char c : alphabet.substr(1)) ascii[c].letters = c;
@@ -70,7 +69,7 @@ public:
     }
 
     void load_substitutions(const std::string& path);
-    void load_glue_words(const WordSet& words, Ranks ranks);
+    void load_glue_words(std::unordered_set<std::string> words, Ranks ranks);
     void decode(std::string& text, std::vector<Token>& tokens, std::size_t first, const Trie& trie, bool lite = false) const;
 
 private:
@@ -94,8 +93,6 @@ private:
     std::size_t next_marker(std::string_view text, std::size_t pos) const;
 
     const Glyph* lookup_glyph(char32_t code) const;
-    bool find_spelling(const Trie& trie, std::span<const spelling::Choices> pattern,
-                       decoding::Words policy, spelling::Spelling& path) const;
     bool decode_chunk(std::string& text, Token chunk, const Trie& trie, bool whole) const;
 
     std::string_view word_edge(std::string_view word, std::size_t length, bool suffix) const {

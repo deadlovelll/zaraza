@@ -3,6 +3,8 @@
 #include <array>
 #include <string_view>
 
+#include "node/node.hpp"
+
 namespace decoding {
 
 struct Group {
@@ -54,6 +56,15 @@ struct Evidence {
 };
 
 enum class Words { reject, any, prefer_main, main_only };
+
+enum class Verdict { reject, fallback, accept };
+
+constexpr Verdict rank(Words policy, WordKind kind) {
+    if (policy == Words::reject) return Verdict::reject;
+    if (policy == Words::any || kind == WordKind::main) return Verdict::accept;
+    if (policy == Words::prefer_main && kind == WordKind::ambiguous) return Verdict::fallback;
+    return Verdict::reject;
+}
 
 constexpr Words select_words(const Evidence& e) {
     const unsigned limit = e.inner_masks && e.letters >= 2 ? max_inner : 2;

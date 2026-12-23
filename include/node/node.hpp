@@ -9,11 +9,13 @@
 
 #include "word_filter/word_filter.hpp"
 
+enum class WordKind { main, ambiguous, variant };
+
 struct Match {
     std::size_t length;
     std::size_t spaces;
-    // An ambiguous word: counts only next to a context word (you dick, not Moby Dick)
-    bool contextual = false;
+    WordKind kind;
+    bool contextual;
 };
 
 inline constexpr std::string_view alphabet = " 0123456789abcdefghijklmnopqrstuvwxyz";
@@ -32,6 +34,7 @@ struct Trie {
     std::array<std::uint8_t, 128> columns{};
     std::size_t max_spaces = 0;
     WordFilter filter;
+    bool has_main = false;
 
     const Node& at(std::uint32_t offset) const {
         return *reinterpret_cast<const Node*>(reinterpret_cast<const char*>(nodes.data()) + offset);

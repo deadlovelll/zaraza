@@ -154,19 +154,6 @@ const Deobfuscator::Glyph* Deobfuscator::lookup_glyph(char32_t code) const {
     return it == other.end() ? nullptr : &it->second;
 }
 
-bool Deobfuscator::find_spelling(const Trie& trie, std::span<const spelling::Choices> pattern,
-                                 decoding::Words policy, spelling::Spelling& path) const {
-    if (policy == decoding::Words::reject) return false;
-    return spelling::find(trie, pattern, path, [this, policy](std::span<const std::string_view> parts) -> spelling::Verdict {
-        if (policy == decoding::Words::any || main_swear_words.empty()) return spelling::Verdict::accept;
-        std::string candidate;
-        for (std::string_view piece : parts) candidate += piece;
-        if (main_swear_words.contains(candidate)) return spelling::Verdict::accept;
-        if (policy == decoding::Words::prefer_main && mask_words.contains(candidate)) return spelling::Verdict::fallback;
-        return spelling::Verdict::reject;
-    });
-}
-
 bool Deobfuscator::decode_chunk(std::string& text, Token chunk, const Trie& trie, bool whole) const {
     std::array<spelling::Choices, spelling::max_units> slots;
     std::array<std::size_t, spelling::max_units + 1> offsets;
@@ -238,14 +225,14 @@ bool Deobfuscator::decode_chunk(std::string& text, Token chunk, const Trie& trie
     }
 
     spelling::Spelling path;
-    if (!find_spelling(trie, pattern, policy, path)) {
+    if (!spelling::find(trie, pattern, path, policy)) {
         if (!whole || !foreign) return false;
         if (turned) {
             reverse_utf8(text, chunk);
             if (decode_chunk(text, chunk, trie, false)) return true;
             reverse_utf8(text, chunk);
         }
-        if (!find_spelling(context_trie, pattern, policy, path)) return false;
+        if (!spelling::find(context_trie, pattern, path, policy)) return false;
     }
 
     // Keep byte offsets stable for the mapping back to the original text.
@@ -266,8 +253,8 @@ std::uint32_t Deobfuscator::edge(std::string_view word, std::size_t length, bool
     return (bytes * multiplier) >> 48;
 }
 
-void Deobfuscator::load_glue_words(const WordSet& words, Ranks ranks) {
-    main_swear_words = words;
+void Deobfuscator::load_glue_words(std::unordered_set<std::string> words, Ranks ranks) {
+    main_swear_words = std::move(words);
     glue_ranks = std::move(ranks);
     glue_edges.assign(decoding::edge_slots + decoding::ascii_triples, false);
     for (bool suffix : {false, true}) {
@@ -275,7 +262,7 @@ void Deobfuscator::load_glue_words(const WordSet& words, Ranks ranks) {
         for (const Ranks::value_type& entry : glue_ranks) {
             if (entry.first.size() >= 4) ++counts[word_edge(entry.first, 4, suffix)];
         }
-        for (std::string_view w : words) {
+        for (std::string_view w : main_swear_words) {
             if (w.size() < 3 || w.find(' ') != w.npos) continue;
             if (w.size() == 3 && ((w[0] | w[1] | w[2]) & 128)) continue;
             const bool common = w.size() >= 6 && counts[word_edge(w, 4, suffix)] > decoding::max_shared_edges;
@@ -337,10 +324,9 @@ void Deobfuscator::decode_glued(std::string& text, Token& token, const Trie& tri
     for (std::size_t end = 1; end <= word.size(); ++end) {
         node = trie.next(node, static_cast<char32_t>(word[end - 1]));
         for (const Match& m : trie.at(node).matches) {
-            if (m.spaces || m.length > end || m.length < decoding::min_glued_word || m.length == word.size()) continue;
+            if (m.kind != WordKind::main || m.spaces || m.length < decoding::min_glued_word
+                || m.length > end || m.length == word.size()) continue;
             const std::size_t start = end - m.length;
-            // The common trie also contains variants and contextual words.
-            if (!main_swear_words.contains(std::string(word.substr(start, m.length)))) continue;
             if (decoding::protect_known_words && glue_ranks.contains(std::string(word))) return;
             const unsigned limit = m.length >= decoding::min_long_word ? decoding::glue_joiners : decoding::short_joiners;
             if (!can_segment(word.substr(0, start), limit, true)) continue;
