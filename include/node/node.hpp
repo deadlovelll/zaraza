@@ -40,9 +40,12 @@ struct Trie {
         if (ch < columns.size()) {
             return at(offset).ascii[columns[ch]];
         }
+        return other_transition(offset, ch);
+    }
+    std::uint32_t other_transition(std::uint32_t offset, char32_t ch) const {
         for (;;) {
-            const auto& node = at(offset);
-            auto it = node.others.find(ch);
+            const Node& node = at(offset);
+            std::unordered_map<char32_t, std::uint32_t>::const_iterator it = node.others.find(ch);
             if (it != node.others.end()) {
                 return it->second;
             }
