@@ -1,394 +1,212 @@
+#include "swear_word_hider/swear_word_hider.hpp"
+
 #include <algorithm>
 #include <bit>
 #include <cstring>
-#include <span>
-#include <string>
-#include <string_view>
-#include <unordered_map>
-#include <vector>
-
-#include "swear_word_hider/swear_word_hider.hpp"
-
 #include <utf8proc.h>
 
 void SwearWordHider::find_profane_tokens(
-    const std::string& text,
-    std::vector<Token>& tokens,
-    const Trie& trie,
-    ProfaneSearch& search
+    const std::string& text, std::vector<Token>& tokens, const Trie& trie, ProfaneSearch& search
 ) {
-    const utf8proc_uint8_t* bytes = reinterpret_cast<const utf8proc_uint8_t*>(text.data());
+    const std::uint8_t* bytes = reinterpret_cast<const std::uint8_t*>(text.data());
     std::uint32_t node = search.node;
     std::size_t next = search.carried;
-    for (std::size_t block = search.carried; block < tokens.size(); block += 64) {
-        std::uint64_t keep = trie.filter.may_match(text, tokens, block);
-        while (keep != 0) {
-            std::size_t k = block + static_cast<std::size_t>(std::countr_zero(keep));
-            keep &= keep - 1;
-            // A skipped token can't be inside a match
-            if (k != next) {
-                node = 0;
-            }
+    std::vector<Token>& hits = search.profane_tokens;
+    for (std::size_t block = next; block < tokens.size(); block += 64) {
+        for (std::uint64_t keep = trie.filter.may_match(text, tokens, block); keep; keep &= keep - 1) {
+            std::size_t k = block + std::countr_zero(keep);
+            // Skipped tokens break phrases.
+            node = trie.next(k == next ? node : 0, U' ');
             next = k + 1;
-            node = trie.next(node, U' ');
-            const Token token = tokens[k];
+            const Token& token = tokens[k];
             for (std::size_t i = token.start; i < token.end;) {
-                if (bytes[i] == static_cast<utf8proc_uint8_t>(token.separator)) {
-                    ++i;
-                    continue;
-                }
-                if (bytes[i] < 0x80) {
-                    node = trie.next(node, bytes[i]);
-                    ++i;
-                    continue;
-                }
-                // Inline UTF-8 decode, tokenizer already validated it
-                std::size_t len = bytes[i] >= 0xF0 ? 4 : bytes[i] >= 0xE0 ? 3 : 2;
-                // Lead byte bits, then 6 bits per continuation byte
-                char32_t code_point = bytes[i] & (0x7Fu >> len);
-                for (std::size_t j = 1; j < len; ++j) {
-                    code_point = (code_point << 6) | (bytes[i + j] & 0x3Fu);
-                }
-                node = trie.next(node, code_point);
-                i += len;
+                std::int32_t cp = bytes[i];
+                std::ptrdiff_t width = cp < 128 ? 1 : utf8proc_iterate(bytes + i, token.end - i, &cp);
+                if (width <= 0) { node = 0; break; }
+                i += width;
+                if (cp != token.separator) node = trie.next(node, cp);
             }
             for (const Match& match : trie.at(node).matches) {
-                std::size_t matched = matched_tokens(text, tokens, k, match);
-                std::size_t skipped = matched == 0 ? leading_article(text, token, match) : 0;
-                if (matched == 0 && skipped == 0) {
-                    continue;
+                if (match.spaces > k) continue;
+                std::size_t first = k - match.spaces;
+                std::size_t length = match.spaces;
+                for (const Token& part : std::span(tokens).subspan(first, match.spaces + 1)) {
+                    std::string_view word(text.data() + part.start, part.end - part.start);
+                    length += word.size();
+                    if (part.separator) length -= std::ranges::count(word, part.separator);
                 }
-                matched = std::max<std::size_t>(matched, 1);
-                std::uint8_t doubt = 0;
-                if (match.contextual) {
-                    Context context = in_context(text, tokens, k + 1 - matched, k);
-                    doubt = context == Context::yes ? 0 : context == Context::unless_name || ambiguous ? 1 : 2;
+                std::size_t skip = 0;
+                if (length != match.length) {
+                    // In "a f u c k" the tokenizer absorbed the article.
+                    if (match.spaces || token.separator != ' ' || length != match.length + 1
+                        || (text[token.start] != 'a' && text[token.start] != 'i')) continue;
+                    skip = 2;
                 }
-                // A word a surer match already hides stays hidden: Fuck it
-                while (
-                    !search.profane_tokens.empty()
-                    && search.profane_tokens.back().start >=
-                    search.dropped + tokens[k + 1 - matched].start + skipped
-                    && search.profane_tokens.back().doubt >= doubt
-                ) {
-                    search.profane_tokens.pop_back();
-                }
-                // A phrase hides all but its one- and two-letter and common words, if anything is left: i will **** you
-                auto common = [&](std::size_t m) {
-                    return tokens[m].end - tokens[m].start <= 2
-                        || common_words.contains(text.substr(tokens[m].start, tokens[m].end - tokens[m].start));
-                };
-                std::size_t rare = 0;
-                for (std::size_t m = k + 1 - matched; matched > 1 && m <= k; ++m) {
-                    rare += common(m) ? 0 : 1;
-                }
-                for (std::size_t m = k + 1 - matched; m <= k; ++m) {
-                    if (rare > 0 && common(m)) {
-                        continue;
-                    }
-                    std::size_t start = tokens[m].start + (m == k ? skipped : 0);
-                    if (
-                        doubt > 0 && !search.profane_tokens.empty()
-                        && search.profane_tokens.back().start >= search.dropped + start
-                    ) {
-                        continue;
-                    }
-                    search.profane_tokens.push_back(
-                        {search.dropped + start, search.dropped + tokens[m].end, tokens[m].separator, doubt}
-                    );
+                Doubt level = match.contextual ? doubt(text, tokens, first, k) : certain;
+                std::size_t start = search.dropped + tokens[first].start + skip;
+                while (!hits.empty() && hits.back().start >= start && hits.back().doubt >= level) hits.pop_back();
+
+                // Keep common words visible unless that would expose the whole phrase.
+                std::size_t first_rare = first;
+                while (match.spaces && first_rare <= k && common(text, tokens[first_rare])) ++first_rare;
+                for (std::size_t i = first_rare <= k ? first_rare : first; i <= k; ++i) {
+                    const Token& part = tokens[i];
+                    if (i > first_rare && common(text, part)) continue;
+                    start = search.dropped + part.start + skip;
+                    if (level && !hits.empty() && hits.back().start >= start) continue;
+                    hits.push_back({start, search.dropped + part.end, part.separator, level});
                 }
             }
         }
     }
-    if (next != tokens.size()) {
-        node = 0;
-    }
-    search.node = node;
+    search.node = next == tokens.size() ? node : 0;
     search.carried = std::min(tokens.size(), trie.max_spaces);
     tokens.erase(tokens.begin(), tokens.end() - static_cast<std::ptrdiff_t>(search.carried));
 }
 
-std::string SwearWordHider::hide_tokens(
-    std::string_view text,
-    const std::vector<SourceSpan>& spans
-) {
-    std::string censored_text;
-    censored_text.reserve(text.size());
-    std::size_t copied = 0;
-    for (const SourceSpan& span : spans) {
-        censored_text.append(text, copied, span.start - copied);
-        censored_text.append(span.stars, '*');
-        copied = span.end;
-    }
-    censored_text.append(text, copied);
-    return censored_text;
+bool SwearWordHider::common(const std::string& text, const Token& token) {
+    return token.end - token.start <= 2 || common_words.contains(text.substr(token.start, token.end - token.start));
 }
 
-std::size_t SwearWordHider::hide_tokens_inplace(
-    std::span<char> text,
-    const std::vector<SourceSpan>& spans
+std::string SwearWordHider::word_at(std::string_view text, const Token& token) {
+    std::string word(text.substr(token.start, token.end - token.start));
+    if (token.separator) std::erase(word, token.separator);
+    return word;
+}
+
+std::string_view SwearWordHider::gap(std::string_view text, std::span<const Token> tokens, std::size_t right) {
+    // At a batch boundary no further context is available.
+    if (!right || right == tokens.size()) return "\n";
+    return text.substr(tokens[right - 1].end, tokens[right].start - tokens[right - 1].end);
+}
+
+SwearWordHider::Doubt SwearWordHider::doubt(
+    std::string_view text, std::span<const Token> tokens, std::size_t first, std::size_t last
 ) {
-    std::size_t written = 0;
+    bool line_start = gap(text, tokens, first).find('\n') != text.npos;
+    bool line_end = gap(text, tokens, last + 1).find('\n') != text.npos;
+    if ((line_start || line_end) && first == last && edge_words.contains(word_at(text, tokens[first]))) return certain;
+    if (last + 1 < tokens.size() && context_words.contains(word_at(text, tokens[last + 1]))) return certain;
+
+    // Look back two words, ignoring short ones for distance: "you are an idiot".
+    for (std::size_t i = first, words = 0; i && words < 2;) {
+        std::string word = word_at(text, tokens[--i]);
+        if (context_words.contains(word)) return certain;
+        words += word.size() > 2;
+    }
+    // A context pair can end up to seven words back in this clause.
+    for (std::size_t i = first; i > 1 && first - i < 7; --i) {
+        if (gap(text, tokens, i).find_first_of(".!?;\n") != text.npos) break;
+        if (context_words.contains(word_at(text, tokens[i - 2]) + " " + word_at(text, tokens[i - 1]))) return certain;
+    }
+    std::string_view tail = text.substr(tokens[last].end);
+    if (ambiguous || tail.starts_with('!') || tail.starts_with(" !") || tail.starts_with("  !")) return unless_name;
+    if ((!line_start && !line_end) || (line_start && tail.starts_with('.'))) return needs_support;
+
+    // At a line boundary only the other side can extend the line.
+    while (!line_start && last - first < short_line && gap(text, tokens, first).find('\n') == text.npos) --first;
+    while (!line_end && last - first < short_line && gap(text, tokens, last + 1).find('\n') == text.npos) ++last;
+    return last - first < short_line ? unless_name : needs_support;
+}
+
+bool SwearWordHider::title_case(std::string_view word) {
+    return !word.empty() && decoding::upper(word.front()) && std::ranges::none_of(word.substr(1), decoding::upper)
+        && std::ranges::any_of(word.substr(1), decoding::letter);
+}
+
+bool SwearWordHider::looks_like_name(std::string_view text, const SourceSpan& span) {
+    if (!title_case(text.substr(span.start, span.end - span.start))) return false;
+    std::string_view before = text.substr(0, span.start), after = text.substr(span.end);
+    if (after.starts_with('_')) return false;
+    if (!before.empty() && static_cast<unsigned char>(before.back()) < 128
+        && std::string_view(" \t\r\n\"'(").find(before.back()) == text.npos) return false;
+
+    // A reply after @user starts a sentence. Inside a sentence, "met Dick" is a name.
+    std::size_t end = before.find_last_not_of(" \t\r");
+    if (end != text.npos && std::string_view(".!?\n\"'(:").find(before[end]) == text.npos
+        && before[before.find_last_of(" \t\r\n", end) + 1] != '@') return true;
+
+    // Check the adjacent words on the same line, or a surname alone in a table cell.
+    while (!before.empty() && before.back() != '\n' && !word_char(before.back())) before.remove_suffix(1);
+    while (!after.empty() && after.front() != '\n' && !word_char(after.front())) after.remove_prefix(1);
+    std::size_t start = before.size(), stop = 0;
+    while (start && word_char(before[start - 1])) --start;
+    while (stop < after.size() && word_char(after[stop])) ++stop;
+    return (start == before.size() && !stop) || title_case(before.substr(start)) || title_case(after.substr(0, stop));
+}
+
+bool SwearWordHider::in_address(std::string_view text, const SourceSpan& span) {
+    std::size_t start = text.substr(0, span.start).find_last_of(" \t\r\n") + 1;
+    std::string_view run = text.substr(start, text.find_first_of(" \t\r\n", span.end) - start);
+    std::size_t first = span.start - start, last = span.end - start;
+    if (run.starts_with("\\\\") || (run.size() >= 3 && alnum(run[0]) && run.substr(1, 2) == ":\\")) return true;
+    // Require a directory of at least two characters to avoid treating /r/name as a path.
+    std::size_t root = run.starts_with('/') ? 1 : run.starts_with("~/") || run.starts_with("./") ? 2 : 0;
+    if (root) {
+        std::size_t i = root;
+        while (i < run.size() && (alnum(run[i]) || std::string_view("._-").find(run[i]) != text.npos)) ++i;
+        if (i - root >= 2 && i < run.size() && run[i] == '/') return true;
+    }
+
+    // Only protect the URL itself, excluding text glued to it or following an HTML entity.
+    std::size_t url = run.find("://");
+    while (url != text.npos && url && alnum(run[url - 1])) --url;
+    if (url == text.npos) url = run.find("www.");
+    if (url == text.npos) url = run.find("WWW.");
+    if (url <= first) {
+        while (url < last && (alnum(run[url]) || (url_punctuation(run[url]) && run.substr(url, 2) != "&#"))) ++url;
+        if (url == last) return true;
+    }
+
+    std::size_t at = run.find('@');
+    if (!at || at == text.npos) return false;
+    std::size_t local = at, end = at + 1;
+    while (local && (alnum(run[local - 1]) || std::string_view("._%+-").find(run[local - 1]) != text.npos)) --local;
+    while (end < run.size() && (alnum(run[end]) || run[end] == '.' || run[end] == '-')) ++end;
+    return local < at && local <= first && last <= end && run.substr(at, end - at).find('.') != text.npos;
+}
+
+// Keep a line's doubtful matches only if at least one match stands on its own.
+void SwearWordHider::drop_doubtful(std::string_view text, std::vector<SourceSpan>& spans) {
+    if (std::ranges::find(spans, needs_support, &SourceSpan::doubt) == spans.end()) return;
+    std::size_t kept = 0;
+    for (std::size_t first = 0, end = 0; first < spans.size(); first = end) {
+        bool supported = spans[first].doubt < needs_support;
+        for (end = first + 1; end < spans.size(); ++end) {
+            std::size_t from = spans[end - 1].end;
+            if (text.substr(from, spans[end].start - from).find('\n') != text.npos) break;
+            supported |= spans[end].doubt < needs_support;
+        }
+        if (!supported) continue;
+        for (std::size_t i = first; i < end; ++i) spans[kept++] = spans[i];
+    }
+    spans.resize(kept);
+}
+
+std::string SwearWordHider::hide_tokens(std::string_view text, const std::vector<SourceSpan>& spans) {
+    std::string result;
+    result.reserve(text.size());
     std::size_t copied = 0;
     for (const SourceSpan& span : spans) {
-        if (written != copied) {
-            std::memmove(text.data() + written, text.data() + copied, span.start - copied);
-        }
+        result.append(text, copied, span.start - copied);
+        result.append(span.stars, '*');
+        copied = span.end;
+    }
+    result.append(text, copied);
+    return result;
+}
+
+std::size_t SwearWordHider::hide_tokens_inplace(std::span<char> text, const std::vector<SourceSpan>& spans) {
+    std::size_t written = 0, copied = 0;
+    for (const SourceSpan& span : spans) {
+        if (written != copied) std::memmove(text.data() + written, text.data() + copied, span.start - copied);
         written += span.start - copied;
-        // Never write over input that is not copied yet
+        // Never overwrite unread input.
         std::size_t stars = std::min(span.stars, span.end - written);
         std::memset(text.data() + written, '*', stars);
         written += stars;
         copied = span.end;
     }
-    if (written != copied) {
-        std::memmove(text.data() + written, text.data() + copied, text.size() - copied);
-    }
+    if (written != copied) std::memmove(text.data() + written, text.data() + copied, text.size() - copied);
     return written + text.size() - copied;
-}
-
-// Moby Dick, Dick Cheney, met Dick: Title-case inside a sentence, or next to another Title-case word on its line
-bool SwearWordHider::looks_like_name(std::string_view text, const SourceSpan& span) {
-    auto upper = [](char c) { return c >= 'A' && c <= 'Z'; };
-    auto lower = [](char c) { return c >= 'a' && c <= 'z'; };
-    auto title_case = [&](std::string_view word) {
-        return word.size() > 1 && upper(word[0]) && std::ranges::none_of(word.substr(1), upper)
-            && std::ranges::any_of(word.substr(1), lower);
-    };
-    if (!title_case(text.substr(span.start, span.end - span.start))) {
-        return false;
-    }
-    auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
-    // Glued into a username, hashtag or compound, it is no name: @Chink_19, #Anal, Save-A-Thot
-    if (
-        (span.start > 0 && !space(text[span.start - 1]) && static_cast<unsigned char>(text[span.start - 1]) < 0x80
-            && std::string_view("\"'(").find(text[span.start - 1]) == std::string_view::npos)
-        || (span.end < text.size() && text[span.end] == '_')
-    ) {
-        return false;
-    }
-    auto word_char = [&](char c) {
-        return static_cast<unsigned char>(c) >= 0x80 || upper(c) || lower(c) || (c >= '0' && c <= '9') || c == '\'';
-    };
-    std::size_t at = span.start;
-    while (at > 0 && space(text[at - 1]) && text[at - 1] != '\n') {
-        --at;
-    }
-    // A message opens after the @names it answers: @user Cockroach
-    std::size_t mention = at;
-    while (mention > 0 && !space(text[mention - 1])) {
-        --mention;
-    }
-    if (
-        at > 0 && text[mention] != '@'
-        && std::string_view(".!?\n\"'(:").find(text[at - 1]) == std::string_view::npos
-    ) {
-        return true;
-    }
-    std::size_t prev_end = span.start;
-    while (prev_end > 0 && !word_char(text[prev_end - 1]) && text[prev_end - 1] != '\n') {
-        --prev_end;
-    }
-    std::size_t prev_start = prev_end;
-    while (prev_start > 0 && word_char(text[prev_start - 1])) {
-        --prev_start;
-    }
-    std::size_t next_start = span.end;
-    while (next_start < text.size() && !word_char(text[next_start]) && text[next_start] != '\n') {
-        ++next_start;
-    }
-    std::size_t next_end = next_start;
-    while (next_end < text.size() && word_char(text[next_end])) {
-        ++next_end;
-    }
-    // Alone on its line, a Title-case word is a name too: a surname in a table cell, Cumming
-    return title_case(text.substr(prev_start, prev_end - prev_start))
-        || title_case(text.substr(next_start, next_end - next_start)) || (prev_start == prev_end && next_start == next_end);
-}
-
-// Inside a URL, an e-mail address or a file path nothing is hidden: https://x.com/fuck, dick@company.com,
-// C:\Users\fuck; a mention stays hidden: @cocksucker
-bool SwearWordHider::in_address(std::string_view text, const SourceSpan& span) {
-    auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
-    std::size_t start = span.start;
-    while (start > 0 && !space(text[start - 1])) {
-        --start;
-    }
-    std::size_t end = span.end;
-    while (end < text.size() && !space(text[end])) {
-        ++end;
-    }
-    std::string_view run = text.substr(start, end - start);
-    auto alnum = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'); };
-    // A path has a real shape (C:\x, \\server, /home/x, ~/x): leet such as f\_/ck or /\/igger, and /r/name, are no paths
-    std::size_t root = run.starts_with("/") ? 1 : run.starts_with("~/") || run.starts_with("./") ? 2 : 0;
-    std::size_t segment = root;
-    while (root > 0 && segment < run.size() && (alnum(run[segment]) || run[segment] == '.' || run[segment] == '_' || run[segment] == '-')) {
-        ++segment;
-    }
-    if (
-        (run.size() > 2 && alnum(run[0]) && run[1] == ':' && run[2] == '\\') || run.starts_with("\\\\")
-        || (root > 0 && segment - root >= 2 && segment < run.size() && run[segment] == '/')
-    ) {
-        return true;
-    }
-    // Only the address itself: a word glued to it stays hidden, shit...http://x.com, http://t.co/x&#8221;bitch
-    auto covers = [&](std::size_t from, std::size_t to) {
-        return start + from <= span.start && span.end <= start + to;
-    };
-    std::size_t scheme = run.find("://");
-    std::size_t url = scheme != std::string_view::npos ? scheme : run.find("www.") != std::string_view::npos ? run.find("www.") : run.find("WWW.");
-    if (url != std::string_view::npos) {
-        while (scheme != std::string_view::npos && url > 0 && alnum(run[url - 1])) {
-            --url;
-        }
-        std::size_t url_end = url;
-        while (url_end < run.size() && run.substr(url_end, 2) != "&#"
-               && (alnum(run[url_end]) || std::string_view("-._~:/?#[]@!$&()*+,;=%").find(run[url_end]) != std::string_view::npos)) {
-            ++url_end;
-        }
-        if (covers(url, url_end)) {
-            return true;
-        }
-    }
-    std::size_t at = run.find('@');
-    if (at == std::string_view::npos || at == 0) {
-        return false;
-    }
-    std::size_t local = at;
-    while (local > 0 && (alnum(run[local - 1]) || std::string_view("._%+-").find(run[local - 1]) != std::string_view::npos)) {
-        --local;
-    }
-    std::size_t domain_end = at + 1;
-    while (domain_end < run.size() && (alnum(run[domain_end]) || run[domain_end] == '.' || run[domain_end] == '-')) {
-        ++domain_end;
-    }
-    return local < at && run.substr(at, domain_end - at).find('.') != std::string_view::npos && covers(local, domain_end);
-}
-
-std::size_t SwearWordHider::matched_tokens(
-    const std::string& text,
-    const std::vector<Token>& tokens,
-    std::size_t last,
-    const Match& match
-) {
-    std::size_t spaces = match.spaces;
-    if (spaces > last) {
-        return 0;
-    }
-    std::size_t length = spaces;
-    for (std::size_t k = last - spaces; k <= last; ++k) {
-        length += tokens[k].end - tokens[k].start;
-        if (tokens[k].separator != '\0') {
-            length -= static_cast<std::size_t>(std::count(
-                text.begin() + static_cast<std::ptrdiff_t>(tokens[k].start),
-                text.begin() + static_cast<std::ptrdiff_t>(tokens[k].end),
-                tokens[k].separator
-            ));
-        }
-    }
-    return length == match.length ? spaces + 1 : 0;
-}
-
-// A context word among the two words before or the one after: you dick, suck my dick, not Moby Dick.
-// Words of one or two letters before don't count toward the two: you're a dick, you are an idiot.
-// shortcut: words outside the current batch (128 KiB) are not seen; a word on a batch edge loses its context
-SwearWordHider::Context SwearWordHider::in_context(
-    const std::string& text,
-    const std::vector<Token>& tokens,
-    std::size_t first,
-    std::size_t last
-) {
-    // A decoded or spaced word counts too: y*ou, y o u
-    auto word_at = [&](std::size_t k) {
-        std::string word = text.substr(tokens[k].start, tokens[k].end - tokens[k].start);
-        if (tokens[k].separator != '\0') {
-            std::erase(word, tokens[k].separator);
-        }
-        return word;
-    };
-    auto gap_has = [&](std::size_t from, std::size_t to, std::string_view marks) {
-        return std::string_view(text).substr(from, to - from).find_first_of(marks) != std::string_view::npos;
-    };
-    // shortcut: a batch edge (128 KiB) counts as a line edge
-    bool line_start = first == 0 || gap_has(tokens[first - 1].end, tokens[first].start, "\n");
-    bool line_end = last + 1 == tokens.size() || gap_has(tokens[last].end, tokens[last + 1].start, "\n");
-    std::size_t after = tokens[last].end;
-    while (after < text.size() && after < tokens[last].end + 2 && text[after] == ' ') {
-        ++after;
-    }
-    // A strong insult opening or closing a line, gg idiots
-    if (first == last && edge_words.contains(word_at(first)) && (line_start || line_end)) {
-        return Context::yes;
-    }
-    for (std::size_t k = first, words = 0; k > 0 && words < 2;) {
-        std::string word = word_at(--k);
-        if (context_words.contains(word)) {
-            return Context::yes;
-        }
-        words += word.size() > 2;
-    }
-    if (last + 1 < tokens.size() && context_words.contains(word_at(last + 1))) {
-        return Context::yes;
-    }
-    // A two-word context phrase reaches seven words back within the clause: you are such a pathetic little dick
-    for (std::size_t k = first; k-- > 1 && first - k <= 7 && !gap_has(tokens[k].end, tokens[k + 1].start, ".!?;\n");) {
-        if (context_words.contains(word_at(k - 1) + " " + word_at(k))) {
-            return Context::yes;
-        }
-    }
-    // Any other ambiguous word shouted (dick!) or at an edge of a short line (a message, a post: in a book's
-    // paragraph an edge says little), unless a name (Moby Dick!) or a play's speaker label: BASTARD. Hast thou...
-    const std::size_t short_line = 20;
-    std::size_t words = last + 1 - first;
-    for (std::size_t k = first; k > 0 && words <= short_line && !gap_has(tokens[k - 1].end, tokens[k].start, "\n"); --k) {
-        ++words;
-    }
-    for (std::size_t k = last; k + 1 < tokens.size() && words <= short_line && !gap_has(tokens[k].end, tokens[k + 1].start, "\n"); ++k) {
-        ++words;
-    }
-    bool shouted = after < text.size() && text[after] == '!';
-    bool speaker = line_start && tokens[last].end < text.size() && text[tokens[last].end] == '.';
-    return shouted || ((line_start || line_end) && words <= short_line && !speaker) ? Context::unless_name : Context::no;
-}
-
-// A doubtful word stays hidden next to other profanity on its line: fuck this, what a dick
-void SwearWordHider::drop_doubtful(std::string_view text, std::vector<SourceSpan>& spans) {
-    if (std::ranges::none_of(spans, [](const SourceSpan& span) { return span.doubt == 2; })) {
-        return;
-    }
-    std::size_t kept = 0;
-    for (std::size_t a = 0, b = 0; a < spans.size(); a = b) {
-        bool sure = spans[a].doubt < 2;
-        for (b = a + 1; b < spans.size(); ++b) {
-            auto from = spans[b - 1].end;
-            if (text.substr(from, spans[b].start - from).find('\n') != std::string_view::npos) {
-                break;
-            }
-            sure = sure || spans[b].doubt < 2;
-        }
-        if (sure) {
-            for (std::size_t i = a; i < b; ++i) {
-                spans[kept++] = spans[i];
-            }
-        }
-    }
-    spans.resize(kept);
-}
-
-// a f u c k: spaced letters took the article in, so the word starts after it
-std::size_t SwearWordHider::leading_article(
-    const std::string& text,
-    const Token& token,
-    const Match& match
-) {
-    if (match.spaces != 0 || token.separator != ' ' || (text[token.start] != 'a' && text[token.start] != 'i')) {
-        return 0;
-    }
-    std::size_t letters = token.end - token.start - static_cast<std::size_t>(std::count(
-        text.begin() + static_cast<std::ptrdiff_t>(token.start),
-        text.begin() + static_cast<std::ptrdiff_t>(token.end),
-        ' '
-    ));
-    return letters == match.length + 1 ? 2 : 0;
 }

@@ -419,13 +419,19 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsAtLineEdgesOrNearProfanity) {
     // alone or at an edge of a short line, unless a name or a play's speaker label
     EXPECT_EQ(detector.censor("dick"), "****");
     std::string paragraph = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen";
-    EXPECT_EQ(detector.censor(paragraph + " seventeen eighteen nineteen twenty dick"), paragraph + " seventeen eighteen nineteen twenty dick");
+    paragraph += " seventeen eighteen nineteen";
+    EXPECT_EQ(detector.censor(paragraph + " dick"), paragraph + " ****");
+    EXPECT_EQ(detector.censor("dick " + paragraph), "**** " + paragraph);
+    EXPECT_EQ(detector.censor(paragraph + " twenty dick"), paragraph + " twenty dick");
+    EXPECT_EQ(detector.censor("dick twenty " + paragraph), "dick twenty " + paragraph);
     EXPECT_EQ(detector.censor("lol\ndick"), "lol\n****");
     EXPECT_EQ(detector.censor("Moby Dick"), "Moby Dick");
     EXPECT_EQ(detector.censor("Dick"), "Dick");
     EXPECT_EQ(detector.censor("BASTARD. Hast thou no shame"), "BASTARD. Hast thou no shame");
     // shouted, or with other profanity on its line
     EXPECT_EQ(detector.censor("what a dick! ok"), "what a ****! ok");
+    EXPECT_EQ(detector.censor("what a dick  ! ok"), "what a ****  ! ok");
+    EXPECT_EQ(detector.censor("what a dick   ! ok"), "what a dick   ! ok");
     EXPECT_EQ(detector.censor("Aye, Moby Dick! ok"), "Aye, Moby Dick! ok");
     EXPECT_EQ(detector.censor("fuck it, what a lovely dick ok"), "**** it, what a lovely **** ok");
     EXPECT_EQ(detector.censor("the dick and the cock ok"), "the dick and the cock ok");
