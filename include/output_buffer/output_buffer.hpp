@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstring>
 #include <string>
 #include <string_view>
 
@@ -21,19 +22,15 @@ public:
         ++used;
     }
     void append(const char* bytes, std::size_t count) {
-        for (std::size_t i = 0; i < count; ++i) {
-            push_back(bytes[i]);
+        if (count > capacity - used) [[unlikely]] {
+            data = grow(*storage, used + count);
+            capacity = storage->size();
         }
-    }
-    std::size_t size() const {
-        return used;
+        std::memcpy(data + used, bytes, count);
+        used += count;
     }
     std::string_view view() const {
         return std::string_view(data, used);
-    }
-    void keep_last(std::size_t count) {
-        std::copy(data + used - count, data + used, data);
-        used = count;
     }
     void finish() {
         storage->resize(used);

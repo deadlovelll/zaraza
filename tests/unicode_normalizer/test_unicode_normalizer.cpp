@@ -135,6 +135,49 @@ TEST_F(UnicodeNormalizerTest, SourceSpansPointToOriginalCharacters) {
     EXPECT_EQ(normalizer.map_to_source(decomposed, {{0, 3, '\0'}}, {}), (std::vector<SourceSpan>{{0, 6, 2}}));
 }
 
+TEST_F(UnicodeNormalizerTest, AsciiSpansKeepDoubtAndAccountForTrailingMarks) {
+    std::vector<Token> tokens = {{0, 3, 0, 1}};
+    EXPECT_EQ(normalizer.map_to_source("ABC more", tokens, {}), (std::vector<SourceSpan>{{0, 3, 3, 1}}));
+    EXPECT_EQ(normalizer.map_to_source("ABC\u200B", tokens, {}), (std::vector<SourceSpan>{{0, 6, 3, 1}}));
+}
+
+TEST_F(UnicodeNormalizerTest, SpacedWordAndItsSuffixShareTheFinalBoundary) {
+    std::vector<Token> tokens = {{0, 5, ' '}, {2, 5, ' '}};
+    EXPECT_EQ(normalizer.map_to_source("a b c", tokens, {}), (std::vector<SourceSpan>{{0, 5, 5}}));
+}
+
+TEST_F(UnicodeNormalizerTest, ShortAsciiBatchAppendsOnlyItsInput) {
+    for (std::size_t n = 1; n < 64; ++n) {
+        std::string text = "x" + std::string(n, 'A');
+        std::string result = "x";
+        EXPECT_EQ(normalizer.normalize_batch(text, 1, result), text.size());
+        EXPECT_EQ(result, "x" + std::string(n, 'a'));
+    }
+}
+
+TEST_F(UnicodeNormalizerTest, OverridePagesKeepOrdinaryMappings) {
+    UnicodeNormalizer decoded(true);
+    EXPECT_EQ(normalizer.normalize("ß © ﬃ 🇩🇪"), "ss © ffi 🇩🇪");
+    EXPECT_EQ(decoded.normalize("ß © ﬃ 🇩🇪"), "B C ffi 🇩🇪");
+}
+
+TEST_F(UnicodeNormalizerTest, NestedMatchPreservesSharedExpansion) {
+    std::vector<Token> tokens = {{0, 3, 0}, {1, 2, 0}, {2, 6, 0}};
+    EXPECT_EQ(normalizer.map_to_source("abﬃx", tokens, {}), (std::vector<SourceSpan>{{0, 6, 4}}));
+}
+
+TEST_F(UnicodeNormalizerTest, SharedExpansionIncludesInvisibleSuffix) {
+    std::vector<Token> tokens = {{0, 1, 0, 2}, {1, 3, 0, 1}};
+    EXPECT_EQ(normalizer.map_to_source("ﬃ\u200B", tokens, {}), (std::vector<SourceSpan>{{0, 6, 1, 2}}));
+}
+
+TEST_F(UnicodeNormalizerTest, MarkUsesLastEmittedLetterAcrossDroppedBytes) {
+    std::string text = "ب\u200B\u064E X";
+    EXPECT_EQ(normalizer.normalize(text), "ب\u064E x");
+    EXPECT_EQ(normalizer.map_to_source(text, {{0, 4, 0}, {5, 6, 0}}, {}),
+              (std::vector<SourceSpan>{{0, 7, 2}, {8, 9, 1}}));
+}
+
 TEST_F(UnicodeNormalizerTest, BatchesWithAsciiBlocksMatchWholeText) {
     std::string ascii;
     for (int i = 0; i < 20; ++i) {

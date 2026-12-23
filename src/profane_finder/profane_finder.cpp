@@ -1,7 +1,6 @@
 #include "profane_finder/profane_finder.hpp"
 
 #include <algorithm>
-#include <utility>
 
 std::vector<SourceSpan> ProfaneFinder::find_spans(std::string_view text, tf::Executor* executor) {
     if (executor != nullptr && worth_splitting(text.size())) {
@@ -75,7 +74,7 @@ std::vector<SourceSpan> ProfaneFinder::find_spans_serial(std::string_view text) 
     if (search.profane_tokens.empty()) {
         return {};
     }
-    std::vector<SourceSpan> spans = unicode_normalizer.map_to_source(text, std::move(search.profane_tokens), search.batch_starts);
+    std::vector<SourceSpan> spans = unicode_normalizer.map_to_source(text, search.profane_tokens, search.batch_starts);
     // The normalized text is lowercase: names are told by the source
     bool addresses = may_hold_address(text);
     std::erase_if(spans, [&](const SourceSpan& span) {

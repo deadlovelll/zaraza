@@ -1,8 +1,9 @@
 #pragma once
 
-#include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -10,8 +11,6 @@
 #include "batch_start/batch_start.hpp"
 #include "char_classifier/char_classifier.hpp"
 #include "diacritics_stripper/diacritics_stripper.hpp"
-#include "output_buffer/output_buffer.hpp"
-#include "source_char/source_char.hpp"
 #include "source_span/source_span.hpp"
 #include "token/token.hpp"
 
@@ -32,7 +31,7 @@ public:
     );
     std::vector<SourceSpan> map_to_source(
         std::string_view text,
-        std::vector<Token> tokens,
+        const std::vector<Token>& tokens,
         const std::vector<BatchStart>& batch_starts
     );
 private:
@@ -40,34 +39,37 @@ private:
     CharClassifier char_classifier;
     DiacriticsStripper diacritics_stripper;
 
-    template <bool with_offsets>
-    std::string normalize_text(
-        std::string_view source,
-        const std::vector<Token>* tokens,
-        std::vector<SourceSpan>* spans
-    );
+    // Source offsets only need the output length and the last UTF-8 character for combining marks.
+    struct OutputMeasure {
+        std::size_t count = 0;
+        std::uint32_t tail = 0;
 
+        // Shift out the oldest byte and put the newest one at the end of view().
+        void push_back(unsigned char c) {
+            static_assert(std::endian::native == std::endian::little);
+            tail = (tail >> 8) | (std::uint32_t(c) << 24);
+            ++count;
+        }
+        void append(const char* bytes, std::size_t length) {
+            for (std::size_t i = 0; i < length; ++i) push_back(bytes[i]);
+        }
+        std::string_view view() const { return {reinterpret_cast<const char*>(&tail), sizeof(tail)}; }
+    };
+
+    // pos and start bound the current input character. before is its normalized offset.
+    struct Cursor {
+        std::size_t pos = 0, start = 0, before = 0, produced = 0;
+    };
+    void map_batch(std::string_view source, std::span<const Token> tokens,
+                   std::vector<SourceSpan>& spans, BatchStart batch);
+
+    template <class Output>
+    Output advance(Output out, std::string_view source, Cursor& cursor, std::size_t target);
+    template <class Output>
+    Output append_slow(Output out, std::string_view text, std::size_t& pos);
     bool is_batch_start(std::string_view text, std::size_t pos);
-    SourceChar read_char(std::string_view text, std::ptrdiff_t pos);
-    CharKind classify_char(SourceChar source_char);
-    void recompose_separate_letter(std::string_view text, SourceChar& source_char, CharKind& kind);
-    OutputBuffer append_regional_indicator(OutputBuffer out, SourceChar source_char, std::string_view text);
-    OutputBuffer append_source(OutputBuffer out, SourceChar source_char, std::string_view text);
-    OutputBuffer append_compatibility_form(OutputBuffer out, char32_t code_point);
-    OutputBuffer append_case_folded(OutputBuffer out, char32_t code_point);
-    OutputBuffer append_without_diacritics(OutputBuffer out, char32_t code_point);
-    OutputBuffer append_code_point(OutputBuffer out, char32_t code_point);
-    bool is_two_byte_char(std::string_view text, std::ptrdiff_t pos);
-    bool is_regional_indicator(char32_t code_point);
-    bool is_regional_indicator_at(std::string_view text, std::ptrdiff_t pos);
+    char32_t composed(std::string_view text, char32_t cp, std::size_t& end);
     char32_t last_code_point(std::string_view text);
-    char32_t lower(char32_t code_point);
-    char lower_ascii(char c);
+    bool regional_at(std::string_view text, std::size_t pos);
     bool lower_ascii_block(const char* bytes, char* lowered);
-    using FastOutputs = std::array<std::uint8_t, 0x10000>;
-    const FastOutputs& fast_outputs();
-    FastOutputs build_fast_outputs();
-    const FastOutputs& deobfuscated_outputs();
-    FastOutputs build_deobfuscated_outputs();
-    bool is_direction_override(char32_t code_point);
 };

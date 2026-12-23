@@ -15,15 +15,11 @@ public:
     char32_t compose_separate_letter(char32_t letter, char32_t mark);
     bool is_separate_letter_base(char32_t code_point);
 private:
-    using Table = std::array<char16_t, 0x2000>;
     using ScriptTable = std::array<Script, 0x10000>;
 
-    static const Table table;
     static const ScriptTable script_table;
 
-    Table build_table();
     ScriptTable build_script_table();
-    int strip_uncached(char32_t code_point, char32_t* stripped);
     bool is_separate_letter(char32_t code_point);
     Script script_of(char32_t code_point);
 };

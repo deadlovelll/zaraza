@@ -195,7 +195,25 @@ if(WIN32)
     set_target_properties(embedpdf PROPERTIES IMPORTED_IMPLIB ${CMAKE_BINARY_DIR}/embedpdf/lib/embedpdf.dll.lib)
 endif()
 
+set(table_header "${CMAKE_CURRENT_BINARY_DIR}/normalization_table.hpp")
+if(DEFINED NORMALIZATION_TABLE)
+    configure_file("${NORMALIZATION_TABLE}" "${table_header}" COPYONLY)
+else()
+    add_executable(make_normalization_table
+        tools/normalization_table.cpp
+        src/char_classifier/char_classifier.cpp
+        src/diacritics_stripper/diacritics_stripper.cpp
+        src/confusables_mapper/confusables_mapper.cpp
+    )
+    target_include_directories(make_normalization_table PRIVATE include)
+    target_link_libraries(make_normalization_table PRIVATE utf8proc)
+    add_custom_command(OUTPUT "${table_header}"
+        COMMAND make_normalization_table "${table_header}"
+        DEPENDS make_normalization_table VERBATIM)
+endif()
+
 add_library(faster_profanity_lib
+    "${table_header}"
     src/profane_detector/profane_detector.cpp
     src/profane_finder/profane_finder.cpp
     src/file_censor/file_censor.cpp
@@ -222,6 +240,7 @@ target_include_directories(faster_profanity_lib
     PUBLIC
         ${PROJECT_SOURCE_DIR}/include
     PRIVATE
+        "${CMAKE_CURRENT_BINARY_DIR}"
         ${PROJECT_SOURCE_DIR}/third_party/mio
 )
 

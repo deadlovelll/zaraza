@@ -8,17 +8,7 @@
 
 #include <utf8proc.h>
 
-// Letters below U+2000 (Latin, Greek, Cyrillic) are stripped once, at program start: one lookup per letter
-const DiacriticsStripper::Table DiacriticsStripper::table = DiacriticsStripper().build_table();
 const DiacriticsStripper::ScriptTable DiacriticsStripper::script_table = DiacriticsStripper().build_script_table();
-
-int DiacriticsStripper::strip(char32_t code_point, char32_t* stripped) {
-    if (code_point < table.size() && table[code_point] != 0) {
-        stripped[0] = table[code_point];
-        return 1;
-    }
-    return strip_uncached(code_point, stripped);
-}
 
 bool DiacriticsStripper::is_diacritic_mark(char32_t code_point) {
     for (const CodePointRange& range : diacritic_marks) {
@@ -52,18 +42,6 @@ bool DiacriticsStripper::is_separate_letter_base(char32_t code_point) {
     return false;
 }
 
-// Stripped form of every character that strips to exactly one code point, 0 for the rest
-DiacriticsStripper::Table DiacriticsStripper::build_table() {
-    Table built{};
-    for (char32_t c = 0; c < built.size(); ++c) {
-        char32_t stripped[4];
-        if (strip_uncached(c, stripped) == 1) {
-            built[c] = static_cast<char16_t>(stripped[0]);
-        }
-    }
-    return built;
-}
-
 DiacriticsStripper::ScriptTable DiacriticsStripper::build_script_table() {
     ScriptTable built{};
     std::size_t range = 0;
@@ -76,7 +54,7 @@ DiacriticsStripper::ScriptTable DiacriticsStripper::build_script_table() {
     return built;
 }
 
-int DiacriticsStripper::strip_uncached(char32_t code_point, char32_t* stripped) {
+int DiacriticsStripper::strip(char32_t code_point, char32_t* stripped) {
     if (is_diacritic_mark(code_point)) {
         return 0;
     }
