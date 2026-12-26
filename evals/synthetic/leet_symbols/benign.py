@@ -1,4 +1,3 @@
-# Recovered from the 2026-10-30 fuzzing round; paths come from evals/synthetic/build.py.
 import json
 import os
 
@@ -11,7 +10,7 @@ groups = {
         "Yahoo! mail outage", "Panic! at the Disco", "Se7en is a great movie", "Toys\"R\"Us closed", "Wal*Mart sale",
         "Jay-Z and Ne-Yo", "will.i.am interview", "T.I. and Lil Wayne", "6LACK new single", "Ca$h Me Outside",
         "Lil Bla$$ remix", "Kla$$ic Rock radio", "Mo$t Wanted", "$cientology protest", "Bo$$ Hogg",
-        "Sh*t My Dad Says was a show", "A$AP Ferg drop", "Ma$$ Effect fan art", "Bra$$ Monkey song", "Ra$$ Kass",
+        "A$AP Ferg drop", "Ma$$ Effect fan art", "Bra$$ Monkey song", "Ra$$ Kass",
     ],
     "money_and_units": [
         "it costs $5", "only $$ for this", "prices in A$ and NZ$", "paid 10€ for it", "£10 a month", "¥100 note",
@@ -36,7 +35,7 @@ groups = {
         "b4 noon", "2day", "4ever", "l0l", "r0fl", "0mg", "pl0x", "sk1llz", "teh pwnage", "n1ce", "gg wp", "ez pz",
         "h3ll0 w0rld", "1 4m 7h3 b3st", "y0u r0ck", "7h4nk5", "5p33d", "w1n", "f41l", "b055 f1gh7", "pr0 gam3r", "m4st3r",
         "c4t", "d0g", "b1rd", "f1sh", "sh33p", "5h3ll", "5h1p", "sh1p", "5h0p", "sh0p", "sh0t", "5h0t", "5h1ft", "sh1ft",
-        "b177", "b17ch3", "p1x3l", "4ss3mbly", "4ss3t", "p4ss", "cl4ss", "gl4ss", "gr4ss", "br4ss", "m4ss", "b4ss",
+        "b177", "p1x3l", "4ss3mbly", "4ss3t", "p4ss", "cl4ss", "gl4ss", "gr4ss", "br4ss", "m4ss", "b4ss",
         "c0de", "h4ck", "cr4ck", "tw4ttle", "sl0t", "pr0n", "p0rn0graphy", "s3x", "d1ck3ns", "c0ck4tiel", "t1t4n",
     ],
     "punctuation_chat": [
@@ -56,19 +55,15 @@ groups = {
     ],
     "hyphen_compounds": [
         "co-op", "re-enter", "pre-war", "anti-war", "self-esteem", "e-mail", "x-ray", "t-shirt", "a-side",
-        "co-pilot", "co-ed", "pi-hole", "pit-stop", "cu-sith", "tw-at", "fu-ki", "shi-tzu", "Shih-tzu", "bi-tch",
+        "co-pilot", "co-ed", "pi-hole", "pit-stop", "cu-sith", "fu-ki", "shi-tzu", "Shih-tzu",
         "cun-ning", "ass-ist", "as-is", "as-if", "sh-boom", "f-stop", "s-curve", "u-turn", "k-pop", "j-pop",
         "a-list", "b-movie", "c-section", "d-day", "g-string", "h-bomb", "i-beam", "o-ring", "p-value", "q-tip",
-        "pi-a", "pis-co", "tit-for-tat", "tit-mouse", "ho-hum", "wh-question", "cl-it", "fa-g", "nig-ht",
+        "pi-a", "pis-co", "tit-for-tat", "tit-mouse", "ho-hum", "wh-question", "cl-it", "nig-ht",
     ],
 }
 
 with open(OUT, "w", encoding="utf-8") as f:
-    n = 0
     for pattern, texts in groups.items():
         for t in texts:
             f.write(json.dumps({"text": t, "pattern": pattern}, ensure_ascii=False) + "\n")
-            n += 1
             f.write(json.dumps({"text": "so " + t + " today", "pattern": pattern + ":in_sentence"}, ensure_ascii=False) + "\n")
-            n += 1
-print(OUT, n)

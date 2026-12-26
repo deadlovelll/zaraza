@@ -1,17 +1,8 @@
-"""Download the eval datasets into evals/data (git-ignored).
-
-Usage: python evals/fetch.py
-
-Needs pyarrow for the parquet corpora (pip install pyarrow). Files already present are
-skipped, so the script can be rerun after a failed download.
-"""
-
+import argparse
 import gzip
-import io
 import json
 import pathlib
 import re
-import sys
 import time
 import urllib.request
 
@@ -23,49 +14,36 @@ HOMOGLYPH = "https://raw.githubusercontent.com/pcoopercoder/The-Lies-Characters-
 FREEBSD_DICT = "https://raw.githubusercontent.com/freebsd/freebsd-src/main/share/dict/"
 
 FILES = {
-    # real comments with labels
     "jigsaw/train.csv": JIGSAW + "train.csv",
     "jigsaw/test.csv": JIGSAW + "test.csv",
     "jigsaw/test_labels.csv": JIGSAW + "test_labels.csv",
     "toxic_spans/comments.csv": TOXIC_SPANS + "comments.csv",
     "toxic_spans/annotations.csv": TOXIC_SPANS + "annotations.csv",
     "toxic_spans/spans.csv": TOXIC_SPANS + "spans.csv",
-    # Dota 2 chat with token-level toxicity labels (CONDA, ACL 2021)
     "conda/train.csv": HF + "Matrix430/CONDA/resolve/main/train.csv",
     "conda/valid.csv": HF + "Matrix430/CONDA/resolve/main/valid.csv",
     "conda/test.csv": HF + "Matrix430/CONDA/resolve/main/test.csv",
-    # the same text clean and disguised
     "noisyhate/pairs.csv": HF + "NoisyHate/Noisy_Hate_Data/resolve/main/toxic%20detection%20model%20test%20set%20with%20perturbations.csv",
     "homoglyph/tweets.csv": HOMOGLYPH + "augmented_data_drops.csv",
     "homoglyph/real_world_terms.json": HOMOGLYPH + "real_world_terms_with_homoglyphs.json",
-    # hate and threats: functional tests (HateCheck, ACL 2021) and 39.6k scored comments (Measuring Hate Speech)
     "hatecheck/test.csv": HF + "Paul/hatecheck/resolve/main/test.csv",
     "mhs/measuring-hate-speech.parquet": HF + "ucberkeley-dlab/measuring-hate-speech/resolve/main/measuring-hate-speech.parquet",
-    # Twitter and Gab: hate / offensive / normal (HateXplain, Davidson et al. 2017), offensive or not (OLID)
     "hatexplain/dataset.json": "https://raw.githubusercontent.com/hate-alert/HateXplain/master/Data/dataset.json",
     "davidson/labeled_data.csv": "https://raw.githubusercontent.com/t-davidson/hate-speech-and-offensive-language/master/data/labeled_data.csv",
     **{f"olid/{s}.parquet": HF + f"cardiffnlp/tweet_eval/resolve/main/offensive/{s}-00000-of-00001.parquet" for s in ("train", "validation", "test")},
-    # held out: 8.9M Twitch chat messages (CC BY-SA 4.0); a fixed random sample is hand-labelled in evals/labels/twitch.jsonl
     "twitch/train.parquet": HF + "lparkourer10/twitch_chat/resolve/main/data/train-00000-of-00001.parquet",
-    # held out: 1M YouTube comments, 2020-2025 (CC BY-SA 4.0); a fixed random sample is hand-labelled in evals/labels/youtube.jsonl
     "youtube/comments.csv": HF + "AmaanP314/youtube-comment-sentiment/resolve/main/youtube-comments-sentiment.csv",
-    # held out: 97k comments rated by about 10 people each, never used to pick rules
     "civil/test.parquet": HF + "google/civil_comments/resolve/main/data/test-00000-of-00001.parquet",
-    # word lists for the synthetic generators (the macOS /usr/share/dict files)
     "dict/web2": FREEBSD_DICT + "web2",
     "dict/propernames": FREEBSD_DICT + "propernames",
-    # names that must stay visible, for evals/selfcheck.py: US surnames (public domain), places of 1000+ people (CC BY 4.0)
     "dict/surnames.zip": "https://www2.census.gov/topics/genealogy/2010surnames/names.zip",
     "dict/places.zip": "https://download.geonames.org/export/dump/cities1000.zip",
-    # raw clean corpora, turned into clean/*.txt below
     "raw/c4-validation-0.json.gz": HF + "allenai/c4/resolve/main/en/c4-validation.00000-of-00008.json.gz",
     "raw/wikitext-103-train-0.parquet": HF + "Salesforce/wikitext/resolve/main/wikitext-103-raw-v1/train-00000-of-00002.parquet",
     "raw/cc_news-0.parquet": HF + "vblagoje/cc_news/resolve/main/plain_text/train-00000-of-00005.parquet",
     "raw/gazeta-test.parquet": HF + "IlyaGusev/gazeta/resolve/main/default/test/0000.parquet",
 }
 
-# Well-known books across periods and genres; Joyce and Twain are there on purpose,
-# they contain real profanity and slurs
 GUTENBERG_BOOKS = [
     11, 16, 35, 36, 43, 46, 55, 74, 76, 84, 98, 100, 105, 113, 120, 121, 135, 141, 158, 161, 174, 205,
     219, 244, 345, 514, 600, 768, 829, 996, 1080, 1184, 1232, 1257, 1260, 1322, 1342, 1399, 1400, 1497,
@@ -90,30 +68,37 @@ def download(url, target):
         except OSError as error:
             if attempt == 2:
                 raise
-            print(f"     retry after {error}", flush=True)
+            print("retry", error, flush=True)
             time.sleep(5)
 
 
 def write_lines(name, lines):
     target = DATA / "clean" / f"{name}.txt"
     target.parent.mkdir(parents=True, exist_ok=True)
-    kept = []
-    for line in lines:
-        line = " ".join(line.split())
-        if len(line) >= 3:
-            kept.append(line)
-            if len(kept) == LINES_PER_CORPUS:
+    partial = target.with_suffix(".part")
+    count = 0
+    with partial.open("w", encoding="utf-8") as stream:
+        for line in lines:
+            line = " ".join(line.split())
+            if len(line) < 3:
+                continue
+            stream.write(line + "\n")
+            count += 1
+            if count == LINES_PER_CORPUS:
                 break
-    target.write_text("\n".join(kept) + "\n", encoding="utf-8")
-    print(f"clean/{name}.txt: {len(kept)} lines")
+    if not count:
+        raise ValueError(name)
+    partial.replace(target)
+    print(target.name, count)
 
 
 def parquet_column(path, column):
     import pyarrow.parquet
 
-    table = pyarrow.parquet.read_table(path, columns=[column])
-    for text in table.column(column).to_pylist():
-        yield from (text or "").split("\n")
+    with pyarrow.parquet.ParquetFile(path) as table:
+        for batch in table.iter_batches(columns=[column], batch_size=4096):
+            for text in batch.column(0).to_pylist():
+                yield from (text or "").split("\n")
 
 
 def gutenberg_lines():
@@ -121,12 +106,11 @@ def gutenberg_lines():
         target = DATA / "raw" / "gutenberg" / f"{book}.txt"
         if not target.exists():
             download(f"https://www.gutenberg.org/cache/epub/{book}/pg{book}.txt", target)
-            time.sleep(1)  # be polite to gutenberg.org
+            time.sleep(1)
         text = target.read_text(encoding="utf-8", errors="replace")
         start = re.search(r"\*\*\* ?START OF.*?\*\*\*", text)
         end = re.search(r"\*\*\* ?END OF", text)
         text = text[start.end() if start else 0:end.start() if end else len(text)]
-        # one line per paragraph, like the other corpora
         for paragraph in re.split(r"\n\s*\n", text):
             yield paragraph
 
@@ -148,7 +132,6 @@ CORPORA = {
     "wikitext": wikitext_lines,
     "c4": c4_lines,
     "cc_news": lambda: parquet_column(DATA / "raw" / "cc_news-0.parquet", "text"),
-    # an article is one line there, so split it into sentences like the other corpora's lines
     "gazeta_ru": lambda: (
         sentence
         for line in parquet_column(DATA / "raw" / "gazeta-test.parquet", "text")
@@ -158,45 +141,60 @@ CORPORA = {
 
 
 def reddit_comments():
-    """The labelled Reddit comments (evals/labels/reddit*.jsonl) from the 26 shards of cowWhySo/reddit_top_comments
-    (unlicense, 7.7 GB), one shard at a time, each deleted once read."""
     import pyarrow.parquet
 
     rows = set()
     for labels in (DATA.parent / "labels").glob("reddit*.jsonl"):
-        rows |= {json.loads(line)["row"] for line in labels.read_text(encoding="utf-8").splitlines()}
+        with labels.open(encoding="utf-8") as stream:
+            rows.update(row["row"] for row in map(json.loads, stream))
+    if not rows:
+        raise ValueError("reddit labels")
     kept, offset = [], 0
     for shard in range(26):
         path = DATA / "raw" / f"reddit-{shard:05d}.parquet"
-        print(f"get  reddit shard {shard + 1}/26", flush=True)
+        print(f"reddit {shard + 1}/26", flush=True)
         download(HF + f"cowWhySo/reddit_top_comments/resolve/main/data/train-{shard:05d}-of-00026.parquet", path)
-        table = pyarrow.parquet.read_table(path, columns=["top_comment", "subreddit"])
-        for i, (text, subreddit) in enumerate(zip(table.column("top_comment").to_pylist(), table.column("subreddit").to_pylist())):
-            if offset + i in rows:
-                kept.append({"row": offset + i, "subreddit": subreddit, "text": text})
-        offset += table.num_rows
+        with pyarrow.parquet.ParquetFile(path) as table:
+            for batch in table.iter_batches(columns=["top_comment", "subreddit"]):
+                for i in range(batch.num_rows):
+                    if offset + i in rows:
+                        kept.append({"row": offset + i, "subreddit": batch.column(1)[i].as_py(),
+                                     "text": batch.column(0)[i].as_py()})
+                offset += batch.num_rows
         path.unlink()
+        if len(kept) == len(rows):
+            break
+    if len(kept) != len(rows):
+        raise ValueError(f"reddit {len(kept)}/{len(rows)}")
     target = DATA / "reddit" / "comments.jsonl"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in kept), encoding="utf-8")
-    print(f"reddit/comments.jsonl: {len(kept)} comments")
+    partial = target.with_suffix(".part")
+    with partial.open("w", encoding="utf-8") as stream:
+        for row in kept:
+            stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+    partial.replace(target)
+    print("reddit", len(kept))
 
 
 def main():
+    groups = {name.split("/")[0] for name in FILES} - {"raw"} | {"clean", "reddit"}
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", choices=sorted(groups), nargs="+")
+    selected = parser.parse_args().only or groups
     for name, url in FILES.items():
+        group = "clean" if name.startswith("raw/") else name.split("/")[0]
         target = DATA / name
-        if target.exists():
+        if group not in selected or target.exists():
             continue
-        print(f"get  {name}", flush=True)
+        print(name, flush=True)
         download(url, target)
-    for name, lines in CORPORA.items():
-        if not (DATA / "clean" / f"{name}.txt").exists():
-            write_lines(name, lines())
-    if not (DATA / "reddit" / "comments.jsonl").exists():
+    if "clean" in selected:
+        for name, lines in CORPORA.items():
+            if not (DATA / "clean" / f"{name}.txt").exists():
+                write_lines(name, lines())
+    if "reddit" in selected and not (DATA / "reddit" / "comments.jsonl").exists():
         reddit_comments()
-    print("data ready in", DATA)
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

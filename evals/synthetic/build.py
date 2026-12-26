@@ -1,13 +1,3 @@
-"""Generate the synthetic obfuscation set into evals/data/synthetic.
-
-Usage: python evals/synthetic/build.py   (after python evals/fetch.py)
-
-The generators come from the fuzzing round of 2026-10-30. Each writes jsonl files:
-{"word", "variant", "technique"} lines are recall cases, {"text", "pattern"} lines are
-benign texts that must stay unflagged. They are merged into recall.jsonl and precision.jsonl,
-one line per distinct case, with the technique prefixed by the family.
-"""
-
 import collections
 import csv
 import json
@@ -16,88 +6,99 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-EVALS = HERE.parent
-sys.path.insert(0, str(EVALS))
-from run import expand  # noqa: E402
-DATA = EVALS / "data"
-WORDS = EVALS.parent / "src" / "data" / "en"
+DATA = HERE.parent / "data"
+WORDS = HERE.parents[1] / "src" / "data" / "en" / "profanity_words"
 OUT = DATA / "synthetic"
-HARNESS = OUT / "harness"
-
+DEFAULT_TOP = (
+    "fuck shit fucking ass bitch bullshit asshole cunt dickhead motherfucker "
+    "whore slut piss fucker wtf stfu gtfo lmfao omfg dumbass dipshit fucks "
+    "fucked motherfucking fuckin fuckers bitching bitches assholes "
+    "cunts sluts whores wanker cocksucker twat shithead shitty shits retard faggot"
+).split()
 GENERATORS = [
-    ("leet_symbols", ["gen.py"]),
-    ("leet_symbols", ["benign.py"]),
-    ("phonetic_misspellings", ["gen.py"]),
-    ("phonetic_misspellings", ["gen2.py"]),
-    ("invisible_marks", ["gen.py"]),
-    ("separators_spacing", ["gen.py"]),
-    # the 100 most used words only: on all 3 000 words this family alone gives 167k cases
-    ("unicode_lookalikes", ["gen.py", "{out}/variants.jsonl", "top"]),
-    ("unicode_lookalikes", ["gen2.py", "{out}/variants2.jsonl", "top"]),
+    ("leet_symbols", "gen.py"),
+    ("leet_symbols", "benign.py"),
+    ("phonetic_misspellings", "gen.py"),
+    ("phonetic_misspellings", "gen2.py"),
+    ("invisible_marks", "gen.py"),
+    ("separators_spacing", "gen.py"),
+    ("unicode_lookalikes", "gen.py", "variants.jsonl", "top"),
+    ("unicode_lookalikes", "gen2.py", "variants2.jsonl", "top"),
 ]
 
 
-def build_harness():
-    HARNESS.mkdir(parents=True, exist_ok=True)
-    # the generators read these expanded copies, not the {a|b} lines of src/data
-    lines = (WORDS / "profanity_words/profanity_wordslist.txt").read_text(encoding="utf-8").splitlines()
-    spellings = dict.fromkeys(s for line in lines if line.strip() for s in expand(line.strip()))
-    (HARNESS / "main.txt").write_text("\n".join(spellings) + "\n", encoding="utf-8")
-    words = [w for w in spellings if w.isascii() and w.isalpha() and len(w) >= 3]
-    (HARNESS / "words.txt").write_text("\n".join(words) + "\n", encoding="utf-8")
+def spellings(name):
+    with (WORDS / f"{name}_wordslist.txt").open(encoding="utf-8") as lines:
+        for line in lines:
+            forms = [""]
+            for i, part in enumerate(re.split(r"\{([^{}]*)\}", line.strip())):
+                suffixes = part.split("|") if i % 2 else [part]
+                forms = [base + suffix for base in forms for suffix in suffixes]
+            yield from forms
 
-    # the 100 dictionary words used most in Jigsaw comments
-    known = set(words)
+
+def top_words(known):
+    train = DATA / "jigsaw" / "train.csv"
+    if not train.exists():
+        return [word for word in DEFAULT_TOP if word in known]
     counts = collections.Counter()
     csv.field_size_limit(1 << 30)
-    for name in ("train.csv", "test.csv"):
-        with open(DATA / "jigsaw" / name, encoding="utf-8", newline="") as f:
-            for row in csv.DictReader(f):
-                counts.update(w for w in re.findall(r"[a-z]+", row["comment_text"].lower()) if w in known)
-    top = [w for w, _ in counts.most_common(100)]
-    (HARNESS / "top_words.txt").write_text("\n".join(top) + "\n", encoding="utf-8")
-
-    print(f"harness: {len(words)} words, top: {' '.join(top[:12])} …")
+    with train.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            counts.update(w for w in re.findall(r"[a-z]+", row["comment_text"].lower()) if w in known)
+    return [word for word, _ in counts.most_common(100)]
 
 
-def run_generators():
-    for family, command in GENERATORS:
-        out = OUT / "round1" / family
-        out.mkdir(parents=True, exist_ok=True)
-        env = dict(os.environ, ZARAZA_HARNESS=str(HARNESS), ZARAZA_OUT=str(out), PYTHONUTF8="1")
-        args = [sys.executable, str(HERE / family / command[0])] + [a.format(out=out) for a in command[1:]]
-        result = subprocess.run(args, env=env, cwd=out, capture_output=True, text=True, encoding="utf-8")
-        if result.returncode != 0:
-            raise SystemExit(f"{family}/{command[0]} failed:\n{result.stderr}")
-        print(f"{family}/{command[0]}: ok")
+def generate(work):
+    main = dict.fromkeys(spellings("profanity"))
+    words = [w for w in main if w.isascii() and w.isalpha() and len(w) >= 3]
+    top = top_words(set(words))
+    if not top:
+        raise ValueError("empty top_words")
+    for name, items in (("main", main), ("words", words), ("top_words", top)):
+        (work / f"{name}.txt").write_text("\n".join(items) + "\n", encoding="utf-8")
+    print("top_words", len(top), "train" if (DATA / "jigsaw/train.csv").exists() else "default")
+    for family, script, *args in GENERATORS:
+        out = work / family
+        out.mkdir(exist_ok=True)
+        env = dict(os.environ, ZARAZA_HARNESS=str(work), ZARAZA_OUT=str(out), PYTHONUTF8="1")
+        subprocess.run([sys.executable, HERE / family / script, *args], env=env, cwd=out,
+                       check=True, stdout=subprocess.DEVNULL)
 
 
-def merge():
+def merge(work):
     recall, precision = {}, {}
-    for path in sorted((OUT / "round1").rglob("*.jsonl")):
-        family = path.relative_to(OUT / "round1").parts[0]
-        # split on \n only: variants contain U+2028 and other characters splitlines() breaks on
-        for line in path.read_text(encoding="utf-8").split("\n"):
-            if not line.strip():
-                continue
-            item = json.loads(line)
-            if "variant" in item and "word" in item:
-                recall.setdefault((item["word"], item["variant"]), {
-                    "word": item["word"], "variant": item["variant"],
-                    "technique": f"{family}/{item.get('technique', '?')}",
-                })
-            elif "text" in item:
-                precision.setdefault(item["text"], {"text": item["text"], "pattern": f"{family}/{item.get('pattern', '?')}"})
+    for path in sorted(work.glob("*/*.jsonl")):
+        with path.open(encoding="utf-8") as stream:
+            for row in map(json.loads, stream):
+                if "text" in row:
+                    row["pattern"] = f"{path.parent.name}/{row['pattern']}"
+                    precision.setdefault(row["text"], row)
+                elif row["variant"].strip("*") and row["word"] and row["variant"] != row["word"]:
+                    row["technique"] = f"{path.parent.name}/{row['technique']}"
+                    recall.setdefault(row["variant"], row)
+    for conflict in recall.keys() & precision.keys():
+        del recall[conflict], precision[conflict]
     for name, rows in (("recall.jsonl", recall), ("precision.jsonl", precision)):
-        with open(OUT / name, "w", encoding="utf-8") as f:
-            for item in rows.values():
-                f.write(json.dumps(item, ensure_ascii=False) + "\n")
-    print(f"recall cases: {len(recall)}, precision texts: {len(precision)}")
+        if not rows:
+            raise ValueError(name)
+        with (work / name).open("w", encoding="utf-8") as stream:
+            for row in rows.values():
+                stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+        print(name, len(rows))
+    for name in ("recall.jsonl", "precision.jsonl"):
+        (work / name).replace(OUT / name)
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=OUT) as work:
+        generate(pathlib.Path(work))
+        merge(pathlib.Path(work))
 
 
 if __name__ == "__main__":
-    build_harness()
-    run_generators()
-    merge()
+    main()

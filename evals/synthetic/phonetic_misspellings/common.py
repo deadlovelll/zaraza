@@ -1,4 +1,3 @@
-# Recovered from the 2026-10-30 fuzzing round; paths come from evals/synthetic/build.py.
 import os
 
 HARNESS = os.environ["ZARAZA_HARNESS"]

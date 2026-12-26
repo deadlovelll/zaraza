@@ -1,4 +1,3 @@
-# Recovered from the 2026-10-30 fuzzing round; paths come from evals/synthetic/build.py.
 import json
 import os
 import random
@@ -11,7 +10,7 @@ rng = random.Random(20261030)
 top = [w.strip() for w in open(os.path.join(HARNESS, "top_words.txt"), encoding="utf-8") if w.strip()]
 allw = [w.strip() for w in open(os.path.join(HARNESS, "words.txt"), encoding="utf-8") if w.strip()]
 others = [w for w in allw if w not in set(top) and w.isalpha() and w.isascii()]
-rest = rng.sample(others, 200)
+rest = rng.sample(others, min(200, len(others)))
 
 C = chr
 
@@ -127,7 +126,6 @@ def leetify(word):
     return "".join(letters)
 
 
-# A: default-ignorable invisibles
 for name, cp in DICP.items():
     for w in pick(top, 18):
         add("A", w, between(w, C(cp)), "dicp-between-all:" + name)
@@ -144,7 +142,6 @@ for w in pick(top, 40):
 for w in pick(top, 40):
     add("A", w, w.upper()[0] + C(0x200C).join(w.upper()[1:]), "dicp-upper")
 
-# B: variation selectors and tags
 for w in top:
     add("B", w, "".join(ch + C(rng.choice(VS[:16])) for ch in w), "vs-bmp-after-each")
 for w in top:
@@ -156,7 +153,6 @@ for w in pick(top, 30):
 for w in pick(top, 20):
     add("B", w, "".join(C(0xE0000 + ord(ch)) for ch in w), "tags-only-invisible-word")
 
-# C: bidi
 LTR_NEUTRAL = [
     lambda ch: C(0x200E) + ch, lambda ch: C(0x200F) + ch, lambda ch: C(0x2066) + ch + C(0x2069),
     lambda ch: C(0x2068) + ch + C(0x2069), lambda ch: C(0x202A) + ch + C(0x202C), lambda ch: C(0x202D) + ch + C(0x202C),
@@ -183,7 +179,6 @@ for w in pick(top, 40):
 for w in pick(top, 40):
     add("C", w, C(0x202E) + C(0x200B).join(w[::-1]) + C(0x202C), "rlo-reversed-zwsp")
 
-# D: combining marks
 def zalgo(word, pools, lo, hi):
     out = []
     for ch in word:
@@ -231,7 +226,6 @@ for w in top:
     if "u" in w:
         add("D", w, w.replace("u", "*" + C(0x0336), 1), "marks-on-mask")
 
-# E: unicode spaces
 for name, cp in USPACE.items():
     for w in pick(top, 15):
         add("E", w, insert_at(w, inner_pos(w), C(cp)), "uspace-one:" + name)
@@ -245,7 +239,6 @@ for w in pick(top, 30):
 for w in pick(top, 30):
     add("E", w, between(w, " " + C(0x200B)), "space-plus-zwsp-between")
 
-# F: line breaks and controls
 SEPS = {"lf": "\n", "crlf": "\r\n", "cr": "\r", "tab": "\t", "vt": "\x0b", "ff": "\x0c", "nel": C(0x85), "ls": C(0x2028), "ps": C(0x2029)}
 for name, s in SEPS.items():
     n_one = 40 if name in ("lf", "crlf", "ls") else 12
@@ -259,7 +252,6 @@ for w in pick(top, 30):
 for w in pick(top, 30):
     add("F", w, between(w.upper(), "\n"), "vertical:lf-upper")
 
-# G: non-default-ignorable format and control characters
 for name, cp in NONDICP_CF.items():
     for w in pick(top, 10):
         add("G", w, insert_at(w, inner_pos(w), C(cp)), "cf-nondicp-one:" + name)
@@ -273,7 +265,6 @@ for w in pick(top, 40):
 for w in pick(top, 20):
     add("G", w, insert_at(w, inner_pos(w), C(rng.choice([0xFFFC, 0xFFFD]))), "replacement-char-one")
 
-# H: combinations
 allmarks = ABOVE + BELOW + OVERLAY + EXT + ENCLOSING
 for w in top:
     out = []
@@ -311,12 +302,8 @@ for w in pick(top, 30):
 for w in pick(top, 30):
     add("H", w, C(0x202E) + zalgo(w[::-1], ABOVE, 1, 2) + C(0x202C), "combo-rlo-zalgo")
 
-total = 0
 for group, rows in items.items():
     path = os.path.join(OUT, "in_%s.jsonl" % group)
     with open(path, "w", encoding="utf-8") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
-    print(group, len(rows))
-    total += len(rows)
-print("total", total)

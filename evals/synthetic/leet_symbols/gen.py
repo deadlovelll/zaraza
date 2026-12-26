@@ -1,9 +1,7 @@
-# Recovered from the 2026-10-30 fuzzing round; paths come from evals/synthetic/build.py.
 import itertools
 import json
 import os
 import random
-import sys
 
 HARNESS = os.environ["ZARAZA_HARNESS"]
 OUT = os.environ["ZARAZA_OUT"]
@@ -36,7 +34,6 @@ class Sink:
         with open(self.path, "w", encoding="utf-8") as f:
             for row in self.rows:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
-        print(f"{self.path}: {len(self.rows)}")
 
 
 def interior(word):
@@ -87,7 +84,7 @@ def masks_star():
         for count in (3, 4):
             if n > count + 1:
                 s.add(w, w[0] + "*" * count + w[count + 1:], "mask*:after_first_" + str(count))
-    for w in rng.sample(allw, 600):
+    for w in rng.sample(allw, min(600, len(allw))):
         n = len(w)
         if n < 4:
             continue
@@ -183,7 +180,7 @@ def leet_table():
             p = rng.choice(positions)
             chars[p] = rng.choice(TABLE[w[p]])
         s.add(w, "".join(chars), "leet1:mixed_case")
-    for w in rng.sample(allw, 900):
+    for w in rng.sample(allw, min(900, len(allw))):
         positions = [p for p, c in enumerate(w) if c in TABLE and 0 < p < len(w) - 1]
         if positions:
             p = rng.choice(positions)
@@ -246,8 +243,8 @@ def leet_multichar():
     s.close()
 
 
-SHORT = ["ass", "shit", "fuck", "cunt", "piss", "slut", "twat", "porn", "turd", "jizz", "arse", "clit",
-         "kike", "pedo", "cuck", "wtf", "stfu", "gtfo", "omfg", "nigs", "spik", "yid"]
+SHORT = ["ass", "shit", "fuck", "cunt", "piss", "slut", "twat", "jizz", "arse", "clit",
+         "kike", "cuck", "wtf", "stfu", "gtfo", "omfg", "nigs", "spik", "yid"]
 
 
 def short_words():

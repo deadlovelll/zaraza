@@ -1,4 +1,3 @@
-# Recovered from the 2026-10-30 fuzzing round; paths come from evals/synthetic/build.py.
 import sys, os, json, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import maps
@@ -49,7 +48,6 @@ def main(outpath, wordlist):
                 continue
             for name, mapping in fonts.items():
                 n += emit(f, word, apply_map(word, mapping), name)
-            # Upside down reversed (how people actually post it)
             ud = apply_map(word, maps.upsidedown)
             if ud: n += emit(f, word, ud[::-1], "upsidedown_reversed")
             n += emit(f, word, apply_map(word, maps.cyr_gap), "cyrillic_gap_full")
@@ -58,4 +56,4 @@ def main(outpath, wordlist):
 
 if __name__ == "__main__":
     wl = top if sys.argv[2] == "top" else allw
-    print(main(sys.argv[1], wl), "variants ->", sys.argv[1])
+    main(sys.argv[1], wl)

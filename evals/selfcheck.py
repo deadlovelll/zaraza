@@ -1,120 +1,144 @@
-"""Label-free checks: where zaraza contradicts itself, and which ordinary words it hides.
-
-Usage: python evals/selfcheck.py      # after python evals/fetch.py
-
-1. Modes, on the eval texts (held-out sets left out): deobfuscate and ambiguous only add to
-   default, both adds to each; censoring writes only '*', changes nothing the second time and
-   doesn't depend on the batch, and in default and ambiguous mode lowercase or uppercase text hides
-   at least as much (letter case only lets names through: Moby Dick). A broken rule is a bug,
-   whatever the labels say.
-2. Names and words, alone, in every mode: the English dictionary, US surnames and place names.
-   A hidden one that is not a swear word is a false positive.
-
-Counts are printed; examples go to evals/results/selfcheck.json.
-
-Known and accepted (2026-11-13): ~250 texts change on a second pass, because a hidden word is no
-word any more and the context of its neighbours shifts (you scum lowlife loser); ~5 differ between
-modes where deobfuscate joins "scum bag" and a group + insult phrase no longer fits. Alone on a
-line, edge words (moron, idiot) are hidden by design, so Moron the town is too.
-"""
-
-import collections
 import csv
-import difflib
 import io
 import json
-import zipfile
+from itertools import islice
+from zipfile import ZipFile
 
-from run import DATA, MODES, Detector, censored_positions, load_conda, load_hatecheck, load_jigsaw, load_mhs, load_social
+if __package__:
+    from . import sources
+    from .cases import load_cases
+    from .metrics import censored_positions
+    from .run import MODES, Detector, check_dictionary
+else:
+    import sources
+    from cases import load_cases
+    from metrics import censored_positions
+    from run import MODES, Detector, check_dictionary
 
-EXAMPLES = 25
+MODE_PAIRS = (("default", "deobfuscate"), ("default", "ambiguous"), ("deobfuscate", "both"), ("ambiguous", "both"))
+UNCHANGED = frozenset()
+
+
+def batches(items):
+    iterator = iter(items)
+    while batch := list(islice(iterator, 2048)):
+        yield batch
 
 
 def texts():
-    out = [text for text, _ in load_jigsaw()]
-    out += [" ".join(tokens).replace("[SEPA]", "\n") for tokens, _ in load_conda()]
-    out += [text for _, _, text in load_social()]
-    out += [case["test_case"] for case in load_hatecheck()]
-    out += [text for text, _, _ in load_mhs()]
-    for corpus in ("gutenberg", "wikitext", "c4", "cc_news"):
-        out += (DATA / "clean" / f"{corpus}.txt").read_text(encoding="utf-8").split("\n")[:200000]
-    return [t for t in out if t]
+    yield "cases", lambda: (text for text, _, _ in load_cases())
+    yield "jigsaw", lambda: (row["comment_text"] for row in sources.read_csv(sources.DATA / "jigsaw" / "train.csv"))
+    yield "conda", lambda: (" ".join(t).replace("[SEPA]", "\n") for t, _ in sources.load_conda())
+    for name, load in (("hatexplain", sources.load_hatexplain), ("davidson", sources.load_davidson), ("olid", sources.load_olid)):
+        yield name, lambda load=load: (text for _, _, text in load())
+    yield "hatecheck", lambda: (row["test_case"] for row in sources.load_hatecheck())
+    yield "mhs", lambda: (text for text, _, _ in sources.load_mhs())
+    for name in ("gutenberg", "wikitext", "c4", "cc_news"):
+        yield name, lambda name=name: sources.load_clean(name)
 
 
-def names():
-    """Source name -> words that should stay visible unless they are swear words."""
-    web2 = (DATA / "dict" / "web2").read_text(encoding="utf-8").split()
-    proper = (DATA / "dict" / "propernames").read_text(encoding="utf-8").split()
-    with zipfile.ZipFile(DATA / "dict" / "surnames.zip") as z:
-        rows = csv.DictReader(io.TextIOWrapper(z.open("Names_2010Census.csv"), encoding="utf-8"))
-        surnames = [r["name"].title() for r in rows if r["name"].isalpha()]
-    with zipfile.ZipFile(DATA / "dict" / "places.zip") as z:
-        places = {line.split("\t")[2] for line in io.TextIOWrapper(z.open("cities1000.txt"), encoding="utf-8")}
-    return {"web2": web2, "propernames": proper, "surnames": surnames, "places": sorted(places)}
+def dictionary(name):
+    folder = sources.DATA / "dict"
+    if name in ("web2", "propernames"):
+        with (folder / name).open(encoding="utf-8") as file:
+            for line in file:
+                yield from line.split()
+    elif name == "surnames":
+        with ZipFile(folder / "surnames.zip") as archive, archive.open("Names_2010Census.csv") as raw:
+            for row in csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8")):
+                if row["name"].isalpha():
+                    yield row["name"].title()
+    elif name == "places":
+        with ZipFile(folder / "places.zip") as archive, archive.open("cities1000.txt") as raw:
+            for line in io.TextIOWrapper(raw, encoding="utf-8"):
+                yield line.rstrip("\r\n").split("\t")[2]
+
+
+def record(report, rule, *values):
+    failures = report.setdefault(rule, {"count": 0, "examples": []})
+    failures["count"] += 1
+    if len(failures["examples"]) < 25:
+        at = next((i for i, chars in enumerate(zip(*values)) if len(set(chars)) > 1), min(map(len, values)))
+        failures["examples"].append([s[max(0, at - 80):at + 120] for s in values])
+
+
+def check(detectors, batch, report):
+    outputs = {mode: d.censor_batch(batch) for mode, d in detectors.items()}
+    hidden = {}
+    for mode, detector in detectors.items():
+        out = outputs[mode]
+        again = detector.censor_batch(out)
+        if len(out) != len(batch) or len(again) != len(batch):
+            raise ValueError(mode)
+        hidden[mode] = []
+        for i, (text, result) in enumerate(zip(batch, out)):
+            try:
+                changed = censored_positions(text, result) if text != result else UNCHANGED
+            except ValueError:
+                record(report, f"{mode}.non_mask_change", text, result)
+                changed = UNCHANGED
+            hidden[mode].append(changed)
+            if result != again[i]:
+                record(report, f"{mode}.second_pass", text, result, again[i])
+            if len(batch) <= 100 or i % 50 == 0:
+                alone = detector.censor(text)
+                if alone != result:
+                    record(report, f"{mode}.batch", text, result, alone)
+                if detector.contains_profanity(text) != (result != text):
+                    record(report, f"{mode}.contains", text, result)
+
+    for small, big in MODE_PAIRS:
+        for i, (a, b) in enumerate(zip(hidden[small], hidden[big])):
+            if not a <= b:
+                record(report, f"{small}.lost_in.{big}", batch[i], outputs[small][i], outputs[big][i])
+
+    for mode in ("default", "ambiguous"):
+        indices = [i for i, text in enumerate(batch) if text.isascii() and hidden[mode][i]]
+        for case in (str.lower, str.upper):
+            inputs = [case(batch[i]) for i in indices]
+            for i, text, result in zip(indices, inputs, detectors[mode].censor_batch(inputs)):
+                if not hidden[mode][i] <= censored_positions(text, result):
+                    record(report, f"{mode}.{case.__name__}", batch[i], outputs[mode][i], result)
 
 
 def main():
+    check_dictionary()
     detectors = {mode: Detector(mode).detector for mode in MODES}
-    report = {}
+    report = {"texts": {}, "modes": {}, "names": {}, "skipped": []}
+    for name, load in texts():
+        count = 0
+        try:
+            for batch in batches(load()):
+                check(detectors, batch, report["modes"])
+                count += len(batch)
+        except FileNotFoundError:
+            if name == "cases" or count:
+                raise
+            report["skipped"].append(name)
+            continue
+        report["texts"][name] = count
+        print(name, count, sep="\t", flush=True)
 
-    # 1. mode consistency
-    items = texts()
-    print(f"{len(items)} texts", flush=True)
-    out = {mode: d.censor_batch(items) for mode, d in detectors.items()}
-    broken = collections.defaultdict(list)
+    for name in ("web2", "propernames", "surnames", "places"):
+        hits = {mode: set() for mode in detectors}
+        count = 0
+        try:
+            for batch in batches(dictionary(name)):
+                count += len(batch)
+                for mode, detector in detectors.items():
+                    hits[mode].update(t for t, out in zip(batch, detector.censor_batch(batch)) if t != out)
+        except FileNotFoundError:
+            report["skipped"].append(name)
+            continue
+        report["names"][name] = {"total": count, "hidden": {k: sorted(v) for k, v in hits.items()}}
+        print(name, count, *(f"{k}={len(v)}" for k, v in hits.items()), sep="\t")
 
-    def flag(rule, text, *outputs):
-        # around the first place where the outputs part, or where one leaves the text
-        ends = [text, *outputs]
-        at = next((i for i in range(max(map(len, ends))) if len({s[i:i + 1] for s in ends}) > 1), 0)
-        broken[rule].append([s[max(0, at - 80):at + 120] for s in ends])
-
-    none = frozenset()  # shared, so a million unchanged texts cost no memory
-    hidden = {mode: [censored_positions(t, o) if o != t else none for t, o in zip(items, outs)] for mode, outs in out.items()}
-    for small, big in (("default", "deobfuscate"), ("default", "ambiguous"), ("deobfuscate", "both"), ("ambiguous", "both")):
-        for t, a, b, oa, ob in zip(items, hidden[small], hidden[big], out[small], out[big]):
-            if not a <= b:
-                flag(f"{small} hides what {big} shows", t, oa, ob)
-    for mode, d in detectors.items():
-        again = d.censor_batch(out[mode])
-        for t, o, o2 in zip(items, out[mode], again):
-            # one star per visible letter, so invisible marks and ligatures change the length on purpose
-            if o != t and (
-                any(x != y and y != "*" for x, y in zip(t, o)) if len(o) == len(t)
-                else any(set(o[j1:j2]) - {"*"} for op, _, _, j1, j2 in difflib.SequenceMatcher(None, t, o, autojunk=False).get_opcodes() if op != "equal")
-            ):
-                flag(f"{mode}: changes more than stars", t, o)
-            elif o2 != o:
-                flag(f"{mode}: second pass changes more", t, o, o2)
-        for t, o in zip(items[::50], out[mode][::50]):
-            alone = d.censor(t)
-            if alone != o:
-                flag(f"{mode}: alone differs from in a batch", t, alone, o)
-    # deobfuscate reads case on purpose (FuckYou); the other two only to let names through (Moby Dick), and
-    # lowercase or all-caps text has no names, so changing case may only hide more
-    ascii_items = [(t, i) for i, t in enumerate(items) if t.isascii()]
-    for mode in ("default", "ambiguous"):
-        d = detectors[mode]
-        for case in (str.lower, str.upper):
-            for (t, i), o in zip(ascii_items, d.censor_batch([case(t) for t, _ in ascii_items])):
-                if not hidden[mode][i] <= censored_positions(case(t), o):
-                    flag(f"{mode}: {case.__name__}case hides less", t, out[mode][i], o)
-    report["modes"] = {rule: {"count": len(found), "examples": found[:EXAMPLES]} for rule, found in broken.items()}
-    for rule, found in sorted(broken.items()):
-        print(f"{len(found):7d}  {rule}")
-
-    # 2. ordinary words and names alone
-    report["names"] = {}
-    for source, words in names().items():
-        for mode, d in detectors.items():
-            hits = sorted({w for w, o in zip(words, d.censor_batch(words)) if o != w})
-            report["names"][f"{source} {mode}"] = hits
-            print(f"{len(hits):7d}  {source} hidden in {mode} (of {len(words)})")
-
-    path = DATA.parent / "results" / "selfcheck.json"
+    for rule, failures in sorted(report["modes"].items()):
+        print(rule, failures["count"], sep="\t")
+    path = sources.DATA.parent / "results" / "selfcheck.json"
     path.parent.mkdir(exist_ok=True)
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"examples: {path}")
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(path)
 
 
 if __name__ == "__main__":
