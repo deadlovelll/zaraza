@@ -31,6 +31,7 @@ MODES = {
 }
 LABELLED = sources.LABELLED
 HOLDOUT = (*LABELLED, "neutral", "contrast")
+CHECKED = (metrics.evaluate, diagnostics.synthetic, diagnostics.toxic_spans)
 VERSION = 2
 
 
@@ -112,7 +113,8 @@ def headline(report):
         values.update({k: v for k, v in report["by_spelling"].items() if k != "counts"})
     for k in ("messages", "profane_spans", "profane_characters"):
         if k in report:
-            values[k + "_f1_pct"] = report[k]["f1_pct"]
+            for metric in ("precision_pct", "recall_pct", "f1_pct"):
+                values[f"{k}_{metric}"] = report[k][metric]
     return values
 
 
@@ -164,7 +166,7 @@ def run(args, layers):
         for name, (load, evaluate) in layers[layer].items():
             if args.datasets and name not in args.datasets:
                 continue
-            if check and evaluate is not metrics.evaluate:
+            if check and evaluate not in CHECKED:
                 continue
             key = f"{layer}.{name}"
             try:
@@ -183,14 +185,14 @@ def run(args, layers):
                 report = evaluate(detector, items)
                 if name.endswith("_dev"):
                     report["excluded_duplicates"] = excluded
-                if report.get("unaligned") and args.strict:
+                if report.get("unaligned") and (args.strict or check):
                     raise ValueError(f"{key}: {report['unaligned']}")
                 scores = headline(report)
                 if "excluded_duplicates" in report:
                     scores["excluded_duplicates"] = report["excluded_duplicates"]
                 current = {"fingerprint": dataset_id, "scores": scores}
                 errors = report.pop("_errors", None)
-                if "spans" in report:
+                if evaluate in CHECKED:
                     current["quality"] = quality.snapshot(report)
                 if errors is not None and name not in HOLDOUT:
                     current["errors"] = errors
@@ -213,6 +215,11 @@ def run(args, layers):
                     for category, data in report.get("by_tag", {}).items():
                         print_scores(f"{entry}.{category}", {
                             "n": data["counts"]["messages"], **headline(data),
+                        }, {})
+                    families = report.get("by_family", {})
+                    for family, count in families.get("counts", {}).items():
+                        print_scores(f"{entry}.{family}", {
+                            "n": count, "recall_pct": families[f"{family}_flagged_pct"],
                         }, {})
             done.add(name)
             del items
@@ -254,7 +261,7 @@ def main():
     args.only = args.only or list(layers)
     if args.check:
         available = {name for layer in args.only for name, (_, function) in layers[layer].items()
-                     if function is metrics.evaluate}
+                     if function in CHECKED}
         if not available or set(args.datasets or ()) - available:
             parser.error("--check: " + " ".join(sorted(available)))
     if args.datasets and not set(args.datasets) <= {n for layer in args.only for n in layers[layer]}:

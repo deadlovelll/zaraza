@@ -60,7 +60,13 @@ def indexed(path):
     return rows
 
 
-def valid_fragment(value):
+def valid_fragment(value, tags, length):
+    if isinstance(value, dict):
+        start, end, labels = (value.get(k) for k in ("start", "end", "tags"))
+        return (type(start) is int and type(end) is int and 0 <= start < end <= length
+                and isinstance(labels, list) and bool(labels) and all(t in tags for t in labels))
+    if len(tags) > 1:
+        return False
     if isinstance(value, str):
         return bool(value.strip())
     return isinstance(value, list) and len(value) == 2 and all(type(i) is int for i in value)
@@ -89,7 +95,7 @@ def text_key(text):
 def held_out_texts():
     keys = {text_key(text) for text, _, _ in load_contrast() + load_neutral()}
     for name in LABELLED:
-        keys.update(text_key(text) for text, _, _ in load_labelled(name))
+        keys.update(text_key(row[0]) for row in load_labelled(name))
     return frozenset(keys)
 
 
@@ -111,16 +117,20 @@ def load_labelled(name, raw=False):
     exclude = held_out_texts() if not raw and name.endswith("_dev") else ()
     result = []
     for row, item in labels.items():
-        hide, tags = item.get("hide"), item.get("tags")
-        if not isinstance(hide, list) or not all(map(valid_fragment, hide)):
-            raise ValueError(f"{name}[{row}].hide")
+        hide, tags, keep = item.get("hide"), item.get("tags"), item.get("keep", [])
         if not isinstance(tags, list) or not all(isinstance(t, str) and t.strip() for t in tags):
             raise ValueError(f"{name}[{row}].tags")
         text = texts[row]
         if not isinstance(text, str):
             raise ValueError(f"{name}[{row}].text")
+        if not isinstance(hide, list) or not all(valid_fragment(v, tags, len(text)) for v in hide):
+            raise ValueError(f"{name}[{row}].hide")
+        if not isinstance(keep, list) or not all(
+            isinstance(v, dict) and valid_fragment(v, tags, len(text)) for v in keep
+        ):
+            raise ValueError(f"{name}[{row}].keep")
         if not exclude or text_key(text) not in exclude:
-            result.append((text, hide, tags))
+            result.append((text, hide, tags, keep))
     return result
 
 

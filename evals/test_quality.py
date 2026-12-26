@@ -66,8 +66,12 @@ class Frozen(unittest.TestCase):
                     self.assertEqual(len(rows), count)
                     if name in sources.LABELLED:
                         self.assertTrue(all(set(r) == {"row", "text"} for r in rows))
-                        self.assertEqual(len(sources.load_labelled(name)) +
-                                         len(sources.load_labelled(name + "_dev", raw=True)), count)
+                        rows = sources.load_labelled(name) + sources.load_labelled(name + "_dev", raw=True)
+                        self.assertEqual(len(rows), count)
+                        for item in rows:
+                            targets, protected = metrics.annotations(*item)
+                            self.assertEqual(len(targets), len(item[1]))
+                            self.assertEqual(len(protected), len(item[3]))
             self.assertEqual(len(sources.load_toxic_spans()), sizes["toxic_spans"])
             self.assertEqual(list(map(len, sources.load_synthetic())), [33124, 830])
 
@@ -84,6 +88,26 @@ class Frozen(unittest.TestCase):
 
 
 class Quality(unittest.TestCase):
+    def test_diagnostics_fail_check(self):
+        args = Namespace(modes=["default"], only=["real", "robustness"], datasets=None,
+                         strict=True, save_baseline=True, check=False)
+        layers = {
+            "real": {"toxic_spans": (lambda: [("a", {0}, {0})], run.diagnostics.toxic_spans)},
+            "robustness": {"synthetic": (lambda: ([{"variant": "a", "technique": "leet"}],
+                                                   [{"text": "b"}]), run.diagnostics.synthetic)},
+        }
+        with TemporaryDirectory() as folder, patch.object(run, "RESULTS", Path(folder)), \
+                patch.object(run, "BASELINE", Path(folder, "baseline.json")), \
+                patch.object(run, "Detector") as detector, patch("builtins.print"):
+            detector.return_value.censor.side_effect = lambda texts: (["*"], [True]) if texts == ["a"] else (texts, [False])
+            self.assertEqual(run.run(args, layers), 0)
+            args.save_baseline, args.check = False, True
+            detector.return_value.censor.side_effect = lambda texts: (texts, [False])
+            self.assertEqual(run.run(args, layers), 1)
+            failures = json.loads((run.RESULTS / "latest.json").read_text())["regressions"]
+            self.assertIn("profane_spans.recall", failures["default.real.toxic_spans"])
+            self.assertIn("family.leet.recall", failures["default.robustness.synthetic"])
+
     def test_more_masks_in_one_clean_message(self):
         detector = Mock()
 

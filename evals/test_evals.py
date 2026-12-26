@@ -21,6 +21,66 @@ def evaluate(*cases):
 
 
 class Metrics(unittest.TestCase):
+    def test_fragment_categories(self):
+        hide = [{"start": 0, "end": 4, "tags": ["profanity"]},
+                {"start": 5, "end": 8, "tags": ["acronym"]}]
+        item = ("shit wtf", hide, ["profanity", "acronym"])
+        report = evaluate((item, "**** wtf"))
+        self.assertEqual(report["spans"], metrics.prf(1, 0, 1))
+        profanity, acronym = (report["by_tag"][name] for name in item[2])
+        self.assertEqual(profanity["spans"], metrics.prf(1, 0, 0))
+        self.assertEqual(profanity["characters"], metrics.prf(4, 0, 0))
+        self.assertEqual(acronym["spans"], metrics.prf(0, 0, 1))
+        self.assertEqual(acronym["messages"], metrics.prf(0, 0, 1))
+        self.assertEqual(acronym["characters"], metrics.prf(0, 0, 3))
+
+    def test_keep_in_positive(self):
+        item = ("shit idiot", [{"start": 0, "end": 4, "tags": ["profanity"]}],
+                ["profanity", "insult"], [{"start": 5, "end": 10, "tags": ["insult"]}])
+        good = evaluate((item, "**** idiot"))
+        bad = evaluate((item, "**** *****"))
+        self.assertEqual(good["by_tag"]["profanity"], bad["by_tag"]["profanity"])
+        self.assertEqual(good["by_tag"]["insult"]["spans"], metrics.prf(0, 0, 0))
+        self.assertEqual(bad["by_tag"]["insult"]["spans"], metrics.prf(0, 1, 0))
+        self.assertEqual(bad["by_tag"]["insult"]["counts"]["clean_flagged"], 1)
+        self.assertEqual(bad["spans"], metrics.prf(1, 1, 0))
+
+    def test_multitag_fragment(self):
+        item = ("sh1t", [{"start": 0, "end": 4, "tags": ["disguised", "profanity"]}],
+                ["disguised", "profanity"])
+        report = evaluate((item, "****"))
+        self.assertEqual(report["spans"]["tp"], 1)
+        for tag in item[2]:
+            self.assertEqual(report["by_tag"][tag]["spans"]["tp"], 1)
+
+    def test_fragment_boundary_and_unmatched(self):
+        item = ("shit! wtf ok", [{"start": 0, "end": 4, "tags": ["profanity"]},
+                                 {"start": 6, "end": 9, "tags": ["acronym"]}],
+                ["profanity", "acronym"])
+        report = evaluate((item, "***** *** **"))
+        self.assertEqual(report["spans"], metrics.prf(1, 2, 1))
+        self.assertEqual(report["by_tag"]["profanity"]["spans"], metrics.prf(0, 1, 1))
+        self.assertEqual(report["by_tag"]["acronym"]["spans"], metrics.prf(1, 0, 0))
+        self.assertEqual(report["by_tag"]["profanity"]["characters"], metrics.prf(4, 1, 0))
+
+    def test_adjacent_categories(self):
+        hide = [{"start": 0, "end": 4, "tags": ["profanity"]},
+                {"start": 4, "end": 7, "tags": ["acronym"]}]
+        report = evaluate((("shitwtf", hide, ["profanity", "acronym"]), "*******"))
+        self.assertEqual(report["exact_messages_pct"], 100)
+        for group in report["by_tag"].values():
+            self.assertEqual(group["spans"], metrics.prf(1, 0, 0))
+
+    def test_fragment_validation(self):
+        with self.assertRaisesRegex(metrics.Unaligned, "missing_span_tags"):
+            metrics.annotations("shit wtf", ["shit", "wtf"], ["profanity", "acronym"])
+        span = {"start": 0, "end": 4, "tags": ["profanity"]}
+        with self.assertRaisesRegex(metrics.Unaligned, "invalid_range"):
+            metrics.annotations("shit", [span], ["profanity"], [span])
+        self.assertFalse(sources.valid_fragment(span, ["acronym"], 4))
+        self.assertFalse(sources.valid_fragment(span, ["profanity"], 3))
+        self.assertFalse(sources.valid_fragment("shit", ["profanity", "acronym"], 4))
+
     def test_extra_in_positive(self):
         result = evaluate((("Shit. A cockroach.", ["Shit"], ["mixed"]), "****. A *********."))
         self.assertEqual(result["spans"], metrics.prf(1, 1, 0))
@@ -111,7 +171,7 @@ class Runner(unittest.TestCase):
             row = json.dumps({"row": 1, "hide": ["second"], "tags": []}) + "\n"
             (labels / "youtube.jsonl").write_text(row)
             (labels / "youtube_dev.jsonl").write_text('{"row":0,"hide":[],"tags":[]}\n')
-            self.assertEqual(sources.load_labelled("youtube"), [("second", ["second"], [])])
+            self.assertEqual(sources.load_labelled("youtube"), [("second", ["second"], [], [])])
             rows.pop()
             with self.assertRaisesRegex(ValueError, "row mismatch"):
                 sources.load_labelled("youtube")

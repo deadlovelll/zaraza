@@ -18,6 +18,13 @@ def grouped(groups):
     }
 
 
+def checked_batch(detector, texts):
+    outputs, flags = detector.censor(texts)
+    if len(outputs) != len(texts) or len(flags) != len(texts):
+        raise ValueError("batch size")
+    return outputs, flags
+
+
 def jigsaw(detector, rows):
     _, flags = detector.censor([text for text, _ in rows])
     obscene = [hit for (_, labels), hit in zip(rows, flags) if labels["obscene"]]
@@ -46,7 +53,7 @@ def social(detector, rows):
 
 
 def toxic_spans(detector, rows):
-    outputs, _ = detector.censor([text for text, _, _ in rows])
+    outputs, _ = checked_batch(detector, [text for text, _, _ in rows])
     correct = censored = expected = outside = 0
     exact = predicted_spans = expected_spans = 0
     for (text, gold, toxic), output in zip(rows, outputs):
@@ -65,6 +72,7 @@ def toxic_spans(detector, rows):
         "profane_characters": prf(correct, censored - correct, expected - correct),
         "profane_spans": prf(exact, predicted_spans - exact, expected_spans - exact),
         "censored_outside_annotations_pct": rate(outside, censored),
+        "counts": {"outside": outside, "censored": censored},
     }
 
 
@@ -111,20 +119,20 @@ def pairs(detector, rows):
 
 def synthetic(detector, data):
     variants, benign = data
-    _, detected = detector.censor([item["variant"] for item in variants])
-    _, extras = detector.censor([item["text"] for item in benign])
+    _, detected = checked_batch(detector, [item["variant"] for item in variants])
+    _, extras = checked_batch(detector, [item["text"] for item in benign])
     known = set(spellings("profanity")) | set(spellings("variant")) | set(spellings("ambiguous"))
     spellings_found = {"listed": [], "unlisted": []}
     families = defaultdict(list)
     for item, hit in zip(variants, detected):
         families[item["technique"].partition("/")[0]].append(hit)
         spellings_found["listed" if item["variant"].lower() in known else "unlisted"].append(hit)
-    tp = sum(detected)
+    tp, fp = sum(detected), sum(extras)
     return {
-        "messages": prf(tp, sum(extras), len(variants) - tp),
+        "messages": prf(tp, fp, len(variants) - tp),
         "by_spelling": grouped(spellings_found),
-        "by_family": grouped(families),
-        "benign_flagged_per_10k": rate(sum(extras), len(benign), 10000),
+        "by_family": {**grouped(families), "flagged": {name: sum(hits) for name, hits in families.items()}},
+        "benign_flagged_per_10k": rate(fp, len(benign), 10000),
         "counts": {"variants": len(variants), "benign": len(benign)},
     }
 

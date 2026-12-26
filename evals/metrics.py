@@ -58,11 +58,11 @@ class Unaligned(ValueError):
     pass
 
 
-def target_spans(text, hide):
+def annotations(text, hide, labels=(), keep=()):
     taken = set()
-    targets = set()
+    targets, protected = {}, {}
 
-    def add(start, end):
+    def add(start, end, tags, dest):
         if not 0 <= start < end <= len(text) or not taken.isdisjoint(range(start, end)):
             raise Unaligned("invalid_range")
         taken.update(range(start, end))
@@ -72,16 +72,22 @@ def target_spans(text, hide):
             end -= 1
         if start == end:
             raise Unaligned("empty")
-        targets.add((start, end))
+        dest[start, end] = tags
 
     words = Counter()
+    for entry in keep:
+        add(entry["start"], entry["end"], entry["tags"], protected)
     for entry in hide:
-        if isinstance(entry, str):
+        if isinstance(entry, dict):
+            add(entry["start"], entry["end"], entry["tags"], targets)
+        elif len(labels) > 1:
+            raise Unaligned("missing_span_tags")
+        elif isinstance(entry, str):
             if not entry:
                 raise Unaligned("empty")
             words[entry] += 1
         else:
-            add(*entry)
+            add(*entry, labels, targets)
 
     for word in sorted(words, key=len, reverse=True):
         candidates = []
@@ -102,25 +108,33 @@ def target_spans(text, hide):
         if len(candidates) < words[word]:
             raise Unaligned("missing")
         for a, b in candidates:
-            add(a, b)
-    return targets
+            add(a, b, labels, targets)
+    return targets, protected
 
 
-def score(text, output, targets):
+def target_spans(text, hide):
+    return set(annotations(text, hide)[0])
+
+
+def prediction(text, output, targets):
     changed = censored_positions(text, output)
+    predicted = set(changed)
+    for start, end in targets:
+        visible = {i for i in range(start, end) if text[i] != "*" and not text[i].isspace()}
+        if visible <= changed:
+            predicted.update(range(start, end))
+        changed.difference_update(i for i in range(start, end) if text[i].isspace())
+    return changed, spans(text, predicted)
+
+
+def score(text, targets, changed, actual):
     gold = set()
     partial = 0
-    predicted = set(changed)
     wanted = spans(text, (i for a, b in targets for i in range(a, b)))
     for start, end in targets:
         visible = {i for i in range(start, end) if text[i] != "*" and not text[i].isspace()}
         gold.update(visible)
-        covered = visible & changed
-        partial += 0 < len(covered) < len(visible)
-        if len(covered) == len(visible):
-            predicted.update(range(start, end))
-        changed.difference_update(i for i in range(start, end) if text[i].isspace())
-    actual = spans(text, predicted)
+        partial += 0 < len(visible & changed) < len(visible)
     return Counter(
         messages=1,
         clean=int(not targets),
@@ -133,6 +147,27 @@ def score(text, output, targets):
         tp=len(actual & wanted), fp=len(actual - wanted), fn=len(wanted - actual),
         char_tp=len(changed & gold), char_fp=len(changed - gold), char_fn=len(gold - changed),
     )
+
+
+def score_row(output, text, hide, labels, keep=()):
+    targets, protected = annotations(text, hide, labels, keep)
+    changed, actual = prediction(text, output, targets)
+    total = score(text, targets, changed, actual)
+    if len(labels) <= 1 and not protected:
+        return total, {tag: total for tag in labels}
+
+    groups = {}
+    for tag in labels:
+        wanted = {span for span, tags in targets.items() if tag in tags}
+        scope = wanted | {span for span, tags in protected.items() if tag in tags}
+        if not scope:
+            continue
+        other = {i for a, b in targets.keys() - wanted for i in range(a, b)}
+        visible = (i for a, b in actual for i in range(a, b) if i not in other and text[i] != "*")
+        detected = {(a, b) for a, b in spans(text, visible) if any(a < end and start < b for start, end in scope)}
+        positions = {i for a, b in detected for i in range(a, b) if i in changed}
+        groups[tag] = score(text, wanted, positions, detected)
+    return total, groups
 
 
 def summary(counts):
@@ -153,23 +188,22 @@ def summary(counts):
 
 
 def evaluate(detector, items):
-    outputs, _ = detector.censor([text for text, _, _ in items])
+    outputs, _ = detector.censor([item[0] for item in items])
     if len(outputs) != len(items):
         raise ValueError("batch size")
     total = Counter()
     tags = defaultdict(Counter)
     unaligned = Counter()
     errors = []
-    for i, ((text, hide, labels), output) in enumerate(zip(items, outputs)):
+    for i, (item, output) in enumerate(zip(items, outputs)):
         try:
-            targets = target_spans(text, hide)
+            row, groups = score_row(output, *item)
         except Unaligned as error:
             unaligned[str(error)] += 1
             continue
-        row = score(text, output, targets)
         total.update(row)
-        for tag in set(labels):
-            tags[tag].update(row)
+        for tag, group in groups.items():
+            tags[tag].update(group)
         if not row["exact"]:
             errors.append(i)
     if not total["messages"]:

@@ -737,32 +737,100 @@
       "fingerprint": "735a45b9b4bd928bec48ad1ce65a0e63eb2eec2fbda8c69d99612d75b9dca387",
       "scores": {
         "censored_outside_annotations_pct": 20.97,
+        "profane_spans_precision_pct": 9.46,
+        "profane_spans_recall_pct": 44.03,
         "profane_spans_f1_pct": 15.58,
+        "profane_characters_precision_pct": 10.18,
+        "profane_characters_recall_pct": 42.21,
         "profane_characters_f1_pct": 16.4
+      },
+      "quality": {
+        "profane_spans": {
+          "tp": 199,
+          "fp": 1904,
+          "fn": 253
+        },
+        "profane_characters": {
+          "tp": 1049,
+          "fp": 9260,
+          "fn": 1436,
+          "outside": 2162
+        }
       }
     },
     "deobfuscate.real.toxic_spans": {
       "fingerprint": "735a45b9b4bd928bec48ad1ce65a0e63eb2eec2fbda8c69d99612d75b9dca387",
       "scores": {
         "censored_outside_annotations_pct": 21.21,
+        "profane_spans_precision_pct": 9.35,
+        "profane_spans_recall_pct": 44.25,
         "profane_spans_f1_pct": 15.44,
+        "profane_characters_precision_pct": 10.02,
+        "profane_characters_recall_pct": 42.49,
         "profane_characters_f1_pct": 16.22
+      },
+      "quality": {
+        "profane_spans": {
+          "tp": 200,
+          "fp": 1938,
+          "fn": 252
+        },
+        "profane_characters": {
+          "tp": 1056,
+          "fp": 9478,
+          "fn": 1429,
+          "outside": 2234
+        }
       }
     },
     "ambiguous.real.toxic_spans": {
       "fingerprint": "735a45b9b4bd928bec48ad1ce65a0e63eb2eec2fbda8c69d99612d75b9dca387",
       "scores": {
         "censored_outside_annotations_pct": 23.02,
+        "profane_spans_precision_pct": 8.97,
+        "profane_spans_recall_pct": 46.02,
         "profane_spans_f1_pct": 15.01,
+        "profane_characters_precision_pct": 9.8,
+        "profane_characters_recall_pct": 43.74,
         "profane_characters_f1_pct": 16.02
+      },
+      "quality": {
+        "profane_spans": {
+          "tp": 208,
+          "fp": 2111,
+          "fn": 244
+        },
+        "profane_characters": {
+          "tp": 1087,
+          "fp": 10001,
+          "fn": 1398,
+          "outside": 2552
+        }
       }
     },
     "both.real.toxic_spans": {
       "fingerprint": "735a45b9b4bd928bec48ad1ce65a0e63eb2eec2fbda8c69d99612d75b9dca387",
       "scores": {
         "censored_outside_annotations_pct": 23.2,
+        "profane_spans_precision_pct": 8.88,
+        "profane_spans_recall_pct": 46.24,
         "profane_spans_f1_pct": 14.9,
+        "profane_characters_precision_pct": 9.67,
+        "profane_characters_recall_pct": 44.02,
         "profane_characters_f1_pct": 15.86
+      },
+      "quality": {
+        "profane_spans": {
+          "tp": 209,
+          "fp": 2144,
+          "fn": 243
+        },
+        "profane_characters": {
+          "tp": 1094,
+          "fp": 10215,
+          "fn": 1391,
+          "outside": 2624
+        }
       }
     },
     "default.real.hatexplain": {
@@ -903,7 +971,37 @@
         "benign_flagged_per_10k": 204.82,
         "listed_flagged_pct": 100.0,
         "unlisted_flagged_pct": 61.43,
+        "messages_precision_pct": 99.93,
+        "messages_recall_pct": 73.27,
         "messages_f1_pct": 84.55
+      },
+      "quality": {
+        "messages": {
+          "tp": 24270,
+          "fp": 17,
+          "fn": 8854,
+          "benign": 830
+        },
+        "family.invisible_marks": {
+          "detected": 3211,
+          "variants": 4156
+        },
+        "family.leet_symbols": {
+          "detected": 6617,
+          "variants": 10926
+        },
+        "family.phonetic_misspellings": {
+          "detected": 10540,
+          "variants": 11190
+        },
+        "family.separators_spacing": {
+          "detected": 2144,
+          "variants": 5004
+        },
+        "family.unicode_lookalikes": {
+          "detected": 1758,
+          "variants": 1848
+        }
       }
     },
     "deobfuscate.robustness.synthetic": {
@@ -912,7 +1010,37 @@
         "benign_flagged_per_10k": 204.82,
         "listed_flagged_pct": 100.0,
         "unlisted_flagged_pct": 82.45,
+        "messages_precision_pct": 99.94,
+        "messages_recall_pct": 87.84,
         "messages_f1_pct": 93.5
+      },
+      "quality": {
+        "messages": {
+          "tp": 29095,
+          "fp": 17,
+          "fn": 4029,
+          "benign": 830
+        },
+        "family.invisible_marks": {
+          "detected": 3938,
+          "variants": 4156
+        },
+        "family.leet_symbols": {
+          "detected": 8154,
+          "variants": 10926
+        },
+        "family.phonetic_misspellings": {
+          "detected": 10547,
+          "variants": 11190
+        },
+        "family.separators_spacing": {
+          "detected": 4679,
+          "variants": 5004
+        },
+        "family.unicode_lookalikes": {
+          "detected": 1777,
+          "variants": 1848
+        }
       }
     },
     "ambiguous.robustness.synthetic": {
@@ -921,7 +1049,37 @@
         "benign_flagged_per_10k": 240.96,
         "listed_flagged_pct": 100.0,
         "unlisted_flagged_pct": 61.45,
+        "messages_precision_pct": 99.92,
+        "messages_recall_pct": 73.29,
         "messages_f1_pct": 84.55
+      },
+      "quality": {
+        "messages": {
+          "tp": 24275,
+          "fp": 20,
+          "fn": 8849,
+          "benign": 830
+        },
+        "family.invisible_marks": {
+          "detected": 3211,
+          "variants": 4156
+        },
+        "family.leet_symbols": {
+          "detected": 6617,
+          "variants": 10926
+        },
+        "family.phonetic_misspellings": {
+          "detected": 10540,
+          "variants": 11190
+        },
+        "family.separators_spacing": {
+          "detected": 2149,
+          "variants": 5004
+        },
+        "family.unicode_lookalikes": {
+          "detected": 1758,
+          "variants": 1848
+        }
       }
     },
     "both.robustness.synthetic": {
@@ -930,7 +1088,37 @@
         "benign_flagged_per_10k": 240.96,
         "listed_flagged_pct": 100.0,
         "unlisted_flagged_pct": 82.47,
+        "messages_precision_pct": 99.93,
+        "messages_recall_pct": 87.85,
         "messages_f1_pct": 93.5
+      },
+      "quality": {
+        "messages": {
+          "tp": 29100,
+          "fp": 20,
+          "fn": 4024,
+          "benign": 830
+        },
+        "family.invisible_marks": {
+          "detected": 3938,
+          "variants": 4156
+        },
+        "family.leet_symbols": {
+          "detected": 8154,
+          "variants": 10926
+        },
+        "family.phonetic_misspellings": {
+          "detected": 10547,
+          "variants": 11190
+        },
+        "family.separators_spacing": {
+          "detected": 4684,
+          "variants": 5004
+        },
+        "family.unicode_lookalikes": {
+          "detected": 1777,
+          "variants": 1848
+        }
       }
     },
     "default.cases.neutral": {
@@ -1542,45 +1730,45 @@
       }
     },
     "default.real.twitch": {
-      "fingerprint": "3cceb9be7bf3cd3035423c9d790cadc54c09c66c16418598b2f67d004416604a",
+      "fingerprint": "d05f8006136dddb9557a2092cf5171ba889f896a72b2976897198fcc314761c9",
       "scores": {
-        "precision_pct": 98.65,
-        "recall_pct": 87.95,
-        "f1_pct": 92.99,
-        "char_f1_pct": 91.74,
-        "exact_pct": 99.61,
+        "precision_pct": 98.13,
+        "recall_pct": 85.66,
+        "f1_pct": 91.47,
+        "char_f1_pct": 89.93,
+        "exact_pct": 99.58,
         "clean_fp_10k": 1.93,
-        "overmasked_pct": 0.62,
-        "partial": 0,
-        "unaligned": 11
+        "overmasked_pct": 0.81,
+        "partial": 2,
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 438,
-          "fp": 6,
-          "fn": 60,
+          "tp": 472,
+          "fp": 9,
+          "fn": 79,
           "clean": 15508,
           "clean_flagged": 3,
-          "overmasked": 3,
-          "messages": 15989
+          "overmasked": 4,
+          "messages": 16000
         },
         "acronym": {
-          "tp": 177,
+          "tp": 175,
           "fp": 1,
           "fn": 15,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 187
+          "messages": 188
         },
         "disguised": {
-          "tp": 21,
+          "tp": 26,
           "fp": 0,
-          "fn": 26,
+          "fn": 33,
           "clean": 6,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 51
+          "messages": 53
         },
         "hate": {
           "tp": 0,
@@ -1592,49 +1780,49 @@
           "messages": 1
         },
         "insult": {
-          "tp": 12,
+          "tp": 0,
           "fp": 0,
           "fn": 0,
-          "clean": 126,
+          "clean": 132,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 137
+          "messages": 132
         },
         "mild": {
-          "tp": 6,
+          "tp": 0,
           "fp": 0,
-          "fn": 1,
-          "clean": 189,
+          "fn": 0,
+          "clean": 195,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 195
         },
         "profanity": {
-          "tp": 244,
+          "tp": 268,
           "fp": 2,
           "fn": 16,
           "clean": 9,
           "clean_flagged": 0,
           "overmasked": 2,
-          "messages": 256
+          "messages": 263
         },
         "sexual": {
-          "tp": 16,
-          "fp": 1,
-          "fn": 26,
+          "tp": 19,
+          "fp": 2,
+          "fn": 44,
           "clean": 3,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 41
+          "overmasked": 0,
+          "messages": 45
         },
         "slur": {
-          "tp": 27,
+          "tp": 24,
           "fp": 0,
-          "fn": 6,
+          "fn": 7,
           "clean": 1,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 30
+          "messages": 31
         },
         "threat": {
           "tp": 0,
@@ -1648,54 +1836,54 @@
         "username": {
           "tp": 5,
           "fp": 0,
-          "fn": 6,
+          "fn": 14,
           "clean": 1,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 12
+          "messages": 13
         }
       }
     },
     "deobfuscate.real.twitch": {
-      "fingerprint": "3cceb9be7bf3cd3035423c9d790cadc54c09c66c16418598b2f67d004416604a",
+      "fingerprint": "d05f8006136dddb9557a2092cf5171ba889f896a72b2976897198fcc314761c9",
       "scores": {
-        "precision_pct": 98.65,
-        "recall_pct": 88.15,
-        "f1_pct": 93.11,
-        "char_f1_pct": 91.92,
-        "exact_pct": 99.61,
+        "precision_pct": 98.13,
+        "recall_pct": 85.84,
+        "f1_pct": 91.58,
+        "char_f1_pct": 90.09,
+        "exact_pct": 99.58,
         "clean_fp_10k": 1.93,
-        "overmasked_pct": 0.62,
-        "partial": 0,
-        "unaligned": 11
+        "overmasked_pct": 0.81,
+        "partial": 2,
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 439,
-          "fp": 6,
-          "fn": 59,
+          "tp": 473,
+          "fp": 9,
+          "fn": 78,
           "clean": 15508,
           "clean_flagged": 3,
-          "overmasked": 3,
-          "messages": 15989
+          "overmasked": 4,
+          "messages": 16000
         },
         "acronym": {
-          "tp": 177,
+          "tp": 175,
           "fp": 1,
           "fn": 15,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 187
+          "messages": 188
         },
         "disguised": {
-          "tp": 21,
+          "tp": 26,
           "fp": 0,
-          "fn": 26,
+          "fn": 33,
           "clean": 6,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 51
+          "messages": 53
         },
         "hate": {
           "tp": 0,
@@ -1707,49 +1895,49 @@
           "messages": 1
         },
         "insult": {
-          "tp": 12,
+          "tp": 0,
           "fp": 0,
           "fn": 0,
-          "clean": 126,
+          "clean": 132,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 137
+          "messages": 132
         },
         "mild": {
-          "tp": 6,
+          "tp": 0,
           "fp": 0,
-          "fn": 1,
-          "clean": 189,
+          "fn": 0,
+          "clean": 195,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 195
         },
         "profanity": {
-          "tp": 245,
+          "tp": 269,
           "fp": 2,
           "fn": 15,
           "clean": 9,
           "clean_flagged": 0,
           "overmasked": 2,
-          "messages": 256
+          "messages": 263
         },
         "sexual": {
-          "tp": 16,
-          "fp": 1,
-          "fn": 26,
+          "tp": 19,
+          "fp": 2,
+          "fn": 44,
           "clean": 3,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 41
+          "overmasked": 0,
+          "messages": 45
         },
         "slur": {
-          "tp": 27,
+          "tp": 24,
           "fp": 0,
-          "fn": 6,
+          "fn": 7,
           "clean": 1,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 30
+          "messages": 31
         },
         "threat": {
           "tp": 0,
@@ -1763,54 +1951,54 @@
         "username": {
           "tp": 5,
           "fp": 0,
-          "fn": 6,
+          "fn": 14,
           "clean": 1,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 12
+          "messages": 13
         }
       }
     },
     "ambiguous.real.twitch": {
-      "fingerprint": "3cceb9be7bf3cd3035423c9d790cadc54c09c66c16418598b2f67d004416604a",
+      "fingerprint": "d05f8006136dddb9557a2092cf5171ba889f896a72b2976897198fcc314761c9",
       "scores": {
-        "precision_pct": 98.25,
-        "recall_pct": 90.16,
-        "f1_pct": 94.03,
-        "char_f1_pct": 92.69,
-        "exact_pct": 99.65,
+        "precision_pct": 97.77,
+        "recall_pct": 87.66,
+        "f1_pct": 92.44,
+        "char_f1_pct": 90.8,
+        "exact_pct": 99.62,
         "clean_fp_10k": 3.22,
-        "overmasked_pct": 0.62,
-        "partial": 0,
-        "unaligned": 11
+        "overmasked_pct": 0.81,
+        "partial": 2,
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 449,
-          "fp": 8,
-          "fn": 49,
+          "tp": 483,
+          "fp": 11,
+          "fn": 68,
           "clean": 15508,
           "clean_flagged": 5,
-          "overmasked": 3,
-          "messages": 15989
+          "overmasked": 4,
+          "messages": 16000
         },
         "acronym": {
-          "tp": 177,
+          "tp": 175,
           "fp": 1,
           "fn": 15,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 187
+          "messages": 188
         },
         "disguised": {
-          "tp": 23,
+          "tp": 27,
           "fp": 0,
-          "fn": 24,
+          "fn": 32,
           "clean": 6,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 51
+          "messages": 53
         },
         "hate": {
           "tp": 0,
@@ -1822,49 +2010,49 @@
           "messages": 1
         },
         "insult": {
-          "tp": 12,
+          "tp": 0,
           "fp": 0,
           "fn": 0,
-          "clean": 126,
+          "clean": 132,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 137
+          "messages": 132
         },
         "mild": {
-          "tp": 6,
+          "tp": 0,
           "fp": 0,
-          "fn": 1,
-          "clean": 189,
+          "fn": 0,
+          "clean": 195,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 195
         },
         "profanity": {
-          "tp": 248,
+          "tp": 272,
           "fp": 2,
           "fn": 12,
           "clean": 9,
           "clean_flagged": 0,
           "overmasked": 2,
-          "messages": 256
+          "messages": 263
         },
         "sexual": {
-          "tp": 26,
-          "fp": 1,
-          "fn": 16,
+          "tp": 29,
+          "fp": 2,
+          "fn": 34,
           "clean": 3,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 41
+          "overmasked": 0,
+          "messages": 45
         },
         "slur": {
-          "tp": 28,
+          "tp": 25,
           "fp": 0,
-          "fn": 5,
+          "fn": 6,
           "clean": 1,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 30
+          "messages": 31
         },
         "threat": {
           "tp": 0,
@@ -1878,54 +2066,54 @@
         "username": {
           "tp": 5,
           "fp": 0,
-          "fn": 6,
+          "fn": 14,
           "clean": 1,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 12
+          "messages": 13
         }
       }
     },
     "both.real.twitch": {
-      "fingerprint": "3cceb9be7bf3cd3035423c9d790cadc54c09c66c16418598b2f67d004416604a",
+      "fingerprint": "d05f8006136dddb9557a2092cf5171ba889f896a72b2976897198fcc314761c9",
       "scores": {
-        "precision_pct": 98.25,
-        "recall_pct": 90.36,
-        "f1_pct": 94.14,
-        "char_f1_pct": 92.87,
-        "exact_pct": 99.66,
+        "precision_pct": 97.78,
+        "recall_pct": 87.84,
+        "f1_pct": 92.54,
+        "char_f1_pct": 90.96,
+        "exact_pct": 99.62,
         "clean_fp_10k": 3.22,
-        "overmasked_pct": 0.62,
-        "partial": 0,
-        "unaligned": 11
+        "overmasked_pct": 0.81,
+        "partial": 2,
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 450,
-          "fp": 8,
-          "fn": 48,
+          "tp": 484,
+          "fp": 11,
+          "fn": 67,
           "clean": 15508,
           "clean_flagged": 5,
-          "overmasked": 3,
-          "messages": 15989
+          "overmasked": 4,
+          "messages": 16000
         },
         "acronym": {
-          "tp": 177,
+          "tp": 175,
           "fp": 1,
           "fn": 15,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 187
+          "messages": 188
         },
         "disguised": {
-          "tp": 23,
+          "tp": 27,
           "fp": 0,
-          "fn": 24,
+          "fn": 32,
           "clean": 6,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 51
+          "messages": 53
         },
         "hate": {
           "tp": 0,
@@ -1937,49 +2125,49 @@
           "messages": 1
         },
         "insult": {
-          "tp": 12,
+          "tp": 0,
           "fp": 0,
           "fn": 0,
-          "clean": 126,
+          "clean": 132,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 137
+          "messages": 132
         },
         "mild": {
-          "tp": 6,
+          "tp": 0,
           "fp": 0,
-          "fn": 1,
-          "clean": 189,
+          "fn": 0,
+          "clean": 195,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 195
         },
         "profanity": {
-          "tp": 249,
+          "tp": 273,
           "fp": 2,
           "fn": 11,
           "clean": 9,
           "clean_flagged": 0,
           "overmasked": 2,
-          "messages": 256
+          "messages": 263
         },
         "sexual": {
-          "tp": 26,
-          "fp": 1,
-          "fn": 16,
+          "tp": 29,
+          "fp": 2,
+          "fn": 34,
           "clean": 3,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 41
+          "overmasked": 0,
+          "messages": 45
         },
         "slur": {
-          "tp": 28,
+          "tp": 25,
           "fp": 0,
-          "fn": 5,
+          "fn": 6,
           "clean": 1,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 30
+          "messages": 31
         },
         "threat": {
           "tp": 0,
@@ -1993,40 +2181,40 @@
         "username": {
           "tp": 5,
           "fp": 0,
-          "fn": 6,
+          "fn": 14,
           "clean": 1,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 12
+          "messages": 13
         }
       }
     },
     "default.real.twitch_dev": {
-      "fingerprint": "84611da0f9988f26413cf53132d82549e0200c16ab60eecefe0dced9e1e35940",
+      "fingerprint": "a6100b3815031baa0ccf7d1e165a184d8b2af1356f40f746466b874964b5d2af",
       "scores": {
         "precision_pct": 95.15,
-        "recall_pct": 85.0,
-        "f1_pct": 89.79,
-        "char_f1_pct": 90.1,
-        "exact_pct": 99.22,
+        "recall_pct": 79.44,
+        "f1_pct": 86.59,
+        "char_f1_pct": 88.3,
+        "exact_pct": 99.2,
         "clean_fp_10k": 6.03,
-        "overmasked_pct": 1.82,
+        "overmasked_pct": 1.81,
         "partial": 2,
-        "unaligned": 1,
+        "unaligned": 0,
         "excluded_duplicates": 5090
       },
       "quality": {
         "total": {
           "tp": 255,
           "fp": 13,
-          "fn": 45,
+          "fn": 66,
           "clean": 6634,
           "clean_flagged": 4,
           "overmasked": 5,
-          "messages": 6909
+          "messages": 6910
         },
         "acronym": {
-          "tp": 67,
+          "tp": 66,
           "fp": 2,
           "fn": 13,
           "clean": 0,
@@ -2035,52 +2223,52 @@
           "messages": 79
         },
         "disguised": {
-          "tp": 12,
-          "fp": 2,
+          "tp": 10,
+          "fp": 1,
           "fn": 7,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 17
         },
         "insult": {
-          "tp": 19,
+          "tp": 0,
           "fp": 2,
           "fn": 0,
-          "clean": 87,
+          "clean": 101,
           "clean_flagged": 2,
           "overmasked": 0,
-          "messages": 105
+          "messages": 101
         },
         "mild": {
-          "tp": 4,
+          "tp": 0,
           "fp": 0,
           "fn": 0,
-          "clean": 90,
+          "clean": 94,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 94
         },
         "profanity": {
-          "tp": 151,
-          "fp": 2,
-          "fn": 15,
+          "tp": 148,
+          "fp": 1,
+          "fn": 14,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 2,
+          "overmasked": 1,
           "messages": 144
         },
         "sexual": {
           "tp": 20,
           "fp": 4,
-          "fn": 15,
+          "fn": 36,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 33
+          "messages": 34
         },
         "slur": {
-          "tp": 29,
+          "tp": 24,
           "fp": 1,
           "fn": 4,
           "clean": 0,
@@ -2143,6 +2331,7 @@
         3762,
         3827,
         3848,
+        4452,
         4530,
         4724,
         4839,
@@ -2165,31 +2354,31 @@
       ]
     },
     "deobfuscate.real.twitch_dev": {
-      "fingerprint": "84611da0f9988f26413cf53132d82549e0200c16ab60eecefe0dced9e1e35940",
+      "fingerprint": "a6100b3815031baa0ccf7d1e165a184d8b2af1356f40f746466b874964b5d2af",
       "scores": {
         "precision_pct": 95.57,
-        "recall_pct": 86.33,
-        "f1_pct": 90.72,
-        "char_f1_pct": 91.01,
-        "exact_pct": 99.28,
+        "recall_pct": 80.69,
+        "f1_pct": 87.5,
+        "char_f1_pct": 89.21,
+        "exact_pct": 99.26,
         "clean_fp_10k": 6.03,
-        "overmasked_pct": 1.82,
+        "overmasked_pct": 1.81,
         "partial": 1,
-        "unaligned": 1,
+        "unaligned": 0,
         "excluded_duplicates": 5090
       },
       "quality": {
         "total": {
           "tp": 259,
           "fp": 12,
-          "fn": 41,
+          "fn": 62,
           "clean": 6634,
           "clean_flagged": 4,
           "overmasked": 5,
-          "messages": 6909
+          "messages": 6910
         },
         "acronym": {
-          "tp": 67,
+          "tp": 66,
           "fp": 2,
           "fn": 13,
           "clean": 0,
@@ -2198,52 +2387,52 @@
           "messages": 79
         },
         "disguised": {
-          "tp": 13,
-          "fp": 1,
+          "tp": 11,
+          "fp": 0,
           "fn": 6,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 17
         },
         "insult": {
-          "tp": 19,
+          "tp": 0,
           "fp": 2,
           "fn": 0,
-          "clean": 87,
+          "clean": 101,
           "clean_flagged": 2,
           "overmasked": 0,
-          "messages": 105
+          "messages": 101
         },
         "mild": {
-          "tp": 4,
+          "tp": 0,
           "fp": 0,
           "fn": 0,
-          "clean": 90,
+          "clean": 94,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 94
         },
         "profanity": {
-          "tp": 154,
-          "fp": 2,
-          "fn": 12,
+          "tp": 151,
+          "fp": 1,
+          "fn": 11,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 2,
+          "overmasked": 1,
           "messages": 144
         },
         "sexual": {
           "tp": 20,
           "fp": 4,
-          "fn": 15,
+          "fn": 36,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 33
+          "messages": 34
         },
         "slur": {
-          "tp": 30,
+          "tp": 25,
           "fp": 0,
           "fn": 3,
           "clean": 0,
@@ -2302,6 +2491,7 @@
         3762,
         3827,
         3848,
+        4452,
         4530,
         4724,
         4839,
@@ -2324,31 +2514,31 @@
       ]
     },
     "ambiguous.real.twitch_dev": {
-      "fingerprint": "84611da0f9988f26413cf53132d82549e0200c16ab60eecefe0dced9e1e35940",
+      "fingerprint": "a6100b3815031baa0ccf7d1e165a184d8b2af1356f40f746466b874964b5d2af",
       "scores": {
-        "precision_pct": 95.0,
-        "recall_pct": 88.67,
-        "f1_pct": 91.72,
-        "char_f1_pct": 91.49,
+        "precision_pct": 95.35,
+        "recall_pct": 89.41,
+        "f1_pct": 92.28,
+        "char_f1_pct": 91.82,
         "exact_pct": 99.36,
         "clean_fp_10k": 7.54,
-        "overmasked_pct": 1.82,
+        "overmasked_pct": 1.81,
         "partial": 2,
-        "unaligned": 1,
+        "unaligned": 0,
         "excluded_duplicates": 5090
       },
       "quality": {
         "total": {
-          "tp": 266,
+          "tp": 287,
           "fp": 14,
           "fn": 34,
           "clean": 6634,
           "clean_flagged": 5,
           "overmasked": 5,
-          "messages": 6909
+          "messages": 6910
         },
         "acronym": {
-          "tp": 69,
+          "tp": 68,
           "fp": 2,
           "fn": 11,
           "clean": 0,
@@ -2357,52 +2547,52 @@
           "messages": 79
         },
         "disguised": {
-          "tp": 12,
-          "fp": 2,
+          "tp": 10,
+          "fp": 1,
           "fn": 7,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 17
         },
         "insult": {
-          "tp": 19,
+          "tp": 0,
           "fp": 2,
           "fn": 0,
-          "clean": 87,
+          "clean": 101,
           "clean_flagged": 2,
           "overmasked": 0,
-          "messages": 105
+          "messages": 101
         },
         "mild": {
-          "tp": 4,
+          "tp": 0,
           "fp": 0,
           "fn": 0,
-          "clean": 90,
+          "clean": 94,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 94
         },
         "profanity": {
-          "tp": 155,
-          "fp": 2,
-          "fn": 11,
+          "tp": 152,
+          "fp": 1,
+          "fn": 10,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 2,
+          "overmasked": 1,
           "messages": 144
         },
         "sexual": {
-          "tp": 26,
+          "tp": 47,
           "fp": 4,
           "fn": 9,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 33
+          "messages": 34
         },
         "slur": {
-          "tp": 29,
+          "tp": 24,
           "fp": 1,
           "fn": 4,
           "clean": 0,
@@ -2477,31 +2667,31 @@
       ]
     },
     "both.real.twitch_dev": {
-      "fingerprint": "84611da0f9988f26413cf53132d82549e0200c16ab60eecefe0dced9e1e35940",
+      "fingerprint": "a6100b3815031baa0ccf7d1e165a184d8b2af1356f40f746466b874964b5d2af",
       "scores": {
-        "precision_pct": 95.41,
-        "recall_pct": 90.0,
-        "f1_pct": 92.62,
-        "char_f1_pct": 92.38,
+        "precision_pct": 95.72,
+        "recall_pct": 90.65,
+        "f1_pct": 93.12,
+        "char_f1_pct": 92.67,
         "exact_pct": 99.42,
         "clean_fp_10k": 7.54,
-        "overmasked_pct": 1.82,
+        "overmasked_pct": 1.81,
         "partial": 1,
-        "unaligned": 1,
+        "unaligned": 0,
         "excluded_duplicates": 5090
       },
       "quality": {
         "total": {
-          "tp": 270,
+          "tp": 291,
           "fp": 13,
           "fn": 30,
           "clean": 6634,
           "clean_flagged": 5,
           "overmasked": 5,
-          "messages": 6909
+          "messages": 6910
         },
         "acronym": {
-          "tp": 69,
+          "tp": 68,
           "fp": 2,
           "fn": 11,
           "clean": 0,
@@ -2510,52 +2700,52 @@
           "messages": 79
         },
         "disguised": {
-          "tp": 13,
-          "fp": 1,
+          "tp": 11,
+          "fp": 0,
           "fn": 6,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 17
         },
         "insult": {
-          "tp": 19,
+          "tp": 0,
           "fp": 2,
           "fn": 0,
-          "clean": 87,
+          "clean": 101,
           "clean_flagged": 2,
           "overmasked": 0,
-          "messages": 105
+          "messages": 101
         },
         "mild": {
-          "tp": 4,
+          "tp": 0,
           "fp": 0,
           "fn": 0,
-          "clean": 90,
+          "clean": 94,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 94
         },
         "profanity": {
-          "tp": 158,
-          "fp": 2,
-          "fn": 8,
+          "tp": 155,
+          "fp": 1,
+          "fn": 7,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 2,
+          "overmasked": 1,
           "messages": 144
         },
         "sexual": {
-          "tp": 26,
+          "tp": 47,
           "fp": 4,
           "fn": 9,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 33
+          "messages": 34
         },
         "slur": {
-          "tp": 30,
+          "tp": 25,
           "fp": 0,
           "fn": 3,
           "clean": 0,
@@ -2626,48 +2816,48 @@
       ]
     },
     "default.real.youtube": {
-      "fingerprint": "dd7d045747c6e428fc9c7f9d79521045f346bfde3cc6e834cceda12b11103a76",
+      "fingerprint": "b0ce95369f8bed1dad40c81e227cd84c247f584601113fcbbdd86d106f4d2f82",
       "scores": {
-        "precision_pct": 88.58,
-        "recall_pct": 67.77,
-        "f1_pct": 76.79,
-        "char_f1_pct": 64.63,
-        "exact_pct": 98.84,
+        "precision_pct": 89.3,
+        "recall_pct": 68.56,
+        "f1_pct": 77.56,
+        "char_f1_pct": 65.8,
+        "exact_pct": 98.82,
         "clean_fp_10k": 8.26,
-        "overmasked_pct": 4.58,
+        "overmasked_pct": 4.44,
         "partial": 6,
-        "unaligned": 9
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 225,
+          "tp": 242,
           "fp": 29,
-          "fn": 107,
+          "fn": 111,
           "clean": 9685,
           "clean_flagged": 8,
           "overmasked": 14,
-          "messages": 9991
+          "messages": 10000
         },
         "acronym": {
-          "tp": 56,
+          "tp": 59,
           "fp": 7,
-          "fn": 39,
+          "fn": 38,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 7,
-          "messages": 85
+          "messages": 87
         },
         "disguised": {
-          "tp": 26,
-          "fp": 2,
-          "fn": 29,
+          "tp": 25,
+          "fp": 1,
+          "fn": 26,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 48
+          "overmasked": 0,
+          "messages": 49
         },
         "hate": {
-          "tp": 2,
+          "tp": 1,
           "fp": 0,
           "fn": 12,
           "clean": 0,
@@ -2676,34 +2866,34 @@
           "messages": 13
         },
         "insult": {
-          "tp": 27,
-          "fp": 2,
-          "fn": 7,
-          "clean": 391,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "clean": 424,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 422
+          "overmasked": 0,
+          "messages": 424
         },
         "mild": {
-          "tp": 14,
-          "fp": 8,
-          "fn": 7,
-          "clean": 263,
+          "tp": 0,
+          "fp": 5,
+          "fn": 0,
+          "clean": 283,
           "clean_flagged": 5,
-          "overmasked": 1,
-          "messages": 281
+          "overmasked": 0,
+          "messages": 283
         },
         "profanity": {
-          "tp": 166,
-          "fp": 10,
-          "fn": 38,
+          "tp": 173,
+          "fp": 8,
+          "fn": 36,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 6,
-          "messages": 186
+          "overmasked": 4,
+          "messages": 193
         },
         "sexual": {
-          "tp": 4,
+          "tp": 3,
           "fp": 3,
           "fn": 11,
           "clean": 0,
@@ -2714,16 +2904,16 @@
         "slur": {
           "tp": 7,
           "fp": 1,
-          "fn": 10,
+          "fn": 9,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
           "messages": 16
         },
         "threat": {
-          "tp": 1,
+          "tp": 0,
           "fp": 1,
-          "fn": 10,
+          "fn": 9,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
@@ -2732,48 +2922,48 @@
       }
     },
     "deobfuscate.real.youtube": {
-      "fingerprint": "dd7d045747c6e428fc9c7f9d79521045f346bfde3cc6e834cceda12b11103a76",
+      "fingerprint": "b0ce95369f8bed1dad40c81e227cd84c247f584601113fcbbdd86d106f4d2f82",
       "scores": {
-        "precision_pct": 88.67,
-        "recall_pct": 68.37,
-        "f1_pct": 77.21,
-        "char_f1_pct": 65.32,
-        "exact_pct": 98.85,
+        "precision_pct": 89.38,
+        "recall_pct": 69.12,
+        "f1_pct": 77.96,
+        "char_f1_pct": 66.45,
+        "exact_pct": 98.83,
         "clean_fp_10k": 8.26,
-        "overmasked_pct": 4.58,
+        "overmasked_pct": 4.44,
         "partial": 6,
-        "unaligned": 9
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 227,
+          "tp": 244,
           "fp": 29,
-          "fn": 105,
+          "fn": 109,
           "clean": 9685,
           "clean_flagged": 8,
           "overmasked": 14,
-          "messages": 9991
+          "messages": 10000
         },
         "acronym": {
-          "tp": 56,
+          "tp": 59,
           "fp": 7,
-          "fn": 39,
+          "fn": 38,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 7,
-          "messages": 85
+          "messages": 87
         },
         "disguised": {
-          "tp": 27,
-          "fp": 2,
-          "fn": 28,
+          "tp": 26,
+          "fp": 1,
+          "fn": 25,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 48
+          "overmasked": 0,
+          "messages": 49
         },
         "hate": {
-          "tp": 2,
+          "tp": 1,
           "fp": 0,
           "fn": 12,
           "clean": 0,
@@ -2782,34 +2972,34 @@
           "messages": 13
         },
         "insult": {
-          "tp": 27,
-          "fp": 2,
-          "fn": 7,
-          "clean": 391,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "clean": 424,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 422
+          "overmasked": 0,
+          "messages": 424
         },
         "mild": {
-          "tp": 14,
-          "fp": 8,
-          "fn": 7,
-          "clean": 263,
+          "tp": 0,
+          "fp": 5,
+          "fn": 0,
+          "clean": 283,
           "clean_flagged": 5,
-          "overmasked": 1,
-          "messages": 281
+          "overmasked": 0,
+          "messages": 283
         },
         "profanity": {
-          "tp": 167,
-          "fp": 10,
-          "fn": 37,
+          "tp": 174,
+          "fp": 8,
+          "fn": 35,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 6,
-          "messages": 186
+          "overmasked": 4,
+          "messages": 193
         },
         "sexual": {
-          "tp": 4,
+          "tp": 3,
           "fp": 3,
           "fn": 11,
           "clean": 0,
@@ -2820,16 +3010,16 @@
         "slur": {
           "tp": 8,
           "fp": 1,
-          "fn": 9,
+          "fn": 8,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
           "messages": 16
         },
         "threat": {
-          "tp": 1,
+          "tp": 0,
           "fp": 1,
-          "fn": 10,
+          "fn": 9,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
@@ -2838,48 +3028,48 @@
       }
     },
     "ambiguous.real.youtube": {
-      "fingerprint": "dd7d045747c6e428fc9c7f9d79521045f346bfde3cc6e834cceda12b11103a76",
+      "fingerprint": "b0ce95369f8bed1dad40c81e227cd84c247f584601113fcbbdd86d106f4d2f82",
       "scores": {
-        "precision_pct": 88.77,
-        "recall_pct": 73.8,
-        "f1_pct": 80.59,
-        "char_f1_pct": 67.66,
-        "exact_pct": 99.02,
+        "precision_pct": 89.42,
+        "recall_pct": 74.22,
+        "f1_pct": 81.11,
+        "char_f1_pct": 68.66,
+        "exact_pct": 99.0,
         "clean_fp_10k": 9.29,
-        "overmasked_pct": 4.9,
+        "overmasked_pct": 4.76,
         "partial": 6,
-        "unaligned": 9
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 245,
+          "tp": 262,
           "fp": 31,
-          "fn": 87,
+          "fn": 91,
           "clean": 9685,
           "clean_flagged": 9,
           "overmasked": 15,
-          "messages": 9991
+          "messages": 10000
         },
         "acronym": {
-          "tp": 68,
+          "tp": 71,
           "fp": 7,
-          "fn": 27,
+          "fn": 26,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 7,
-          "messages": 85
+          "messages": 87
         },
         "disguised": {
-          "tp": 26,
-          "fp": 2,
-          "fn": 29,
+          "tp": 25,
+          "fp": 1,
+          "fn": 26,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 48
+          "overmasked": 0,
+          "messages": 49
         },
         "hate": {
-          "tp": 2,
+          "tp": 1,
           "fp": 0,
           "fn": 12,
           "clean": 0,
@@ -2888,34 +3078,34 @@
           "messages": 13
         },
         "insult": {
-          "tp": 30,
-          "fp": 3,
-          "fn": 4,
-          "clean": 391,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "clean": 424,
           "clean_flagged": 0,
-          "overmasked": 2,
-          "messages": 422
+          "overmasked": 0,
+          "messages": 424
         },
         "mild": {
-          "tp": 15,
-          "fp": 8,
-          "fn": 6,
-          "clean": 263,
+          "tp": 0,
+          "fp": 5,
+          "fn": 0,
+          "clean": 283,
           "clean_flagged": 5,
-          "overmasked": 1,
-          "messages": 281
+          "overmasked": 0,
+          "messages": 283
         },
         "profanity": {
-          "tp": 172,
-          "fp": 11,
-          "fn": 32,
+          "tp": 179,
+          "fp": 8,
+          "fn": 30,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 7,
-          "messages": 186
+          "overmasked": 4,
+          "messages": 193
         },
         "sexual": {
-          "tp": 4,
+          "tp": 3,
           "fp": 3,
           "fn": 11,
           "clean": 0,
@@ -2926,16 +3116,16 @@
         "slur": {
           "tp": 9,
           "fp": 1,
-          "fn": 8,
+          "fn": 7,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
           "messages": 16
         },
         "threat": {
-          "tp": 1,
+          "tp": 0,
           "fp": 1,
-          "fn": 10,
+          "fn": 9,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
@@ -2944,48 +3134,48 @@
       }
     },
     "both.real.youtube": {
-      "fingerprint": "dd7d045747c6e428fc9c7f9d79521045f346bfde3cc6e834cceda12b11103a76",
+      "fingerprint": "b0ce95369f8bed1dad40c81e227cd84c247f584601113fcbbdd86d106f4d2f82",
       "scores": {
-        "precision_pct": 88.85,
-        "recall_pct": 74.4,
-        "f1_pct": 80.98,
-        "char_f1_pct": 68.31,
-        "exact_pct": 99.03,
+        "precision_pct": 89.49,
+        "recall_pct": 74.79,
+        "f1_pct": 81.48,
+        "char_f1_pct": 69.28,
+        "exact_pct": 99.01,
         "clean_fp_10k": 9.29,
-        "overmasked_pct": 4.9,
+        "overmasked_pct": 4.76,
         "partial": 6,
-        "unaligned": 9
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 247,
+          "tp": 264,
           "fp": 31,
-          "fn": 85,
+          "fn": 89,
           "clean": 9685,
           "clean_flagged": 9,
           "overmasked": 15,
-          "messages": 9991
+          "messages": 10000
         },
         "acronym": {
-          "tp": 68,
+          "tp": 71,
           "fp": 7,
-          "fn": 27,
+          "fn": 26,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 7,
-          "messages": 85
+          "messages": 87
         },
         "disguised": {
-          "tp": 27,
-          "fp": 2,
-          "fn": 28,
+          "tp": 26,
+          "fp": 1,
+          "fn": 25,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 48
+          "overmasked": 0,
+          "messages": 49
         },
         "hate": {
-          "tp": 2,
+          "tp": 1,
           "fp": 0,
           "fn": 12,
           "clean": 0,
@@ -2994,34 +3184,34 @@
           "messages": 13
         },
         "insult": {
-          "tp": 30,
-          "fp": 3,
-          "fn": 4,
-          "clean": 391,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "clean": 424,
           "clean_flagged": 0,
-          "overmasked": 2,
-          "messages": 422
+          "overmasked": 0,
+          "messages": 424
         },
         "mild": {
-          "tp": 15,
-          "fp": 8,
-          "fn": 6,
-          "clean": 263,
+          "tp": 0,
+          "fp": 5,
+          "fn": 0,
+          "clean": 283,
           "clean_flagged": 5,
-          "overmasked": 1,
-          "messages": 281
+          "overmasked": 0,
+          "messages": 283
         },
         "profanity": {
-          "tp": 173,
-          "fp": 11,
-          "fn": 31,
+          "tp": 180,
+          "fp": 8,
+          "fn": 29,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 7,
-          "messages": 186
+          "overmasked": 4,
+          "messages": 193
         },
         "sexual": {
-          "tp": 4,
+          "tp": 3,
           "fp": 3,
           "fn": 11,
           "clean": 0,
@@ -3032,16 +3222,16 @@
         "slur": {
           "tp": 10,
           "fp": 1,
-          "fn": 7,
+          "fn": 6,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
           "messages": 16
         },
         "threat": {
-          "tp": 1,
+          "tp": 0,
           "fp": 1,
-          "fn": 10,
+          "fn": 9,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
@@ -3050,49 +3240,49 @@
       }
     },
     "default.real.youtube_dev": {
-      "fingerprint": "8d424f82d9ad1258ce7c44ab6c5873a6ded1b1ffcd802d88655243bdefddba80",
+      "fingerprint": "76af29c7ae4774514e4c2ce4fa1d80e3b66eae58ba6e462d0991d5189b27eaa1",
       "scores": {
-        "precision_pct": 91.12,
-        "recall_pct": 74.4,
-        "f1_pct": 81.91,
-        "char_f1_pct": 65.63,
-        "exact_pct": 98.95,
+        "precision_pct": 90.81,
+        "recall_pct": 74.67,
+        "f1_pct": 81.95,
+        "char_f1_pct": 67.52,
+        "exact_pct": 98.92,
         "clean_fp_10k": 12.28,
-        "overmasked_pct": 2.58,
-        "partial": 3,
-        "unaligned": 9,
+        "overmasked_pct": 2.46,
+        "partial": 5,
+        "unaligned": 0,
         "excluded_duplicates": 97
       },
       "quality": {
         "total": {
-          "tp": 154,
-          "fp": 15,
-          "fn": 53,
+          "tp": 168,
+          "fp": 17,
+          "fn": 57,
           "clean": 5700,
           "clean_flagged": 7,
           "overmasked": 5,
-          "messages": 5894
+          "messages": 5903
         },
         "acronym": {
-          "tp": 40,
-          "fp": 4,
-          "fn": 16,
+          "tp": 41,
+          "fp": 2,
+          "fn": 18,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 4,
-          "messages": 54
+          "overmasked": 2,
+          "messages": 56
         },
         "disguised": {
-          "tp": 14,
-          "fp": 2,
-          "fn": 12,
+          "tp": 13,
+          "fp": 3,
+          "fn": 14,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 23
+          "overmasked": 0,
+          "messages": 24
         },
         "hate": {
-          "tp": 1,
+          "tp": 0,
           "fp": 0,
           "fn": 10,
           "clean": 0,
@@ -3101,31 +3291,31 @@
           "messages": 9
         },
         "insult": {
-          "tp": 25,
-          "fp": 5,
-          "fn": 7,
-          "clean": 223,
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "clean": 247,
           "clean_flagged": 2,
-          "overmasked": 2,
-          "messages": 250
+          "overmasked": 0,
+          "messages": 247
         },
         "mild": {
-          "tp": 8,
+          "tp": 0,
           "fp": 1,
-          "fn": 1,
-          "clean": 142,
+          "fn": 0,
+          "clean": 147,
           "clean_flagged": 1,
           "overmasked": 0,
-          "messages": 151
+          "messages": 147
         },
         "profanity": {
-          "tp": 113,
-          "fp": 4,
-          "fn": 21,
+          "tp": 124,
+          "fp": 5,
+          "fn": 22,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 123
+          "overmasked": 0,
+          "messages": 130
         },
         "sexual": {
           "tp": 1,
@@ -3179,6 +3369,7 @@
         1323,
         1463,
         1543,
+        1613,
         1867,
         1889,
         1935,
@@ -3217,53 +3408,54 @@
         5406,
         5615,
         5707,
+        5813,
         5876
       ]
     },
     "deobfuscate.real.youtube_dev": {
-      "fingerprint": "8d424f82d9ad1258ce7c44ab6c5873a6ded1b1ffcd802d88655243bdefddba80",
+      "fingerprint": "76af29c7ae4774514e4c2ce4fa1d80e3b66eae58ba6e462d0991d5189b27eaa1",
       "scores": {
-        "precision_pct": 91.12,
-        "recall_pct": 74.4,
-        "f1_pct": 81.91,
-        "char_f1_pct": 65.63,
-        "exact_pct": 98.95,
+        "precision_pct": 91.89,
+        "recall_pct": 75.56,
+        "f1_pct": 82.93,
+        "char_f1_pct": 67.74,
+        "exact_pct": 98.93,
         "clean_fp_10k": 12.28,
-        "overmasked_pct": 2.58,
+        "overmasked_pct": 2.46,
         "partial": 3,
-        "unaligned": 9,
+        "unaligned": 0,
         "excluded_duplicates": 97
       },
       "quality": {
         "total": {
-          "tp": 154,
+          "tp": 170,
           "fp": 15,
-          "fn": 53,
+          "fn": 55,
           "clean": 5700,
           "clean_flagged": 7,
           "overmasked": 5,
-          "messages": 5894
+          "messages": 5903
         },
         "acronym": {
-          "tp": 40,
-          "fp": 4,
-          "fn": 16,
+          "tp": 41,
+          "fp": 2,
+          "fn": 18,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 4,
-          "messages": 54
+          "overmasked": 2,
+          "messages": 56
         },
         "disguised": {
-          "tp": 14,
-          "fp": 2,
+          "tp": 15,
+          "fp": 1,
           "fn": 12,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 23
+          "overmasked": 0,
+          "messages": 24
         },
         "hate": {
-          "tp": 1,
+          "tp": 0,
           "fp": 0,
           "fn": 10,
           "clean": 0,
@@ -3272,31 +3464,31 @@
           "messages": 9
         },
         "insult": {
-          "tp": 25,
-          "fp": 5,
-          "fn": 7,
-          "clean": 223,
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "clean": 247,
           "clean_flagged": 2,
-          "overmasked": 2,
-          "messages": 250
+          "overmasked": 0,
+          "messages": 247
         },
         "mild": {
-          "tp": 8,
+          "tp": 0,
           "fp": 1,
-          "fn": 1,
-          "clean": 142,
+          "fn": 0,
+          "clean": 147,
           "clean_flagged": 1,
           "overmasked": 0,
-          "messages": 151
+          "messages": 147
         },
         "profanity": {
-          "tp": 113,
-          "fp": 4,
-          "fn": 21,
+          "tp": 126,
+          "fp": 3,
+          "fn": 20,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 123
+          "overmasked": 0,
+          "messages": 130
         },
         "sexual": {
           "tp": 1,
@@ -3388,53 +3580,54 @@
         5406,
         5615,
         5707,
+        5813,
         5876
       ]
     },
     "ambiguous.real.youtube_dev": {
-      "fingerprint": "8d424f82d9ad1258ce7c44ab6c5873a6ded1b1ffcd802d88655243bdefddba80",
+      "fingerprint": "76af29c7ae4774514e4c2ce4fa1d80e3b66eae58ba6e462d0991d5189b27eaa1",
       "scores": {
-        "precision_pct": 90.96,
-        "recall_pct": 82.61,
-        "f1_pct": 86.58,
-        "char_f1_pct": 68.5,
-        "exact_pct": 99.2,
+        "precision_pct": 90.69,
+        "recall_pct": 82.22,
+        "f1_pct": 86.25,
+        "char_f1_pct": 70.16,
+        "exact_pct": 99.17,
         "clean_fp_10k": 15.79,
-        "overmasked_pct": 2.58,
-        "partial": 3,
-        "unaligned": 9,
+        "overmasked_pct": 2.46,
+        "partial": 5,
+        "unaligned": 0,
         "excluded_duplicates": 97
       },
       "quality": {
         "total": {
-          "tp": 171,
-          "fp": 17,
-          "fn": 36,
+          "tp": 185,
+          "fp": 19,
+          "fn": 40,
           "clean": 5700,
           "clean_flagged": 9,
           "overmasked": 5,
-          "messages": 5894
+          "messages": 5903
         },
         "acronym": {
-          "tp": 53,
-          "fp": 4,
-          "fn": 3,
+          "tp": 54,
+          "fp": 2,
+          "fn": 5,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 4,
-          "messages": 54
+          "overmasked": 2,
+          "messages": 56
         },
         "disguised": {
-          "tp": 14,
-          "fp": 2,
-          "fn": 12,
+          "tp": 13,
+          "fp": 3,
+          "fn": 14,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 23
+          "overmasked": 0,
+          "messages": 24
         },
         "hate": {
-          "tp": 1,
+          "tp": 0,
           "fp": 0,
           "fn": 10,
           "clean": 0,
@@ -3443,31 +3636,31 @@
           "messages": 9
         },
         "insult": {
-          "tp": 27,
-          "fp": 5,
-          "fn": 5,
-          "clean": 223,
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "clean": 247,
           "clean_flagged": 2,
-          "overmasked": 2,
-          "messages": 250
+          "overmasked": 0,
+          "messages": 247
         },
         "mild": {
-          "tp": 9,
+          "tp": 0,
           "fp": 1,
           "fn": 0,
-          "clean": 142,
+          "clean": 147,
           "clean_flagged": 1,
           "overmasked": 0,
-          "messages": 151
+          "messages": 147
         },
         "profanity": {
-          "tp": 117,
-          "fp": 4,
-          "fn": 17,
+          "tp": 128,
+          "fp": 5,
+          "fn": 18,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 123
+          "overmasked": 0,
+          "messages": 130
         },
         "sexual": {
           "tp": 1,
@@ -3516,6 +3709,7 @@
         1290,
         1313,
         1323,
+        1613,
         1867,
         1889,
         1935,
@@ -3544,53 +3738,54 @@
         5167,
         5354,
         5615,
+        5813,
         5876
       ]
     },
     "both.real.youtube_dev": {
-      "fingerprint": "8d424f82d9ad1258ce7c44ab6c5873a6ded1b1ffcd802d88655243bdefddba80",
+      "fingerprint": "76af29c7ae4774514e4c2ce4fa1d80e3b66eae58ba6e462d0991d5189b27eaa1",
       "scores": {
-        "precision_pct": 91.01,
-        "recall_pct": 83.09,
-        "f1_pct": 86.87,
-        "char_f1_pct": 68.73,
-        "exact_pct": 99.22,
+        "precision_pct": 91.71,
+        "recall_pct": 83.56,
+        "f1_pct": 87.44,
+        "char_f1_pct": 70.59,
+        "exact_pct": 99.2,
         "clean_fp_10k": 15.79,
-        "overmasked_pct": 2.58,
+        "overmasked_pct": 2.46,
         "partial": 3,
-        "unaligned": 9,
+        "unaligned": 0,
         "excluded_duplicates": 97
       },
       "quality": {
         "total": {
-          "tp": 172,
+          "tp": 188,
           "fp": 17,
-          "fn": 35,
+          "fn": 37,
           "clean": 5700,
           "clean_flagged": 9,
           "overmasked": 5,
-          "messages": 5894
+          "messages": 5903
         },
         "acronym": {
-          "tp": 53,
-          "fp": 4,
-          "fn": 3,
+          "tp": 54,
+          "fp": 2,
+          "fn": 5,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 4,
-          "messages": 54
+          "overmasked": 2,
+          "messages": 56
         },
         "disguised": {
-          "tp": 15,
-          "fp": 2,
+          "tp": 16,
+          "fp": 1,
           "fn": 11,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 23
+          "overmasked": 0,
+          "messages": 24
         },
         "hate": {
-          "tp": 1,
+          "tp": 0,
           "fp": 0,
           "fn": 10,
           "clean": 0,
@@ -3599,31 +3794,31 @@
           "messages": 9
         },
         "insult": {
-          "tp": 27,
-          "fp": 5,
-          "fn": 5,
-          "clean": 223,
+          "tp": 0,
+          "fp": 2,
+          "fn": 0,
+          "clean": 247,
           "clean_flagged": 2,
-          "overmasked": 2,
-          "messages": 250
+          "overmasked": 0,
+          "messages": 247
         },
         "mild": {
-          "tp": 9,
+          "tp": 0,
           "fp": 1,
           "fn": 0,
-          "clean": 142,
+          "clean": 147,
           "clean_flagged": 1,
           "overmasked": 0,
-          "messages": 151
+          "messages": 147
         },
         "profanity": {
-          "tp": 118,
-          "fp": 4,
-          "fn": 16,
+          "tp": 131,
+          "fp": 3,
+          "fn": 15,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
-          "messages": 123
+          "overmasked": 0,
+          "messages": 130
         },
         "sexual": {
           "tp": 1,
@@ -3699,34 +3894,35 @@
         5167,
         5354,
         5615,
+        5813,
         5876
       ]
     },
     "default.real.reddit": {
-      "fingerprint": "c1f328facea317f6aea65f44387d80651992c926b2bb2f06ad0b1b5b135e78eb",
+      "fingerprint": "a1ac77f3b4d57e5320f3e8afaee18ececcfca7c777b557a84dc50cc2ea75b5d3",
       "scores": {
-        "precision_pct": 92.87,
-        "recall_pct": 90.07,
-        "f1_pct": 91.44,
-        "char_f1_pct": 91.4,
-        "exact_pct": 98.73,
+        "precision_pct": 93.54,
+        "recall_pct": 90.62,
+        "f1_pct": 92.06,
+        "char_f1_pct": 91.95,
+        "exact_pct": 98.71,
         "clean_fp_10k": 28.34,
-        "overmasked_pct": 2.39,
+        "overmasked_pct": 2.3,
         "partial": 9,
-        "unaligned": 30
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 807,
+          "tp": 898,
           "fp": 62,
-          "fn": 89,
+          "fn": 93,
           "clean": 9174,
           "clean_flagged": 26,
           "overmasked": 19,
-          "messages": 9970
+          "messages": 10000
         },
         "acronym": {
-          "tp": 66,
+          "tp": 49,
           "fp": 2,
           "fn": 17,
           "clean": 0,
@@ -3735,104 +3931,104 @@
           "messages": 65
         },
         "disguised": {
-          "tp": 12,
+          "tp": 10,
           "fp": 0,
-          "fn": 14,
+          "fn": 18,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 21
+          "messages": 23
         },
         "hate": {
           "tp": 0,
           "fp": 0,
-          "fn": 2,
+          "fn": 1,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 1
         },
         "insult": {
-          "tp": 49,
-          "fp": 6,
-          "fn": 4,
-          "clean": 153,
-          "clean_flagged": 2,
-          "overmasked": 4,
-          "messages": 199
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "clean": 195,
+          "clean_flagged": 3,
+          "overmasked": 0,
+          "messages": 195
         },
         "mild": {
-          "tp": 59,
+          "tp": 0,
           "fp": 8,
-          "fn": 5,
-          "clean": 243,
-          "clean_flagged": 4,
-          "overmasked": 2,
-          "messages": 291
+          "fn": 0,
+          "clean": 292,
+          "clean_flagged": 6,
+          "overmasked": 0,
+          "messages": 292
         },
         "profanity": {
-          "tp": 739,
-          "fp": 24,
-          "fn": 41,
+          "tp": 808,
+          "fp": 16,
+          "fn": 33,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 14,
-          "messages": 685
+          "overmasked": 8,
+          "messages": 712
         },
         "sexual": {
-          "tp": 40,
-          "fp": 8,
-          "fn": 31,
+          "tp": 37,
+          "fp": 2,
+          "fn": 30,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 4,
-          "messages": 60
+          "overmasked": 0,
+          "messages": 62
         },
         "slur": {
-          "tp": 22,
+          "tp": 15,
           "fp": 1,
-          "fn": 5,
+          "fn": 7,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 20
+          "messages": 21
         },
         "threat": {
-          "tp": 3,
-          "fp": 5,
-          "fn": 8,
+          "tp": 0,
+          "fp": 4,
+          "fn": 7,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 7
         }
       }
     },
     "deobfuscate.real.reddit": {
-      "fingerprint": "c1f328facea317f6aea65f44387d80651992c926b2bb2f06ad0b1b5b135e78eb",
+      "fingerprint": "a1ac77f3b4d57e5320f3e8afaee18ececcfca7c777b557a84dc50cc2ea75b5d3",
       "scores": {
-        "precision_pct": 92.87,
-        "recall_pct": 90.18,
-        "f1_pct": 91.51,
-        "char_f1_pct": 91.52,
-        "exact_pct": 98.75,
+        "precision_pct": 93.55,
+        "recall_pct": 90.72,
+        "f1_pct": 92.11,
+        "char_f1_pct": 92.05,
+        "exact_pct": 98.73,
         "clean_fp_10k": 28.34,
-        "overmasked_pct": 2.39,
+        "overmasked_pct": 2.3,
         "partial": 9,
-        "unaligned": 30
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 808,
+          "tp": 899,
           "fp": 62,
-          "fn": 88,
+          "fn": 92,
           "clean": 9174,
           "clean_flagged": 26,
           "overmasked": 19,
-          "messages": 9970
+          "messages": 10000
         },
         "acronym": {
-          "tp": 67,
+          "tp": 50,
           "fp": 2,
           "fn": 16,
           "clean": 0,
@@ -3841,104 +4037,104 @@
           "messages": 65
         },
         "disguised": {
-          "tp": 14,
+          "tp": 12,
           "fp": 0,
-          "fn": 12,
+          "fn": 16,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 21
+          "messages": 23
         },
         "hate": {
           "tp": 0,
           "fp": 0,
-          "fn": 2,
+          "fn": 1,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 1
         },
         "insult": {
-          "tp": 49,
-          "fp": 6,
-          "fn": 4,
-          "clean": 153,
-          "clean_flagged": 2,
-          "overmasked": 4,
-          "messages": 199
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "clean": 195,
+          "clean_flagged": 3,
+          "overmasked": 0,
+          "messages": 195
         },
         "mild": {
-          "tp": 59,
+          "tp": 0,
           "fp": 8,
-          "fn": 5,
-          "clean": 243,
-          "clean_flagged": 4,
-          "overmasked": 2,
-          "messages": 291
+          "fn": 0,
+          "clean": 292,
+          "clean_flagged": 6,
+          "overmasked": 0,
+          "messages": 292
         },
         "profanity": {
-          "tp": 739,
-          "fp": 24,
-          "fn": 41,
+          "tp": 808,
+          "fp": 17,
+          "fn": 33,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 14,
-          "messages": 685
+          "overmasked": 9,
+          "messages": 712
         },
         "sexual": {
-          "tp": 39,
-          "fp": 8,
-          "fn": 32,
+          "tp": 36,
+          "fp": 3,
+          "fn": 31,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 4,
-          "messages": 60
+          "overmasked": 1,
+          "messages": 62
         },
         "slur": {
-          "tp": 22,
+          "tp": 15,
           "fp": 1,
-          "fn": 5,
+          "fn": 7,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 20
+          "messages": 21
         },
         "threat": {
-          "tp": 3,
-          "fp": 5,
-          "fn": 8,
+          "tp": 0,
+          "fp": 4,
+          "fn": 7,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 7
         }
       }
     },
     "ambiguous.real.reddit": {
-      "fingerprint": "c1f328facea317f6aea65f44387d80651992c926b2bb2f06ad0b1b5b135e78eb",
+      "fingerprint": "a1ac77f3b4d57e5320f3e8afaee18ececcfca7c777b557a84dc50cc2ea75b5d3",
       "scores": {
-        "precision_pct": 92.33,
-        "recall_pct": 94.08,
-        "f1_pct": 93.2,
-        "char_f1_pct": 92.78,
-        "exact_pct": 99.01,
+        "precision_pct": 93.03,
+        "recall_pct": 94.25,
+        "f1_pct": 93.63,
+        "char_f1_pct": 93.19,
+        "exact_pct": 98.99,
         "clean_fp_10k": 35.97,
-        "overmasked_pct": 2.39,
+        "overmasked_pct": 2.3,
         "partial": 9,
-        "unaligned": 30
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 843,
+          "tp": 934,
           "fp": 70,
-          "fn": 53,
+          "fn": 57,
           "clean": 9174,
           "clean_flagged": 33,
           "overmasked": 19,
-          "messages": 9970
+          "messages": 10000
         },
         "acronym": {
-          "tp": 75,
+          "tp": 58,
           "fp": 2,
           "fn": 8,
           "clean": 0,
@@ -3947,104 +4143,104 @@
           "messages": 65
         },
         "disguised": {
-          "tp": 12,
+          "tp": 10,
           "fp": 0,
-          "fn": 14,
+          "fn": 18,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 21
+          "messages": 23
         },
         "hate": {
           "tp": 0,
           "fp": 0,
-          "fn": 2,
+          "fn": 1,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 1
         },
         "insult": {
-          "tp": 51,
-          "fp": 6,
-          "fn": 2,
-          "clean": 153,
-          "clean_flagged": 2,
-          "overmasked": 4,
-          "messages": 199
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "clean": 195,
+          "clean_flagged": 3,
+          "overmasked": 0,
+          "messages": 195
         },
         "mild": {
-          "tp": 60,
+          "tp": 0,
           "fp": 9,
-          "fn": 4,
-          "clean": 243,
-          "clean_flagged": 5,
-          "overmasked": 2,
-          "messages": 291
+          "fn": 0,
+          "clean": 292,
+          "clean_flagged": 7,
+          "overmasked": 0,
+          "messages": 292
         },
         "profanity": {
-          "tp": 758,
-          "fp": 24,
-          "fn": 22,
+          "tp": 822,
+          "fp": 16,
+          "fn": 19,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 14,
-          "messages": 685
+          "overmasked": 8,
+          "messages": 712
         },
         "sexual": {
-          "tp": 53,
-          "fp": 8,
-          "fn": 18,
+          "tp": 50,
+          "fp": 2,
+          "fn": 17,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 4,
-          "messages": 60
+          "overmasked": 0,
+          "messages": 62
         },
         "slur": {
-          "tp": 24,
+          "tp": 17,
           "fp": 1,
-          "fn": 3,
+          "fn": 5,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 20
+          "messages": 21
         },
         "threat": {
-          "tp": 3,
-          "fp": 5,
-          "fn": 8,
+          "tp": 0,
+          "fp": 4,
+          "fn": 7,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 7
         }
       }
     },
     "both.real.reddit": {
-      "fingerprint": "c1f328facea317f6aea65f44387d80651992c926b2bb2f06ad0b1b5b135e78eb",
+      "fingerprint": "a1ac77f3b4d57e5320f3e8afaee18ececcfca7c777b557a84dc50cc2ea75b5d3",
       "scores": {
-        "precision_pct": 92.34,
-        "recall_pct": 94.2,
-        "f1_pct": 93.26,
-        "char_f1_pct": 92.9,
-        "exact_pct": 99.03,
+        "precision_pct": 93.03,
+        "recall_pct": 94.35,
+        "f1_pct": 93.69,
+        "char_f1_pct": 93.29,
+        "exact_pct": 99.01,
         "clean_fp_10k": 35.97,
-        "overmasked_pct": 2.39,
+        "overmasked_pct": 2.3,
         "partial": 9,
-        "unaligned": 30
+        "unaligned": 0
       },
       "quality": {
         "total": {
-          "tp": 844,
+          "tp": 935,
           "fp": 70,
-          "fn": 52,
+          "fn": 56,
           "clean": 9174,
           "clean_flagged": 33,
           "overmasked": 19,
-          "messages": 9970
+          "messages": 10000
         },
         "acronym": {
-          "tp": 76,
+          "tp": 59,
           "fp": 2,
           "fn": 7,
           "clean": 0,
@@ -4053,105 +4249,105 @@
           "messages": 65
         },
         "disguised": {
-          "tp": 14,
+          "tp": 12,
           "fp": 0,
-          "fn": 12,
+          "fn": 16,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 21
+          "messages": 23
         },
         "hate": {
           "tp": 0,
           "fp": 0,
-          "fn": 2,
+          "fn": 1,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
           "messages": 1
         },
         "insult": {
-          "tp": 51,
-          "fp": 6,
-          "fn": 2,
-          "clean": 153,
-          "clean_flagged": 2,
-          "overmasked": 4,
-          "messages": 199
+          "tp": 0,
+          "fp": 3,
+          "fn": 0,
+          "clean": 195,
+          "clean_flagged": 3,
+          "overmasked": 0,
+          "messages": 195
         },
         "mild": {
-          "tp": 60,
+          "tp": 0,
           "fp": 9,
-          "fn": 4,
-          "clean": 243,
-          "clean_flagged": 5,
-          "overmasked": 2,
-          "messages": 291
+          "fn": 0,
+          "clean": 292,
+          "clean_flagged": 7,
+          "overmasked": 0,
+          "messages": 292
         },
         "profanity": {
-          "tp": 758,
-          "fp": 24,
-          "fn": 22,
-          "clean": 0,
-          "clean_flagged": 0,
-          "overmasked": 14,
-          "messages": 685
-        },
-        "sexual": {
-          "tp": 52,
-          "fp": 8,
+          "tp": 822,
+          "fp": 17,
           "fn": 19,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 4,
-          "messages": 60
+          "overmasked": 9,
+          "messages": 712
+        },
+        "sexual": {
+          "tp": 49,
+          "fp": 3,
+          "fn": 18,
+          "clean": 0,
+          "clean_flagged": 0,
+          "overmasked": 1,
+          "messages": 62
         },
         "slur": {
-          "tp": 24,
+          "tp": 17,
           "fp": 1,
-          "fn": 3,
+          "fn": 5,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 20
+          "messages": 21
         },
         "threat": {
-          "tp": 3,
-          "fp": 5,
-          "fn": 8,
+          "tp": 0,
+          "fp": 4,
+          "fn": 7,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 7
         }
       }
     },
     "default.real.reddit_dev": {
-      "fingerprint": "068aa44d73f7a2d9a2d358ee02f5f3096eb6eab7df35c034c24a075198be2390",
+      "fingerprint": "1b31f6255076dd58eeffd025c802acb984824c25e29a9c4c6e9e4c6d2b3323fd",
       "scores": {
-        "precision_pct": 91.87,
-        "recall_pct": 88.8,
-        "f1_pct": 90.31,
-        "char_f1_pct": 90.43,
-        "exact_pct": 98.56,
+        "precision_pct": 92.2,
+        "recall_pct": 89.59,
+        "f1_pct": 90.88,
+        "char_f1_pct": 91.05,
+        "exact_pct": 98.53,
         "clean_fp_10k": 31.24,
-        "overmasked_pct": 2.86,
-        "partial": 3,
-        "unaligned": 20,
+        "overmasked_pct": 2.74,
+        "partial": 4,
+        "unaligned": 0,
         "excluded_duplicates": 83
       },
       "quality": {
         "total": {
-          "tp": 452,
-          "fp": 40,
-          "fn": 57,
+          "tp": 508,
+          "fp": 43,
+          "fn": 59,
           "clean": 5442,
           "clean_flagged": 17,
           "overmasked": 13,
-          "messages": 5897
+          "messages": 5917
         },
         "acronym": {
-          "tp": 27,
+          "tp": 22,
           "fp": 0,
           "fn": 14,
           "clean": 0,
@@ -4166,66 +4362,66 @@
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 13
+          "messages": 14
         },
         "insult": {
-          "tp": 26,
+          "tp": 0,
           "fp": 2,
-          "fn": 3,
-          "clean": 81,
-          "clean_flagged": 1,
-          "overmasked": 1,
+          "fn": 1,
+          "clean": 103,
+          "clean_flagged": 2,
+          "overmasked": 0,
           "messages": 104
         },
         "mild": {
-          "tp": 21,
-          "fp": 9,
-          "fn": 2,
-          "clean": 125,
-          "clean_flagged": 5,
-          "overmasked": 2,
-          "messages": 148
+          "tp": 0,
+          "fp": 7,
+          "fn": 0,
+          "clean": 150,
+          "clean_flagged": 6,
+          "overmasked": 0,
+          "messages": 150
         },
         "profanity": {
-          "tp": 400,
-          "fp": 14,
-          "fn": 20,
+          "tp": 444,
+          "fp": 11,
+          "fn": 19,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 11,
-          "messages": 370
+          "overmasked": 9,
+          "messages": 389
         },
         "sexual": {
-          "tp": 27,
+          "tp": 26,
           "fp": 3,
           "fn": 18,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 38
+          "messages": 40
         },
         "slur": {
-          "tp": 18,
-          "fp": 1,
-          "fn": 5,
+          "tp": 16,
+          "fp": 0,
+          "fn": 4,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 20
         },
         "threat": {
           "tp": 0,
-          "fp": 0,
-          "fn": 1,
+          "fp": 3,
+          "fn": 2,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 1
+          "messages": 2
         },
         "username": {
           "tp": 0,
           "fp": 0,
-          "fn": 3,
+          "fn": 2,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
@@ -4233,6 +4429,7 @@
         }
       },
       "errors": [
+        34,
         45,
         221,
         231,
@@ -4299,6 +4496,7 @@
         4820,
         4892,
         4917,
+        4932,
         4949,
         5032,
         5113,
@@ -4321,31 +4519,31 @@
       ]
     },
     "deobfuscate.real.reddit_dev": {
-      "fingerprint": "068aa44d73f7a2d9a2d358ee02f5f3096eb6eab7df35c034c24a075198be2390",
+      "fingerprint": "1b31f6255076dd58eeffd025c802acb984824c25e29a9c4c6e9e4c6d2b3323fd",
       "scores": {
-        "precision_pct": 91.68,
-        "recall_pct": 88.8,
-        "f1_pct": 90.22,
-        "char_f1_pct": 90.61,
-        "exact_pct": 98.56,
+        "precision_pct": 92.03,
+        "recall_pct": 89.59,
+        "f1_pct": 90.8,
+        "char_f1_pct": 91.21,
+        "exact_pct": 98.53,
         "clean_fp_10k": 31.24,
-        "overmasked_pct": 2.86,
-        "partial": 4,
-        "unaligned": 20,
+        "overmasked_pct": 2.74,
+        "partial": 5,
+        "unaligned": 0,
         "excluded_duplicates": 83
       },
       "quality": {
         "total": {
-          "tp": 452,
-          "fp": 41,
-          "fn": 57,
+          "tp": 508,
+          "fp": 44,
+          "fn": 59,
           "clean": 5442,
           "clean_flagged": 17,
           "overmasked": 13,
-          "messages": 5897
+          "messages": 5917
         },
         "acronym": {
-          "tp": 27,
+          "tp": 22,
           "fp": 0,
           "fn": 14,
           "clean": 0,
@@ -4360,66 +4558,66 @@
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 13
+          "messages": 14
         },
         "insult": {
-          "tp": 26,
+          "tp": 0,
           "fp": 2,
-          "fn": 3,
-          "clean": 81,
-          "clean_flagged": 1,
-          "overmasked": 1,
+          "fn": 1,
+          "clean": 103,
+          "clean_flagged": 2,
+          "overmasked": 0,
           "messages": 104
         },
         "mild": {
-          "tp": 21,
-          "fp": 9,
-          "fn": 2,
-          "clean": 125,
-          "clean_flagged": 5,
-          "overmasked": 2,
-          "messages": 148
+          "tp": 0,
+          "fp": 7,
+          "fn": 0,
+          "clean": 150,
+          "clean_flagged": 6,
+          "overmasked": 0,
+          "messages": 150
         },
         "profanity": {
-          "tp": 400,
-          "fp": 15,
-          "fn": 20,
+          "tp": 444,
+          "fp": 12,
+          "fn": 19,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 11,
-          "messages": 370
+          "overmasked": 9,
+          "messages": 389
         },
         "sexual": {
-          "tp": 27,
+          "tp": 26,
           "fp": 3,
           "fn": 18,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 38
+          "messages": 40
         },
         "slur": {
-          "tp": 18,
-          "fp": 1,
-          "fn": 5,
+          "tp": 16,
+          "fp": 0,
+          "fn": 4,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 20
         },
         "threat": {
           "tp": 0,
-          "fp": 0,
-          "fn": 1,
+          "fp": 3,
+          "fn": 2,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 1
+          "messages": 2
         },
         "username": {
           "tp": 0,
           "fp": 1,
-          "fn": 3,
+          "fn": 2,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
@@ -4427,6 +4625,7 @@
         }
       },
       "errors": [
+        34,
         45,
         221,
         231,
@@ -4493,6 +4692,7 @@
         4820,
         4892,
         4917,
+        4932,
         4949,
         5032,
         5113,
@@ -4515,31 +4715,31 @@
       ]
     },
     "ambiguous.real.reddit_dev": {
-      "fingerprint": "068aa44d73f7a2d9a2d358ee02f5f3096eb6eab7df35c034c24a075198be2390",
+      "fingerprint": "1b31f6255076dd58eeffd025c802acb984824c25e29a9c4c6e9e4c6d2b3323fd",
       "scores": {
-        "precision_pct": 91.51,
-        "recall_pct": 93.12,
-        "f1_pct": 92.31,
-        "char_f1_pct": 91.75,
-        "exact_pct": 98.85,
+        "precision_pct": 91.85,
+        "recall_pct": 93.47,
+        "f1_pct": 92.66,
+        "char_f1_pct": 92.23,
+        "exact_pct": 98.82,
         "clean_fp_10k": 38.59,
-        "overmasked_pct": 2.86,
-        "partial": 3,
-        "unaligned": 20,
+        "overmasked_pct": 2.74,
+        "partial": 4,
+        "unaligned": 0,
         "excluded_duplicates": 83
       },
       "quality": {
         "total": {
-          "tp": 474,
-          "fp": 44,
-          "fn": 35,
+          "tp": 530,
+          "fp": 47,
+          "fn": 37,
           "clean": 5442,
           "clean_flagged": 21,
           "overmasked": 13,
-          "messages": 5897
+          "messages": 5917
         },
         "acronym": {
-          "tp": 36,
+          "tp": 31,
           "fp": 0,
           "fn": 5,
           "clean": 0,
@@ -4554,64 +4754,64 @@
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 13
+          "messages": 14
         },
         "insult": {
-          "tp": 27,
+          "tp": 0,
           "fp": 2,
-          "fn": 2,
-          "clean": 81,
-          "clean_flagged": 1,
-          "overmasked": 1,
+          "fn": 1,
+          "clean": 103,
+          "clean_flagged": 2,
+          "overmasked": 0,
           "messages": 104
         },
         "mild": {
-          "tp": 23,
-          "fp": 9,
+          "tp": 0,
+          "fp": 7,
           "fn": 0,
-          "clean": 125,
-          "clean_flagged": 5,
-          "overmasked": 2,
-          "messages": 148
+          "clean": 150,
+          "clean_flagged": 6,
+          "overmasked": 0,
+          "messages": 150
         },
         "profanity": {
-          "tp": 409,
-          "fp": 14,
-          "fn": 11,
+          "tp": 453,
+          "fp": 11,
+          "fn": 10,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 11,
-          "messages": 370
+          "overmasked": 9,
+          "messages": 389
         },
         "sexual": {
-          "tp": 30,
+          "tp": 29,
           "fp": 3,
           "fn": 15,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 38
+          "messages": 40
         },
         "slur": {
-          "tp": 19,
-          "fp": 1,
-          "fn": 4,
+          "tp": 17,
+          "fp": 0,
+          "fn": 3,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 20
         },
         "threat": {
           "tp": 0,
-          "fp": 0,
-          "fn": 1,
+          "fp": 3,
+          "fn": 2,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 1
+          "messages": 2
         },
         "username": {
-          "tp": 1,
+          "tp": 0,
           "fp": 0,
           "fn": 2,
           "clean": 0,
@@ -4621,6 +4821,7 @@
         }
       },
       "errors": [
+        34,
         45,
         221,
         231,
@@ -4672,6 +4873,7 @@
         4393,
         4550,
         4892,
+        4932,
         5032,
         5113,
         5115,
@@ -4692,31 +4894,31 @@
       ]
     },
     "both.real.reddit_dev": {
-      "fingerprint": "068aa44d73f7a2d9a2d358ee02f5f3096eb6eab7df35c034c24a075198be2390",
+      "fingerprint": "1b31f6255076dd58eeffd025c802acb984824c25e29a9c4c6e9e4c6d2b3323fd",
       "scores": {
-        "precision_pct": 91.33,
-        "recall_pct": 93.12,
-        "f1_pct": 92.22,
-        "char_f1_pct": 91.92,
-        "exact_pct": 98.85,
+        "precision_pct": 91.7,
+        "recall_pct": 93.47,
+        "f1_pct": 92.58,
+        "char_f1_pct": 92.39,
+        "exact_pct": 98.82,
         "clean_fp_10k": 38.59,
-        "overmasked_pct": 2.86,
-        "partial": 4,
-        "unaligned": 20,
+        "overmasked_pct": 2.74,
+        "partial": 5,
+        "unaligned": 0,
         "excluded_duplicates": 83
       },
       "quality": {
         "total": {
-          "tp": 474,
-          "fp": 45,
-          "fn": 35,
+          "tp": 530,
+          "fp": 48,
+          "fn": 37,
           "clean": 5442,
           "clean_flagged": 21,
           "overmasked": 13,
-          "messages": 5897
+          "messages": 5917
         },
         "acronym": {
-          "tp": 36,
+          "tp": 31,
           "fp": 0,
           "fn": 5,
           "clean": 0,
@@ -4731,64 +4933,64 @@
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 13
+          "messages": 14
         },
         "insult": {
-          "tp": 27,
+          "tp": 0,
           "fp": 2,
-          "fn": 2,
-          "clean": 81,
-          "clean_flagged": 1,
-          "overmasked": 1,
+          "fn": 1,
+          "clean": 103,
+          "clean_flagged": 2,
+          "overmasked": 0,
           "messages": 104
         },
         "mild": {
-          "tp": 23,
-          "fp": 9,
+          "tp": 0,
+          "fp": 7,
           "fn": 0,
-          "clean": 125,
-          "clean_flagged": 5,
-          "overmasked": 2,
-          "messages": 148
+          "clean": 150,
+          "clean_flagged": 6,
+          "overmasked": 0,
+          "messages": 150
         },
         "profanity": {
-          "tp": 409,
-          "fp": 15,
-          "fn": 11,
+          "tp": 453,
+          "fp": 12,
+          "fn": 10,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 11,
-          "messages": 370
+          "overmasked": 9,
+          "messages": 389
         },
         "sexual": {
-          "tp": 30,
+          "tp": 29,
           "fp": 3,
           "fn": 15,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 1,
-          "messages": 38
+          "messages": 40
         },
         "slur": {
-          "tp": 19,
-          "fp": 1,
-          "fn": 4,
+          "tp": 17,
+          "fp": 0,
+          "fn": 3,
           "clean": 0,
           "clean_flagged": 0,
-          "overmasked": 1,
+          "overmasked": 0,
           "messages": 20
         },
         "threat": {
           "tp": 0,
-          "fp": 0,
-          "fn": 1,
+          "fp": 3,
+          "fn": 2,
           "clean": 0,
           "clean_flagged": 0,
           "overmasked": 0,
-          "messages": 1
+          "messages": 2
         },
         "username": {
-          "tp": 1,
+          "tp": 0,
           "fp": 1,
           "fn": 2,
           "clean": 0,
@@ -4798,6 +5000,7 @@
         }
       },
       "errors": [
+        34,
         45,
         221,
         231,
@@ -4849,6 +5052,7 @@
         4393,
         4550,
         4892,
+        4932,
         5032,
         5113,
         5115,

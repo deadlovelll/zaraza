@@ -86,7 +86,7 @@
 {"row": 10918660, "hide": [], "tags": []}
 {"row": 1818897, "hide": ["bitch"], "tags": ["profanity"]}
 {"row": 5758980, "hide": [], "tags": []}
-{"row": 13708745, "hide": ["Dumbass"], "tags": ["profanity", "insult"]}
+{"row": 13708745, "hide": [{"start": 11, "end": 18, "tags": ["profanity"]}], "tags": ["profanity", "insult"], "keep": [{"start": 24, "end": 28, "tags": ["insult"]}]}
 {"row": 8780182, "hide": [], "tags": []}
 {"row": 13959842, "hide": ["fuck"], "tags": ["profanity"]}
 {"row": 929233, "hide": [], "tags": []}
@@ -193,7 +193,7 @@
 {"row": 3959945, "hide": [], "tags": []}
 {"row": 14132237, "hide": [], "tags": ["mild"]}
 {"row": 2285264, "hide": ["fucking"], "tags": ["profanity"]}
-{"row": 6228882, "hide": ["jerk him off"], "tags": ["sexual", "mild"]}
+{"row": 6228882, "hide": [{"start": 10, "end": 22, "tags": ["sexual"]}], "tags": ["sexual", "mild"], "keep": [{"start": 0, "end": 9, "tags": ["mild"]}]}
 {"row": 6473751, "hide": [], "tags": []}
 {"row": 11056493, "hide": [], "tags": []}
 {"row": 3388822, "hide": [], "tags": []}
@@ -254,7 +254,7 @@
 {"row": 386224, "hide": [], "tags": []}
 {"row": 7126494, "hide": [], "tags": []}
 {"row": 1861434, "hide": [], "tags": []}
-{"row": 5592725, "hide": ["shittier"], "tags": ["insult", "profanity"]}
+{"row": 5592725, "hide": [{"start": 201, "end": 209, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 185, "end": 191, "tags": ["insult"]}]}
 {"row": 197466, "hide": [], "tags": []}
 {"row": 5291864, "hide": [], "tags": []}
 {"row": 4334867, "hide": [], "tags": []}
@@ -332,7 +332,7 @@
 {"row": 12914166, "hide": [], "tags": []}
 {"row": 13437039, "hide": [], "tags": []}
 {"row": 7965068, "hide": [], "tags": []}
-{"row": 2382584, "hide": ["shitty"], "tags": ["mild", "profanity"]}
+{"row": 2382584, "hide": [{"start": 342, "end": 348, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 407, "end": 413, "tags": ["mild"]}, {"start": 821, "end": 825, "tags": ["mild"]}]}
 {"row": 5168949, "hide": [], "tags": []}
 {"row": 2061696, "hide": [], "tags": []}
 {"row": 14441762, "hide": [], "tags": []}
@@ -344,7 +344,7 @@
 {"row": 5481648, "hide": [], "tags": []}
 {"row": 11830235, "hide": ["fuck"], "tags": ["profanity"]}
 {"row": 13859603, "hide": [], "tags": []}
-{"row": 6492760, "hide": ["shit", "wtf"], "tags": ["acronym", "profanity"]}
+{"row": 6492760, "hide": [{"start": 21, "end": 25, "tags": ["profanity"]}, {"start": 58, "end": 61, "tags": ["acronym"]}], "tags": ["acronym", "profanity"]}
 {"row": 7168111, "hide": [], "tags": []}
 {"row": 5609874, "hide": [], "tags": []}
 {"row": 2343212, "hide": [], "tags": ["mild"]}
@@ -486,7 +486,7 @@
 {"row": 257648, "hide": [], "tags": []}
 {"row": 14871296, "hide": [], "tags": []}
 {"row": 452517, "hide": [], "tags": []}
-{"row": 9261072, "hide": ["fucking", "fucker", "shit", "fuck"], "tags": ["profanity"]}
+{"row": 9261072, "hide": [{"start": 100, "end": 107, "tags": ["profanity"]}, {"start": 133, "end": 140, "tags": ["profanity"]}, {"start": 228, "end": 234, "tags": ["profanity"]}, {"start": 312, "end": 316, "tags": ["profanity"]}, {"start": 412, "end": 416, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 9091476, "hide": [], "tags": []}
 {"row": 15050615, "hide": [], "tags": []}
 {"row": 2711733, "hide": [], "tags": []}
@@ -550,7 +550,7 @@
 {"row": 649311, "hide": [], "tags": []}
 {"row": 9334220, "hide": [], "tags": []}
 {"row": 10425069, "hide": ["shit"], "tags": ["profanity"]}
-{"row": 11938225, "hide": ["fuck", "dick"], "tags": ["profanity"]}
+{"row": 11938225, "hide": [{"start": 13, "end": 17, "tags": ["profanity"]}, {"start": 58, "end": 62, "tags": ["profanity"]}, {"start": 119, "end": 123, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 364753, "hide": [], "tags": []}
 {"row": 15402595, "hide": [], "tags": []}
 {"row": 12006540, "hide": [], "tags": []}
@@ -570,7 +570,7 @@
 {"row": 4667282, "hide": [], "tags": []}
 {"row": 6452431, "hide": [], "tags": []}
 {"row": 3852945, "hide": [], "tags": []}
-{"row": 13650335, "hide": ["fucking"], "tags": ["mild", "profanity"]}
+{"row": 13650335, "hide": [{"start": 59, "end": 66, "tags": ["profanity"]}, {"start": 178, "end": 185, "tags": ["profanity"]}, {"start": 225, "end": 232, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 74, "end": 82, "tags": ["mild"]}]}
 {"row": 7847026, "hide": [], "tags": []}
 {"row": 2441978, "hide": ["shit"], "tags": ["profanity"]}
 {"row": 5755772, "hide": [], "tags": []}
@@ -730,8 +730,8 @@
 {"row": 1833786, "hide": [], "tags": []}
 {"row": 4845462, "hide": [], "tags": []}
 {"row": 13187851, "hide": ["fuck"], "tags": ["profanity"]}
-{"row": 4936132, "hide": ["ass"], "tags": ["insult", "profanity"]}
-{"row": 7247006, "hide": ["ass"], "tags": ["insult", "profanity"]}
+{"row": 4936132, "hide": [{"start": 99, "end": 102, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 93, "end": 98, "tags": ["insult"]}, {"start": 428, "end": 432, "tags": ["insult"]}]}
+{"row": 7247006, "hide": [{"start": 21, "end": 24, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 12, "end": 20, "tags": ["insult"]}]}
 {"row": 13332919, "hide": [], "tags": []}
 {"row": 10432069, "hide": [], "tags": []}
 {"row": 1914517, "hide": [], "tags": []}
@@ -901,7 +901,7 @@
 {"row": 5621520, "hide": [], "tags": []}
 {"row": 447351, "hide": [], "tags": []}
 {"row": 7688548, "hide": [], "tags": []}
-{"row": 10971642, "hide": ["fuck"], "tags": ["insult", "profanity"]}
+{"row": 10971642, "hide": [{"start": 8, "end": 12, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 73, "end": 79, "tags": ["insult"]}, {"start": 141, "end": 146, "tags": ["insult"]}]}
 {"row": 10988523, "hide": [], "tags": []}
 {"row": 3728139, "hide": [], "tags": []}
 {"row": 7480583, "hide": ["ass"], "tags": ["profanity"]}
@@ -921,7 +921,7 @@
 {"row": 9524503, "hide": [], "tags": []}
 {"row": 9083217, "hide": [], "tags": []}
 {"row": 522722, "hide": [], "tags": []}
-{"row": 4978944, "hide": [], "tags": ["insult", "mild"]}
+{"row": 4978944, "hide": [], "tags": ["insult", "mild"], "keep": [{"start": 0, "end": 6, "tags": ["mild"]}, {"start": 40, "end": 50, "tags": ["insult"]}, {"start": 122, "end": 134, "tags": ["insult"]}, {"start": 217, "end": 230, "tags": ["mild"]}]}
 {"row": 8790477, "hide": [], "tags": []}
 {"row": 15463839, "hide": ["fucked"], "tags": ["profanity"]}
 {"row": 9859239, "hide": [], "tags": []}
@@ -938,7 +938,7 @@
 {"row": 9517755, "hide": [], "tags": []}
 {"row": 10833490, "hide": [], "tags": []}
 {"row": 5549311, "hide": [], "tags": []}
-{"row": 11365406, "hide": ["Dumbass"], "tags": ["profanity", "insult", "mild"]}
+{"row": 11365406, "hide": [{"start": 17, "end": 24, "tags": ["profanity"]}], "tags": ["profanity", "insult", "mild"], "keep": [{"start": 4, "end": 11, "tags": ["mild"]}]}
 {"row": 9672498, "hide": [], "tags": []}
 {"row": 15321697, "hide": [], "tags": []}
 {"row": 3904782, "hide": [], "tags": []}
@@ -977,7 +977,7 @@
 {"row": 14806223, "hide": [], "tags": []}
 {"row": 2610800, "hide": [], "tags": []}
 {"row": 11988194, "hide": [], "tags": []}
-{"row": 7383519, "hide": [], "tags": ["insult", "mild"]}
+{"row": 7383519, "hide": [], "tags": ["insult", "mild"], "keep": [{"start": 56, "end": 60, "tags": ["mild"]}, {"start": 61, "end": 67, "tags": ["insult"]}, {"start": 287, "end": 293, "tags": ["insult"]}, {"start": 404, "end": 410, "tags": ["insult"]}]}
 {"row": 80836, "hide": [], "tags": []}
 {"row": 7256336, "hide": [], "tags": []}
 {"row": 979987, "hide": [], "tags": []}
@@ -985,9 +985,9 @@
 {"row": 231782, "hide": [], "tags": []}
 {"row": 4571780, "hide": [], "tags": []}
 {"row": 3701182, "hide": [], "tags": []}
-{"row": 12059171, "hide": ["fuck"], "tags": ["insult", "profanity"]}
+{"row": 12059171, "hide": [{"start": 65, "end": 69, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 18, "end": 25, "tags": ["insult"]}]}
 {"row": 4429063, "hide": [], "tags": []}
-{"row": 10947072, "hide": ["a\\*\\*hole", "sh\\*t"], "tags": ["disguised", "profanity"]}
+{"row": 10947072, "hide": [{"start": 73, "end": 82, "tags": ["disguised", "profanity"]}, {"start": 110, "end": 115, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 13637641, "hide": [], "tags": []}
 {"row": 755602, "hide": [], "tags": []}
 {"row": 13127718, "hide": [], "tags": []}
@@ -1004,9 +1004,9 @@
 {"row": 14673222, "hide": [], "tags": []}
 {"row": 15061240, "hide": [], "tags": []}
 {"row": 513186, "hide": [], "tags": []}
-{"row": 8021886, "hide": [], "tags": ["insult", "mild"]}
+{"row": 8021886, "hide": [], "tags": ["insult", "mild"], "keep": []}
 {"row": 7059229, "hide": [], "tags": ["insult"]}
-{"row": 5665575, "hide": ["BS"], "tags": ["acronym", "profanity"]}
+{"row": 5665575, "hide": [{"start": 19, "end": 21, "tags": ["acronym"]}], "tags": ["acronym", "profanity"]}
 {"row": 9269482, "hide": [], "tags": []}
 {"row": 11626195, "hide": [], "tags": ["mild"]}
 {"row": 12484874, "hide": [], "tags": []}
@@ -1073,7 +1073,7 @@
 {"row": 11932009, "hide": [], "tags": ["mild"]}
 {"row": 3711311, "hide": [], "tags": []}
 {"row": 10308369, "hide": [], "tags": []}
-{"row": 11573292, "hide": ["shitty"], "tags": ["insult", "profanity"]}
+{"row": 11573292, "hide": [{"start": 321, "end": 327, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 89, "end": 93, "tags": ["insult"]}]}
 {"row": 8227462, "hide": [], "tags": []}
 {"row": 2933823, "hide": [], "tags": ["insult"]}
 {"row": 9716517, "hide": ["assholes"], "tags": ["profanity"]}
@@ -1113,11 +1113,11 @@
 {"row": 9736113, "hide": [], "tags": []}
 {"row": 4837813, "hide": [], "tags": []}
 {"row": 8132846, "hide": [], "tags": []}
-{"row": 10243862, "hide": ["fucking", "bullshit", "fucked", "dick"], "tags": ["insult", "profanity"]}
+{"row": 10243862, "hide": [{"start": 74, "end": 81, "tags": ["profanity"]}, {"start": 128, "end": 136, "tags": ["profanity"]}, {"start": 222, "end": 230, "tags": ["profanity"]}, {"start": 238, "end": 244, "tags": ["profanity"]}, {"start": 384, "end": 388, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 11, "end": 16, "tags": ["insult"]}]}
 {"row": 11749778, "hide": [], "tags": []}
 {"row": 5430497, "hide": [], "tags": []}
 {"row": 10549673, "hide": [], "tags": []}
-{"row": 14819285, "hide": ["arse", "dyke"], "tags": ["profanity", "slur"]}
+{"row": 14819285, "hide": [{"start": 9, "end": 13, "tags": ["profanity"]}, {"start": 51, "end": 55, "tags": ["slur"]}], "tags": ["profanity", "slur"]}
 {"row": 6681553, "hide": [], "tags": []}
 {"row": 604163, "hide": [], "tags": []}
 {"row": 14868034, "hide": [], "tags": []}
@@ -1126,7 +1126,7 @@
 {"row": 11170202, "hide": [], "tags": []}
 {"row": 9026503, "hide": [], "tags": []}
 {"row": 9106315, "hide": [], "tags": []}
-{"row": 11882960, "hide": ["shit"], "tags": ["insult", "profanity"]}
+{"row": 11882960, "hide": [{"start": 266, "end": 270, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 20, "end": 26, "tags": ["insult"]}, {"start": 228, "end": 233, "tags": ["insult"]}]}
 {"row": 1664051, "hide": [], "tags": []}
 {"row": 13845965, "hide": [], "tags": []}
 {"row": 13979130, "hide": [], "tags": []}
@@ -1137,7 +1137,7 @@
 {"row": 9314695, "hide": ["shitty"], "tags": ["profanity"]}
 {"row": 12103609, "hide": [], "tags": ["mild"]}
 {"row": 11986825, "hide": [], "tags": []}
-{"row": 14139625, "hide": ["Fucking"], "tags": ["mild", "profanity"]}
+{"row": 14139625, "hide": [{"start": 0, "end": 7, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 8, "end": 12, "tags": ["mild"]}]}
 {"row": 8046321, "hide": [], "tags": []}
 {"row": 7836644, "hide": [], "tags": []}
 {"row": 7790296, "hide": [], "tags": []}
@@ -1201,7 +1201,7 @@
 {"row": 13439850, "hide": [], "tags": []}
 {"row": 5581573, "hide": [], "tags": []}
 {"row": 9760411, "hide": [], "tags": []}
-{"row": 14842052, "hide": ["shit"], "tags": ["profanity"]}
+{"row": 14842052, "hide": [{"start": 103, "end": 107, "tags": ["profanity"]}, {"start": 216, "end": 220, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 2289922, "hide": [], "tags": []}
 {"row": 8791339, "hide": [], "tags": []}
 {"row": 2946548, "hide": [], "tags": []}
@@ -1233,13 +1233,13 @@
 {"row": 633096, "hide": [], "tags": []}
 {"row": 2018119, "hide": [], "tags": []}
 {"row": 5352329, "hide": [], "tags": []}
-{"row": 15608105, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 15608105, "hide": [{"start": 214, "end": 218, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 238, "end": 242, "tags": ["mild"]}]}
 {"row": 6539093, "hide": [], "tags": []}
 {"row": 761328, "hide": [], "tags": []}
 {"row": 7742260, "hide": [], "tags": []}
-{"row": 2472082, "hide": [], "tags": ["insult", "mild"]}
+{"row": 2472082, "hide": [], "tags": ["insult", "mild"], "keep": [{"start": 646, "end": 652, "tags": ["insult"]}, {"start": 762, "end": 765, "tags": ["mild"]}]}
 {"row": 10932796, "hide": [], "tags": []}
-{"row": 7544550, "hide": ["dick"], "tags": ["insult", "profanity"]}
+{"row": 7544550, "hide": [{"start": 65, "end": 69, "tags": ["profanity"]}], "tags": ["insult", "profanity"]}
 {"row": 9491023, "hide": [], "tags": []}
 {"row": 14593570, "hide": [], "tags": []}
 {"row": 7631478, "hide": [], "tags": []}
@@ -1268,7 +1268,7 @@
 {"row": 9469336, "hide": [], "tags": []}
 {"row": 1493675, "hide": [], "tags": []}
 {"row": 7717421, "hide": [], "tags": []}
-{"row": 13455205, "hide": ["Fuck", "fuck", "FUCK"], "tags": ["profanity"]}
+{"row": 13455205, "hide": [{"start": 45, "end": 49, "tags": ["profanity"]}, {"start": 66, "end": 70, "tags": ["profanity"]}, {"start": 80, "end": 84, "tags": ["profanity"]}, {"start": 106, "end": 110, "tags": ["profanity"]}, {"start": 120, "end": 124, "tags": ["profanity"]}, {"start": 141, "end": 145, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 1515460, "hide": [], "tags": []}
 {"row": 10675613, "hide": [], "tags": []}
 {"row": 8940272, "hide": [], "tags": []}
@@ -1328,7 +1328,7 @@
 {"row": 85272, "hide": [], "tags": []}
 {"row": 7281096, "hide": [], "tags": []}
 {"row": 7535286, "hide": [], "tags": []}
-{"row": 15365762, "hide": ["shit", "shittier"], "tags": ["profanity"]}
+{"row": 15365762, "hide": [{"start": 40, "end": 44, "tags": ["profanity"]}, {"start": 50, "end": 58, "tags": ["profanity"]}, {"start": 85, "end": 89, "tags": ["profanity"]}, {"start": 116, "end": 120, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 12877798, "hide": [], "tags": []}
 {"row": 11184019, "hide": [], "tags": []}
 {"row": 941264, "hide": [], "tags": []}
@@ -1370,7 +1370,7 @@
 {"row": 14246430, "hide": [], "tags": []}
 {"row": 7309867, "hide": [], "tags": []}
 {"row": 802423, "hide": [], "tags": []}
-{"row": 4433824, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 4433824, "hide": [{"start": 122, "end": 126, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 335, "end": 339, "tags": ["mild"]}]}
 {"row": 355702, "hide": [], "tags": []}
 {"row": 7627428, "hide": [], "tags": []}
 {"row": 5576682, "hide": [], "tags": []}
@@ -1413,7 +1413,7 @@
 {"row": 5260845, "hide": [], "tags": []}
 {"row": 5203038, "hide": [], "tags": []}
 {"row": 245776, "hide": [], "tags": []}
-{"row": 11948983, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 11948983, "hide": [{"start": 21, "end": 25, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 38, "end": 41, "tags": ["mild"]}]}
 {"row": 6619198, "hide": [], "tags": []}
 {"row": 2274594, "hide": [], "tags": []}
 {"row": 11321511, "hide": [], "tags": []}
@@ -1475,7 +1475,7 @@
 {"row": 6371686, "hide": [], "tags": []}
 {"row": 7466080, "hide": [], "tags": []}
 {"row": 15460204, "hide": [], "tags": []}
-{"row": 11836414, "hide": ["fucked", "fuckup"], "tags": ["insult", "profanity"]}
+{"row": 11836414, "hide": [{"start": 10, "end": 16, "tags": ["profanity"]}, {"start": 92, "end": 98, "tags": ["profanity"]}, {"start": 142, "end": 148, "tags": ["profanity"]}, {"start": 181, "end": 187, "tags": ["profanity"]}], "tags": ["insult", "profanity"]}
 {"row": 4679789, "hide": [], "tags": []}
 {"row": 456906, "hide": [], "tags": []}
 {"row": 8942457, "hide": [], "tags": []}
@@ -1511,11 +1511,11 @@
 {"row": 6912965, "hide": [], "tags": []}
 {"row": 15603012, "hide": [], "tags": []}
 {"row": 2566901, "hide": [], "tags": []}
-{"row": 14030201, "hide": ["assholes"], "tags": ["insult", "profanity"]}
+{"row": 14030201, "hide": [{"start": 175, "end": 183, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 155, "end": 159, "tags": ["insult"]}]}
 {"row": 6153243, "hide": [], "tags": []}
 {"row": 11639912, "hide": [], "tags": []}
 {"row": 11010766, "hide": [], "tags": ["mild"]}
-{"row": 7370497, "hide": ["fucking"], "tags": ["insult", "profanity"]}
+{"row": 7370497, "hide": [{"start": 112, "end": 119, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 120, "end": 127, "tags": ["insult"]}]}
 {"row": 7630263, "hide": [], "tags": []}
 {"row": 14755225, "hide": [], "tags": []}
 {"row": 6467438, "hide": [], "tags": []}
@@ -1593,7 +1593,7 @@
 {"row": 2639678, "hide": [], "tags": []}
 {"row": 410562, "hide": [], "tags": []}
 {"row": 8217358, "hide": [], "tags": []}
-{"row": 14253277, "hide": ["fucking"], "tags": ["profanity"]}
+{"row": 14253277, "hide": [{"start": 167, "end": 174, "tags": ["profanity"]}, {"start": 204, "end": 211, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 15532122, "hide": [], "tags": []}
 {"row": 13328879, "hide": ["fucking"], "tags": ["profanity"]}
 {"row": 8570093, "hide": [], "tags": []}
@@ -1628,7 +1628,7 @@
 {"row": 11384548, "hide": [], "tags": []}
 {"row": 15029384, "hide": [], "tags": []}
 {"row": 636452, "hide": [], "tags": []}
-{"row": 1964684, "hide": ["bullshit"], "tags": ["insult", "profanity"]}
+{"row": 1964684, "hide": [{"start": 40, "end": 48, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 9, "end": 15, "tags": ["insult"]}]}
 {"row": 10864211, "hide": [], "tags": []}
 {"row": 4252905, "hide": [], "tags": []}
 {"row": 2487621, "hide": [], "tags": []}
@@ -1777,9 +1777,9 @@
 {"row": 8338267, "hide": [], "tags": []}
 {"row": 11587377, "hide": [], "tags": []}
 {"row": 3644253, "hide": [], "tags": []}
-{"row": 10119471, "hide": ["sh!t"], "tags": ["disguised", "profanity"]}
+{"row": 10119471, "hide": [{"start": 302, "end": 306, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 13287160, "hide": [], "tags": []}
-{"row": 7854532, "hide": ["bullshit", "dicks", "fucked"], "tags": ["profanity", "sexual"]}
+{"row": 7854532, "hide": [{"start": 364, "end": 372, "tags": ["profanity"]}, {"start": 507, "end": 512, "tags": ["sexual"]}, {"start": 674, "end": 680, "tags": ["profanity"]}, {"start": 807, "end": 813, "tags": ["profanity"]}], "tags": ["profanity", "sexual"]}
 {"row": 553946, "hide": [], "tags": []}
 {"row": 3625923, "hide": [], "tags": []}
 {"row": 12006721, "hide": [], "tags": []}
@@ -1989,7 +1989,7 @@
 {"row": 6236569, "hide": [], "tags": []}
 {"row": 679349, "hide": ["shit"], "tags": ["profanity"]}
 {"row": 71537, "hide": [], "tags": []}
-{"row": 13700266, "hide": [], "tags": ["insult", "mild"]}
+{"row": 13700266, "hide": [], "tags": ["insult", "mild"], "keep": [{"start": 0, "end": 9, "tags": ["mild"]}, {"start": 111, "end": 117, "tags": ["insult"]}]}
 {"row": 12625007, "hide": [], "tags": []}
 {"row": 3261016, "hide": [], "tags": []}
 {"row": 3187074, "hide": [], "tags": []}
@@ -2007,7 +2007,7 @@
 {"row": 15269429, "hide": [], "tags": []}
 {"row": 13490604, "hide": [], "tags": []}
 {"row": 277971, "hide": [], "tags": []}
-{"row": 6500913, "hide": ["cunt"], "tags": ["profanity"]}
+{"row": 6500913, "hide": [{"start": 38, "end": 42, "tags": ["profanity"]}, {"start": 54, "end": 58, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 881628, "hide": [], "tags": []}
 {"row": 11573560, "hide": [], "tags": []}
 {"row": 1398575, "hide": [], "tags": []}
@@ -2047,7 +2047,7 @@
 {"row": 1600479, "hide": [], "tags": []}
 {"row": 6733892, "hide": [], "tags": []}
 {"row": 4824479, "hide": [], "tags": []}
-{"row": 6510794, "hide": ["dick"], "tags": ["profanity", "sexual"]}
+{"row": 6510794, "hide": [{"start": 32, "end": 36, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 7099113, "hide": [], "tags": []}
 {"row": 10877203, "hide": ["shit"], "tags": ["profanity"]}
 {"row": 11854493, "hide": [], "tags": []}
@@ -2104,7 +2104,7 @@
 {"row": 1809794, "hide": [], "tags": []}
 {"row": 1608527, "hide": [], "tags": []}
 {"row": 10416871, "hide": [], "tags": []}
-{"row": 10504713, "hide": ["shits"], "tags": ["mild", "profanity"]}
+{"row": 10504713, "hide": [{"start": 194, "end": 199, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 515, "end": 525, "tags": ["mild"]}]}
 {"row": 13949822, "hide": [], "tags": []}
 {"row": 15379127, "hide": [], "tags": []}
 {"row": 169781, "hide": [], "tags": []}
@@ -2207,12 +2207,12 @@
 {"row": 226548, "hide": [], "tags": []}
 {"row": 14150680, "hide": ["Fuck"], "tags": ["profanity"]}
 {"row": 6842435, "hide": [], "tags": []}
-{"row": 2747100, "hide": ["sand people"], "tags": ["slur", "mild"]}
+{"row": 2747100, "hide": [{"start": 144, "end": 155, "tags": ["slur"]}], "tags": ["slur", "mild"], "keep": [{"start": 0, "end": 4, "tags": ["mild"]}]}
 {"row": 1414159, "hide": [], "tags": []}
 {"row": 2851, "hide": [], "tags": []}
 {"row": 14924062, "hide": [], "tags": []}
 {"row": 8110079, "hide": [], "tags": []}
-{"row": 7701946, "hide": ["Fucking"], "tags": ["insult", "profanity"]}
+{"row": 7701946, "hide": [{"start": 35, "end": 42, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 43, "end": 57, "tags": ["insult"]}]}
 {"row": 14109466, "hide": [], "tags": []}
 {"row": 7161644, "hide": [], "tags": []}
 {"row": 8531665, "hide": [], "tags": []}
@@ -2455,7 +2455,7 @@
 {"row": 8244579, "hide": [], "tags": []}
 {"row": 3999031, "hide": [], "tags": []}
 {"row": 10224243, "hide": [], "tags": []}
-{"row": 15523274, "hide": ["fuck", "fucking"], "tags": ["insult", "profanity"]}
+{"row": 15523274, "hide": [{"start": 59, "end": 63, "tags": ["profanity"]}, {"start": 94, "end": 101, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 160, "end": 166, "tags": ["insult"]}]}
 {"row": 429503, "hide": [], "tags": []}
 {"row": 3657474, "hide": [], "tags": []}
 {"row": 7038287, "hide": [], "tags": []}
@@ -2569,7 +2569,7 @@
 {"row": 7496276, "hide": [], "tags": []}
 {"row": 4159779, "hide": [], "tags": []}
 {"row": 1707391, "hide": [], "tags": []}
-{"row": 8401413, "hide": [], "tags": ["insult", "mild"]}
+{"row": 8401413, "hide": [], "tags": ["insult", "mild"], "keep": [{"start": 22, "end": 26, "tags": ["mild"]}, {"start": 76, "end": 88, "tags": ["mild"]}, {"start": 237, "end": 245, "tags": ["insult"]}, {"start": 346, "end": 352, "tags": ["insult"]}, {"start": 353, "end": 365, "tags": ["insult"]}]}
 {"row": 9468364, "hide": [], "tags": []}
 {"row": 13071193, "hide": [], "tags": []}
 {"row": 3361552, "hide": [], "tags": []}
@@ -2655,7 +2655,7 @@
 {"row": 9439453, "hide": [], "tags": []}
 {"row": 11979421, "hide": [], "tags": []}
 {"row": 5136592, "hide": [], "tags": ["mild"]}
-{"row": 2427349, "hide": ["Wtf"], "tags": ["acronym", "mild"]}
+{"row": 2427349, "hide": [{"start": 161, "end": 164, "tags": ["acronym"]}], "tags": ["acronym", "mild"], "keep": [{"start": 468, "end": 476, "tags": ["mild"]}]}
 {"row": 9186336, "hide": [], "tags": []}
 {"row": 14279604, "hide": [], "tags": []}
 {"row": 1997809, "hide": [], "tags": []}
@@ -2696,7 +2696,7 @@
 {"row": 10028528, "hide": [], "tags": []}
 {"row": 3524795, "hide": [], "tags": []}
 {"row": 11362071, "hide": [], "tags": []}
-{"row": 1413407, "hide": ["Dicks"], "tags": ["profanity", "sexual"]}
+{"row": 1413407, "hide": [{"start": 1, "end": 6, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 15268945, "hide": [], "tags": []}
 {"row": 11645752, "hide": [], "tags": []}
 {"row": 6454889, "hide": [], "tags": []}
@@ -2752,7 +2752,7 @@
 {"row": 421230, "hide": [], "tags": []}
 {"row": 12716740, "hide": [], "tags": []}
 {"row": 6601687, "hide": [], "tags": ["mild"]}
-{"row": 5159649, "hide": ["road head"], "tags": ["sexual"]}
+{"row": 5159649, "hide": [{"start": 22, "end": 31, "tags": ["sexual"]}, {"start": 49, "end": 58, "tags": ["sexual"]}], "tags": ["sexual"]}
 {"row": 330683, "hide": [], "tags": []}
 {"row": 3610197, "hide": [], "tags": []}
 {"row": 1136598, "hide": [], "tags": []}
@@ -2832,7 +2832,7 @@
 {"row": 932479, "hide": [], "tags": []}
 {"row": 7305597, "hide": [], "tags": []}
 {"row": 14526158, "hide": [], "tags": []}
-{"row": 2574057, "hide": ["bullshit", "Bullshit", "FFS"], "tags": ["acronym", "profanity"]}
+{"row": 2574057, "hide": [{"start": 86, "end": 94, "tags": ["profanity"]}, {"start": 319, "end": 327, "tags": ["profanity"]}, {"start": 481, "end": 484, "tags": ["acronym"]}], "tags": ["acronym", "profanity"]}
 {"row": 10043534, "hide": [], "tags": []}
 {"row": 135170, "hide": [], "tags": []}
 {"row": 5021111, "hide": [], "tags": []}
@@ -2896,7 +2896,7 @@
 {"row": 12098290, "hide": [], "tags": []}
 {"row": 12226019, "hide": ["fucking"], "tags": ["profanity"]}
 {"row": 13750376, "hide": [], "tags": []}
-{"row": 7068247, "hide": [], "tags": ["insult", "mild"]}
+{"row": 7068247, "hide": [], "tags": ["insult", "mild"], "keep": [{"start": 32, "end": 40, "tags": ["insult"]}, {"start": 76, "end": 82, "tags": ["insult"]}, {"start": 102, "end": 106, "tags": ["mild"]}, {"start": 215, "end": 221, "tags": ["insult"]}]}
 {"row": 6600740, "hide": [], "tags": []}
 {"row": 1098, "hide": [], "tags": []}
 {"row": 13402758, "hide": [], "tags": []}
@@ -3022,7 +3022,7 @@
 {"row": 9501362, "hide": [], "tags": []}
 {"row": 2652063, "hide": [], "tags": []}
 {"row": 11952451, "hide": ["Shit"], "tags": ["profanity"]}
-{"row": 8351001, "hide": ["aholes"], "tags": ["disguised", "profanity"]}
+{"row": 8351001, "hide": [{"start": 200, "end": 206, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 10809216, "hide": [], "tags": []}
 {"row": 14692937, "hide": [], "tags": []}
 {"row": 10221967, "hide": [], "tags": []}
@@ -3198,15 +3198,15 @@
 {"row": 13522034, "hide": [], "tags": []}
 {"row": 3805386, "hide": [], "tags": []}
 {"row": 12444389, "hide": [], "tags": []}
-{"row": 10714768, "hide": ["asshole", "fucking", "dick"], "tags": ["profanity"]}
+{"row": 10714768, "hide": [{"start": 131, "end": 138, "tags": ["profanity"]}, {"start": 255, "end": 262, "tags": ["profanity"]}, {"start": 272, "end": 276, "tags": ["profanity"]}, {"start": 297, "end": 304, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 9677842, "hide": [], "tags": []}
 {"row": 12521309, "hide": [], "tags": []}
-{"row": 3373777, "hide": ["fucking"], "tags": ["mild", "profanity"]}
+{"row": 3373777, "hide": [{"start": 6, "end": 13, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 0, "end": 5, "tags": ["mild"]}, {"start": 14, "end": 20, "tags": ["mild"]}]}
 {"row": 6639741, "hide": [], "tags": []}
 {"row": 6793847, "hide": ["fuck"], "tags": ["profanity"]}
 {"row": 2385720, "hide": [], "tags": []}
 {"row": 5939621, "hide": [], "tags": []}
-{"row": 3597687, "hide": ["d&amp;#@s"], "tags": ["sexual", "disguised"]}
+{"row": 3597687, "hide": [{"start": 114, "end": 123, "tags": ["sexual", "disguised"]}], "tags": ["sexual", "disguised"]}
 {"row": 4701246, "hide": [], "tags": []}
 {"row": 1189777, "hide": [], "tags": []}
 {"row": 1779935, "hide": ["Fucking"], "tags": ["profanity"]}
@@ -3229,7 +3229,7 @@
 {"row": 7318411, "hide": [], "tags": []}
 {"row": 5384273, "hide": [], "tags": []}
 {"row": 7483873, "hide": [], "tags": []}
-{"row": 10762876, "hide": ["ass"], "tags": ["profanity", "mild"]}
+{"row": 10762876, "hide": [{"start": 521, "end": 524, "tags": ["profanity"]}], "tags": ["profanity", "mild"], "keep": [{"start": 40, "end": 44, "tags": ["mild"]}]}
 {"row": 13307827, "hide": [], "tags": []}
 {"row": 13197546, "hide": [], "tags": []}
 {"row": 1263075, "hide": [], "tags": []}
@@ -3291,7 +3291,7 @@
 {"row": 10930946, "hide": [], "tags": []}
 {"row": 2568614, "hide": [], "tags": []}
 {"row": 15674243, "hide": [], "tags": []}
-{"row": 2416304, "hide": ["fucks"], "tags": ["mild", "profanity"]}
+{"row": 2416304, "hide": [{"start": 114, "end": 119, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 145, "end": 151, "tags": ["mild"]}]}
 {"row": 11523624, "hide": [], "tags": []}
 {"row": 14548860, "hide": [], "tags": []}
 {"row": 9386807, "hide": ["dick"], "tags": ["profanity"]}
@@ -3301,7 +3301,7 @@
 {"row": 1520686, "hide": [], "tags": []}
 {"row": 7964451, "hide": [], "tags": []}
 {"row": 12594236, "hide": ["shit"], "tags": ["profanity"]}
-{"row": 8166940, "hide": ["fucking", "tard"], "tags": ["profanity", "slur"]}
+{"row": 8166940, "hide": [{"start": 17, "end": 24, "tags": ["profanity"]}, {"start": 25, "end": 29, "tags": ["slur"]}], "tags": ["profanity", "slur"]}
 {"row": 459886, "hide": [], "tags": []}
 {"row": 1668696, "hide": [], "tags": []}
 {"row": 6823380, "hide": [], "tags": []}
@@ -3327,7 +3327,7 @@
 {"row": 6433808, "hide": ["bastard"], "tags": ["profanity"]}
 {"row": 5606392, "hide": [], "tags": []}
 {"row": 386847, "hide": ["STFU"], "tags": ["acronym"]}
-{"row": 7008047, "hide": ["fuck"], "tags": ["mild", "profanity"]}
+{"row": 7008047, "hide": [{"start": 254, "end": 258, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 163, "end": 167, "tags": ["mild"]}]}
 {"row": 4167635, "hide": [], "tags": []}
 {"row": 11441415, "hide": [], "tags": []}
 {"row": 9002461, "hide": [], "tags": []}
@@ -3339,7 +3339,7 @@
 {"row": 6512846, "hide": [], "tags": []}
 {"row": 2642662, "hide": [], "tags": []}
 {"row": 12182189, "hide": [], "tags": []}
-{"row": 11840642, "hide": ["sh*t"], "tags": ["disguised", "profanity"]}
+{"row": 11840642, "hide": [{"start": 93, "end": 97, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 9632780, "hide": [], "tags": []}
 {"row": 8686395, "hide": [], "tags": []}
 {"row": 6398538, "hide": [], "tags": []}
@@ -3366,7 +3366,7 @@
 {"row": 1964198, "hide": [], "tags": []}
 {"row": 2803814, "hide": [], "tags": []}
 {"row": 6055507, "hide": [], "tags": []}
-{"row": 12866285, "hide": ["fuck"], "tags": ["mild", "profanity"]}
+{"row": 12866285, "hide": [{"start": 56, "end": 60, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 29, "end": 41, "tags": ["mild"]}]}
 {"row": 10066331, "hide": [], "tags": []}
 {"row": 14877782, "hide": [], "tags": []}
 {"row": 4169006, "hide": [], "tags": []}
@@ -3427,7 +3427,7 @@
 {"row": 11149222, "hide": [], "tags": []}
 {"row": 10496546, "hide": [], "tags": ["mild"]}
 {"row": 9888555, "hide": [], "tags": []}
-{"row": 15425554, "hide": ["Wtf", "fucking"], "tags": ["acronym", "profanity"]}
+{"row": 15425554, "hide": [{"start": 0, "end": 3, "tags": ["acronym"]}, {"start": 39, "end": 46, "tags": ["profanity"]}], "tags": ["acronym", "profanity"]}
 {"row": 6027437, "hide": [], "tags": []}
 {"row": 273291, "hide": [], "tags": []}
 {"row": 10530168, "hide": [], "tags": []}
@@ -3459,13 +3459,13 @@
 {"row": 1567801, "hide": [], "tags": []}
 {"row": 1304054, "hide": [], "tags": []}
 {"row": 5845697, "hide": [], "tags": []}
-{"row": 3461997, "hide": ["dick"], "tags": ["profanity", "sexual"]}
+{"row": 3461997, "hide": [{"start": 31, "end": 35, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 13609024, "hide": [], "tags": []}
 {"row": 5116716, "hide": [], "tags": ["mild"]}
 {"row": 6644496, "hide": [], "tags": []}
 {"row": 7262927, "hide": [], "tags": []}
 {"row": 10746321, "hide": [], "tags": []}
-{"row": 8107982, "hide": ["fuck", "tits"], "tags": ["profanity", "sexual"]}
+{"row": 8107982, "hide": [{"start": 109, "end": 113, "tags": ["profanity"]}, {"start": 375, "end": 379, "tags": ["sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 6638950, "hide": [], "tags": []}
 {"row": 13376754, "hide": [], "tags": []}
 {"row": 14686440, "hide": [], "tags": []}
@@ -3478,7 +3478,7 @@
 {"row": 12257805, "hide": [], "tags": []}
 {"row": 7588037, "hide": [], "tags": []}
 {"row": 14631778, "hide": [], "tags": []}
-{"row": 10411389, "hide": ["shitty"], "tags": ["insult", "profanity"]}
+{"row": 10411389, "hide": [{"start": 44, "end": 50, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 551, "end": 555, "tags": ["insult"]}]}
 {"row": 11227083, "hide": [], "tags": []}
 {"row": 3395125, "hide": [], "tags": []}
 {"row": 163646, "hide": [], "tags": []}
@@ -3560,7 +3560,7 @@
 {"row": 7693875, "hide": [], "tags": []}
 {"row": 9141341, "hide": [], "tags": []}
 {"row": 12580171, "hide": [], "tags": []}
-{"row": 7385811, "hide": ["b.s."], "tags": ["acronym", "disguised"]}
+{"row": 7385811, "hide": [{"start": 0, "end": 4, "tags": ["acronym", "disguised"]}], "tags": ["acronym", "disguised"]}
 {"row": 7307001, "hide": ["fucking"], "tags": ["profanity"]}
 {"row": 1859326, "hide": [], "tags": []}
 {"row": 8320987, "hide": [], "tags": []}
@@ -3606,8 +3606,8 @@
 {"row": 6127367, "hide": [], "tags": []}
 {"row": 507205, "hide": [], "tags": []}
 {"row": 7323961, "hide": [], "tags": []}
-{"row": 11588069, "hide": ["tf", "fucking"], "tags": ["acronym", "insult", "profanity"]}
-{"row": 615769, "hide": ["fucking"], "tags": ["insult", "profanity"]}
+{"row": 11588069, "hide": [{"start": 0, "end": 2, "tags": ["acronym"]}, {"start": 159, "end": 166, "tags": ["profanity"]}], "tags": ["acronym", "insult", "profanity"], "keep": [{"start": 167, "end": 173, "tags": ["insult"]}]}
+{"row": 615769, "hide": [{"start": 27, "end": 34, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 20, "end": 26, "tags": ["insult"]}]}
 {"row": 8438046, "hide": [], "tags": []}
 {"row": 14151286, "hide": [], "tags": []}
 {"row": 12017672, "hide": [], "tags": []}
@@ -3703,7 +3703,7 @@
 {"row": 13532617, "hide": [], "tags": []}
 {"row": 3442539, "hide": [], "tags": []}
 {"row": 7360637, "hide": [], "tags": ["mild"]}
-{"row": 13089030, "hide": ["retaaded"], "tags": ["disguised", "slur"]}
+{"row": 13089030, "hide": [{"start": 15, "end": 23, "tags": ["disguised", "slur"]}, {"start": 58, "end": 66, "tags": ["disguised", "slur"]}], "tags": ["disguised", "slur"]}
 {"row": 12876719, "hide": [], "tags": []}
 {"row": 7274455, "hide": [], "tags": []}
 {"row": 2395560, "hide": [], "tags": []}
@@ -3723,7 +3723,7 @@
 {"row": 873880, "hide": [], "tags": []}
 {"row": 6579132, "hide": [], "tags": []}
 {"row": 15529554, "hide": [], "tags": []}
-{"row": 13144419, "hide": ["dick"], "tags": ["profanity", "sexual"]}
+{"row": 13144419, "hide": [{"start": 229, "end": 233, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 11208863, "hide": [], "tags": ["mild"]}
 {"row": 11099985, "hide": [], "tags": []}
 {"row": 1535220, "hide": [], "tags": []}
@@ -3746,7 +3746,7 @@
 {"row": 1965531, "hide": [], "tags": []}
 {"row": 12851933, "hide": [], "tags": []}
 {"row": 3684519, "hide": [], "tags": []}
-{"row": 14172826, "hide": ["fuck"], "tags": ["insult", "profanity"]}
+{"row": 14172826, "hide": [{"start": 502, "end": 506, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 23, "end": 29, "tags": ["insult"]}]}
 {"row": 5170546, "hide": [], "tags": []}
 {"row": 3459403, "hide": [], "tags": []}
 {"row": 3019289, "hide": [], "tags": []}
@@ -3823,7 +3823,7 @@
 {"row": 10026658, "hide": ["fuck"], "tags": ["profanity"]}
 {"row": 9958897, "hide": ["dicks"], "tags": ["profanity"]}
 {"row": 10857247, "hide": [], "tags": []}
-{"row": 2728395, "hide": ["fucked"], "tags": ["acronym", "profanity"]}
+{"row": 2728395, "hide": [{"start": 11, "end": 17, "tags": ["profanity"]}], "tags": ["acronym", "profanity"]}
 {"row": 14124908, "hide": [], "tags": []}
 {"row": 12620521, "hide": [], "tags": []}
 {"row": 10733367, "hide": [], "tags": []}
@@ -3851,14 +3851,14 @@
 {"row": 14212075, "hide": [], "tags": ["mild"]}
 {"row": 10795140, "hide": [], "tags": ["mild"]}
 {"row": 4466670, "hide": [], "tags": []}
-{"row": 7253448, "hide": ["fucked", "pricks"], "tags": ["insult", "mild", "profanity"]}
+{"row": 7253448, "hide": [{"start": 328, "end": 334, "tags": ["profanity"]}, {"start": 366, "end": 372, "tags": ["profanity"]}], "tags": ["insult", "mild", "profanity"], "keep": [{"start": 69, "end": 76, "tags": ["insult"]}, {"start": 192, "end": 196, "tags": ["mild"]}]}
 {"row": 5579941, "hide": [], "tags": []}
 {"row": 5925691, "hide": [], "tags": []}
 {"row": 8175574, "hide": [], "tags": []}
 {"row": 12522476, "hide": [], "tags": ["mild"]}
 {"row": 2816605, "hide": [], "tags": []}
 {"row": 11892208, "hide": [], "tags": []}
-{"row": 10192425, "hide": ["shitbag"], "tags": ["mild", "profanity"]}
+{"row": 10192425, "hide": [{"start": 820, "end": 827, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 639, "end": 643, "tags": ["mild"]}, {"start": 882, "end": 886, "tags": ["mild"]}]}
 {"row": 7061277, "hide": [], "tags": []}
 {"row": 13882474, "hide": [], "tags": ["insult"]}
 {"row": 5608834, "hide": [], "tags": []}
@@ -3867,7 +3867,7 @@
 {"row": 634659, "hide": [], "tags": []}
 {"row": 7111416, "hide": [], "tags": []}
 {"row": 14646246, "hide": [], "tags": []}
-{"row": 15680177, "hide": ["ass"], "tags": ["insult", "profanity"]}
+{"row": 15680177, "hide": [{"start": 11, "end": 14, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 6, "end": 10, "tags": ["insult"]}]}
 {"row": 9508210, "hide": ["dick"], "tags": ["profanity"]}
 {"row": 15291849, "hide": ["fuck"], "tags": ["profanity"]}
 {"row": 2835480, "hide": [], "tags": []}
@@ -3932,7 +3932,7 @@
 {"row": 3760068, "hide": [], "tags": []}
 {"row": 9027720, "hide": [], "tags": []}
 {"row": 10412669, "hide": [], "tags": []}
-{"row": 516777, "hide": ["shit"], "tags": ["insult", "profanity"]}
+{"row": 516777, "hide": [{"start": 46, "end": 50, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 8, "end": 14, "tags": ["insult"]}]}
 {"row": 14183430, "hide": [], "tags": []}
 {"row": 10125129, "hide": [], "tags": []}
 {"row": 6966968, "hide": [], "tags": []}
@@ -3977,8 +3977,8 @@
 {"row": 12670332, "hide": [], "tags": []}
 {"row": 10269126, "hide": [], "tags": []}
 {"row": 11097511, "hide": ["fisting"], "tags": ["sexual"]}
-{"row": 7030233, "hide": ["That's like only 0.1 of a jew", "let us know when they kill 9 more"], "tags": ["hate", "threat"]}
-{"row": 12288237, "hide": ["Sh|t"], "tags": ["disguised", "profanity"]}
+{"row": 7030233, "hide": [{"start": 32, "end": 61, "tags": ["hate"]}, {"start": 66, "end": 99, "tags": ["threat"]}], "tags": ["hate", "threat"]}
+{"row": 12288237, "hide": [{"start": 15, "end": 19, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 64819, "hide": [], "tags": []}
 {"row": 5882131, "hide": [], "tags": []}
 {"row": 12549601, "hide": [], "tags": []}
@@ -3995,7 +3995,7 @@
 {"row": 8755342, "hide": [], "tags": []}
 {"row": 12270363, "hide": [], "tags": []}
 {"row": 7270911, "hide": [], "tags": []}
-{"row": 10313363, "hide": ["fucking", "WTF"], "tags": ["acronym", "mild", "profanity"]}
+{"row": 10313363, "hide": [{"start": 146, "end": 153, "tags": ["profanity"]}, {"start": 263, "end": 266, "tags": ["acronym"]}], "tags": ["acronym", "mild", "profanity"], "keep": [{"start": 154, "end": 160, "tags": ["mild"]}, {"start": 171, "end": 176, "tags": ["mild"]}]}
 {"row": 7714295, "hide": [], "tags": []}
 {"row": 11537863, "hide": [], "tags": []}
 {"row": 4029759, "hide": [], "tags": []}
@@ -4006,7 +4006,7 @@
 {"row": 9097956, "hide": [], "tags": []}
 {"row": 1523358, "hide": [], "tags": []}
 {"row": 11910251, "hide": ["fucking"], "tags": ["profanity"]}
-{"row": 8255641, "hide": ["ass", "af"], "tags": ["profanity", "acronym"]}
+{"row": 8255641, "hide": [{"start": 202, "end": 205, "tags": ["profanity"]}, {"start": 470, "end": 472, "tags": ["acronym"]}], "tags": ["profanity", "acronym"]}
 {"row": 5194166, "hide": [], "tags": []}
 {"row": 12027180, "hide": [], "tags": []}
 {"row": 13946964, "hide": [], "tags": []}
@@ -4116,7 +4116,7 @@
 {"row": 6683018, "hide": ["shit"], "tags": ["profanity"]}
 {"row": 504281, "hide": [], "tags": []}
 {"row": 1355239, "hide": [], "tags": []}
-{"row": 11826673, "hide": ["dicks"], "tags": ["profanity", "insult"]}
+{"row": 11826673, "hide": [{"start": 496, "end": 501, "tags": ["profanity"]}], "tags": ["profanity", "insult"]}
 {"row": 15401899, "hide": [], "tags": []}
 {"row": 10015632, "hide": [], "tags": []}
 {"row": 7475046, "hide": ["batshit"], "tags": ["profanity"]}
@@ -4318,7 +4318,7 @@
 {"row": 15198180, "hide": [], "tags": []}
 {"row": 995247, "hide": [], "tags": []}
 {"row": 15612906, "hide": ["fuckers"], "tags": ["profanity"]}
-{"row": 3106073, "hide": ["f***ing"], "tags": ["disguised", "profanity"]}
+{"row": 3106073, "hide": [{"start": 2, "end": 9, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 5480387, "hide": ["shit"], "tags": ["profanity"]}
 {"row": 12402069, "hide": [], "tags": []}
 {"row": 6409209, "hide": ["shit"], "tags": ["profanity"]}
@@ -4326,7 +4326,7 @@
 {"row": 13926191, "hide": [], "tags": []}
 {"row": 8132091, "hide": [], "tags": []}
 {"row": 5383143, "hide": [], "tags": []}
-{"row": 5152728, "hide": ["SHIIIIEEEEEEET"], "tags": ["profanity", "disguised"]}
+{"row": 5152728, "hide": [{"start": 0, "end": 14, "tags": ["profanity", "disguised"]}], "tags": ["profanity", "disguised"]}
 {"row": 12953420, "hide": ["shit"], "tags": ["profanity"]}
 {"row": 3410203, "hide": [], "tags": []}
 {"row": 1744290, "hide": [], "tags": []}
@@ -4450,7 +4450,7 @@
 {"row": 12930085, "hide": [], "tags": []}
 {"row": 6989881, "hide": [], "tags": []}
 {"row": 2641730, "hide": [], "tags": []}
-{"row": 9420424, "hide": ["ass", "fuck"], "tags": ["profanity"]}
+{"row": 9420424, "hide": [{"start": 219, "end": 222, "tags": ["profanity"]}, {"start": 269, "end": 273, "tags": ["profanity"]}, {"start": 306, "end": 310, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 491210, "hide": [], "tags": []}
 {"row": 11624890, "hide": [], "tags": []}
 {"row": 5395550, "hide": [], "tags": []}
@@ -4487,7 +4487,7 @@
 {"row": 14845243, "hide": [], "tags": []}
 {"row": 3530043, "hide": [], "tags": []}
 {"row": 3346, "hide": [], "tags": []}
-{"row": 5822550, "hide": ["fucks"], "tags": ["insult", "profanity"]}
+{"row": 5822550, "hide": [{"start": 196, "end": 201, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 189, "end": 195, "tags": ["insult"]}]}
 {"row": 11463816, "hide": [], "tags": []}
 {"row": 8374792, "hide": [], "tags": []}
 {"row": 14289136, "hide": [], "tags": []}
@@ -4515,7 +4515,7 @@
 {"row": 13102041, "hide": [], "tags": []}
 {"row": 2630637, "hide": [], "tags": []}
 {"row": 292347, "hide": [], "tags": []}
-{"row": 2581756, "hide": ["Fucking", "fuckin"], "tags": ["mild", "profanity"]}
+{"row": 2581756, "hide": [{"start": 20, "end": 27, "tags": ["profanity"]}, {"start": 192, "end": 198, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 14, "end": 19, "tags": ["mild"]}, {"start": 28, "end": 34, "tags": ["mild"]}, {"start": 88, "end": 93, "tags": ["mild"]}, {"start": 129, "end": 136, "tags": ["mild"]}]}
 {"row": 14747457, "hide": [], "tags": []}
 {"row": 707557, "hide": [], "tags": []}
 {"row": 730425, "hide": [], "tags": []}
@@ -4542,7 +4542,7 @@
 {"row": 15020710, "hide": [], "tags": ["insult"]}
 {"row": 9599782, "hide": [], "tags": []}
 {"row": 12346926, "hide": [], "tags": []}
-{"row": 9708816, "hide": ["shit"], "tags": ["insult", "profanity"]}
+{"row": 9708816, "hide": [{"start": 26, "end": 30, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 231, "end": 235, "tags": ["insult"]}]}
 {"row": 546105, "hide": [], "tags": ["insult"]}
 {"row": 8501306, "hide": [], "tags": ["insult"]}
 {"row": 4959977, "hide": [], "tags": []}
@@ -4614,7 +4614,7 @@
 {"row": 8994366, "hide": [], "tags": []}
 {"row": 8250835, "hide": [], "tags": []}
 {"row": 15076340, "hide": [], "tags": []}
-{"row": 15219957, "hide": ["fuck", "MOTHERFUCKER"], "tags": ["profanity"]}
+{"row": 15219957, "hide": [{"start": 29, "end": 33, "tags": ["profanity"]}, {"start": 108, "end": 120, "tags": ["profanity"]}, {"start": 125, "end": 137, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 3076450, "hide": [], "tags": []}
 {"row": 735806, "hide": [], "tags": []}
 {"row": 10459325, "hide": [], "tags": []}
@@ -4667,7 +4667,7 @@
 {"row": 4200870, "hide": [], "tags": []}
 {"row": 11835647, "hide": ["fucked"], "tags": ["profanity"]}
 {"row": 10208057, "hide": [], "tags": []}
-{"row": 10983727, "hide": ["FUCK", "shit"], "tags": ["mild", "profanity"]}
+{"row": 10983727, "hide": [{"start": 8, "end": 12, "tags": ["profanity"]}, {"start": 73, "end": 77, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 40, "end": 49, "tags": ["mild"]}]}
 {"row": 8446387, "hide": [], "tags": []}
 {"row": 4166577, "hide": [], "tags": []}
 {"row": 14222157, "hide": [], "tags": []}
@@ -4675,7 +4675,7 @@
 {"row": 1995944, "hide": [], "tags": []}
 {"row": 8308067, "hide": [], "tags": []}
 {"row": 6023019, "hide": [], "tags": []}
-{"row": 11849066, "hide": ["fuckup"], "tags": ["insult", "profanity"]}
+{"row": 11849066, "hide": [{"start": 5, "end": 11, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 67, "end": 72, "tags": ["insult"]}]}
 {"row": 2676061, "hide": [], "tags": []}
 {"row": 7128602, "hide": [], "tags": []}
 {"row": 14445746, "hide": [], "tags": []}
@@ -4729,7 +4729,7 @@
 {"row": 3687459, "hide": [], "tags": []}
 {"row": 1097959, "hide": [], "tags": []}
 {"row": 10416375, "hide": [], "tags": []}
-{"row": 11990950, "hide": [], "tags": ["insult", "mild"]}
+{"row": 11990950, "hide": [], "tags": ["insult", "mild"], "keep": [{"start": 70, "end": 74, "tags": ["mild"]}, {"start": 79, "end": 84, "tags": ["insult"]}]}
 {"row": 6653166, "hide": [], "tags": []}
 {"row": 6615914, "hide": [], "tags": []}
 {"row": 7853787, "hide": [], "tags": []}
@@ -4903,7 +4903,7 @@
 {"row": 14034746, "hide": [], "tags": []}
 {"row": 1420796, "hide": [], "tags": []}
 {"row": 10570019, "hide": [], "tags": []}
-{"row": 4381470, "hide": ["fuck"], "tags": ["profanity", "disguised"]}
+{"row": 4381470, "hide": [{"start": 659, "end": 663, "tags": ["profanity", "disguised"]}], "tags": ["profanity", "disguised"]}
 {"row": 9953523, "hide": [], "tags": []}
 {"row": 3131333, "hide": [], "tags": []}
 {"row": 10594686, "hide": [], "tags": []}
@@ -4913,7 +4913,7 @@
 {"row": 9975304, "hide": [], "tags": []}
 {"row": 14868038, "hide": [], "tags": ["insult"]}
 {"row": 12214432, "hide": [], "tags": []}
-{"row": 10399654, "hide": ["bitch", "arse"], "tags": ["profanity", "insult"]}
+{"row": 10399654, "hide": [{"start": 29, "end": 34, "tags": ["profanity"]}, {"start": 94, "end": 98, "tags": ["profanity"]}], "tags": ["profanity", "insult"], "keep": [{"start": 273, "end": 277, "tags": ["insult"]}]}
 {"row": 14638381, "hide": [], "tags": []}
 {"row": 4249255, "hide": [], "tags": []}
 {"row": 11337428, "hide": [], "tags": []}
@@ -5135,7 +5135,7 @@
 {"row": 6445226, "hide": ["shit"], "tags": ["profanity"]}
 {"row": 15522462, "hide": [], "tags": []}
 {"row": 2598243, "hide": [], "tags": []}
-{"row": 673882, "hide": ["Wtf", "bullshit"], "tags": ["acronym", "profanity"]}
+{"row": 673882, "hide": [{"start": 0, "end": 3, "tags": ["acronym"]}, {"start": 101, "end": 109, "tags": ["profanity"]}], "tags": ["acronym", "profanity"]}
 {"row": 12891608, "hide": [], "tags": []}
 {"row": 4754180, "hide": [], "tags": []}
 {"row": 14113857, "hide": [], "tags": []}
@@ -5214,7 +5214,7 @@
 {"row": 1606313, "hide": [], "tags": []}
 {"row": 2821421, "hide": ["fucking"], "tags": ["profanity"]}
 {"row": 5951345, "hide": [], "tags": []}
-{"row": 2616243, "hide": ["Dafuq", "shiz"], "tags": ["profanity", "disguised"]}
+{"row": 2616243, "hide": [{"start": 38, "end": 43, "tags": ["profanity", "disguised"]}, {"start": 48, "end": 52, "tags": ["profanity", "disguised"]}], "tags": ["profanity", "disguised"]}
 {"row": 10964976, "hide": [], "tags": []}
 {"row": 2246340, "hide": [], "tags": []}
 {"row": 6012041, "hide": [], "tags": []}
@@ -5295,7 +5295,7 @@
 {"row": 12817743, "hide": [], "tags": []}
 {"row": 12291032, "hide": [], "tags": []}
 {"row": 4034406, "hide": ["shit"], "tags": ["profanity"]}
-{"row": 13152013, "hide": ["FUK"], "tags": ["disguised", "profanity"]}
+{"row": 13152013, "hide": [{"start": 6, "end": 9, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 9822317, "hide": [], "tags": []}
 {"row": 12897894, "hide": [], "tags": ["mild"]}
 {"row": 12455351, "hide": [], "tags": []}
@@ -5303,7 +5303,7 @@
 {"row": 7986386, "hide": ["dick"], "tags": ["profanity"]}
 {"row": 3982886, "hide": [], "tags": []}
 {"row": 7860422, "hide": [], "tags": []}
-{"row": 962147, "hide": ["shitcoin"], "tags": ["profanity"]}
+{"row": 962147, "hide": [{"start": 32, "end": 40, "tags": ["profanity"]}, {"start": 90, "end": 98, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 3865372, "hide": [], "tags": []}
 {"row": 2302416, "hide": [], "tags": []}
 {"row": 11559552, "hide": ["fuck"], "tags": ["profanity"]}
@@ -5413,7 +5413,7 @@
 {"row": 11089214, "hide": [], "tags": []}
 {"row": 6799073, "hide": [], "tags": []}
 {"row": 5744545, "hide": [], "tags": []}
-{"row": 9078906, "hide": ["ass", "tf"], "tags": ["acronym", "profanity"]}
+{"row": 9078906, "hide": [{"start": 289, "end": 292, "tags": ["profanity"]}, {"start": 449, "end": 451, "tags": ["acronym"]}], "tags": ["acronym", "profanity"]}
 {"row": 7046905, "hide": [], "tags": []}
 {"row": 2631081, "hide": [], "tags": []}
 {"row": 5113220, "hide": [], "tags": []}
@@ -5455,7 +5455,7 @@
 {"row": 14965656, "hide": [], "tags": []}
 {"row": 1205973, "hide": [], "tags": []}
 {"row": 11486340, "hide": [], "tags": []}
-{"row": 2635509, "hide": [], "tags": ["insult", "mild"]}
+{"row": 2635509, "hide": [], "tags": ["insult", "mild"], "keep": [{"start": 21, "end": 26, "tags": ["insult"]}, {"start": 51, "end": 55, "tags": ["mild"]}]}
 {"row": 7911389, "hide": [], "tags": []}
 {"row": 1474440, "hide": [], "tags": []}
 {"row": 14254997, "hide": [], "tags": []}
@@ -5491,7 +5491,7 @@
 {"row": 12564955, "hide": ["fucks"], "tags": ["profanity"]}
 {"row": 9311857, "hide": [], "tags": []}
 {"row": 4720806, "hide": [], "tags": []}
-{"row": 9175492, "hide": ["fuckboy", "wtf"], "tags": ["acronym", "insult", "profanity"]}
+{"row": 9175492, "hide": [{"start": 71, "end": 78, "tags": ["profanity"]}, {"start": 119, "end": 122, "tags": ["acronym"]}], "tags": ["acronym", "insult", "profanity"], "keep": [{"start": 298, "end": 304, "tags": ["insult"]}]}
 {"row": 8121657, "hide": [], "tags": []}
 {"row": 11209161, "hide": [], "tags": []}
 {"row": 9414049, "hide": [], "tags": []}
@@ -5532,7 +5532,7 @@
 {"row": 2581920, "hide": [], "tags": []}
 {"row": 15116033, "hide": [], "tags": []}
 {"row": 14639648, "hide": [], "tags": []}
-{"row": 14082764, "hide": ["fuck", "shitstain"], "tags": ["mild", "profanity"]}
+{"row": 14082764, "hide": [{"start": 93, "end": 97, "tags": ["profanity"]}, {"start": 194, "end": 203, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 49, "end": 53, "tags": ["mild"]}, {"start": 139, "end": 145, "tags": ["mild"]}]}
 {"row": 8582437, "hide": [], "tags": []}
 {"row": 11624125, "hide": [], "tags": []}
 {"row": 4830164, "hide": [], "tags": []}
@@ -5589,7 +5589,7 @@
 {"row": 2411652, "hide": [], "tags": []}
 {"row": 5970141, "hide": [], "tags": []}
 {"row": 468423, "hide": [], "tags": []}
-{"row": 11050522, "hide": ["fucking"], "tags": ["insult", "profanity"]}
+{"row": 11050522, "hide": [{"start": 29, "end": 36, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 22, "end": 28, "tags": ["insult"]}]}
 {"row": 11846066, "hide": [], "tags": []}
 {"row": 7111033, "hide": [], "tags": []}
 {"row": 12354342, "hide": [], "tags": []}
@@ -5664,12 +5664,12 @@
 {"row": 1863480, "hide": [], "tags": []}
 {"row": 3606180, "hide": [], "tags": []}
 {"row": 10464394, "hide": [], "tags": []}
-{"row": 14242220, "hide": ["ass"], "tags": ["profanity"]}
+{"row": 14242220, "hide": [{"start": 159, "end": 162, "tags": ["profanity"]}, {"start": 309, "end": 312, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 8335297, "hide": [], "tags": []}
 {"row": 4114206, "hide": [], "tags": []}
 {"row": 15219816, "hide": [], "tags": []}
 {"row": 2314862, "hide": [], "tags": []}
-{"row": 8268247, "hide": ["prick"], "tags": ["profanity", "mild"]}
+{"row": 8268247, "hide": [{"start": 24, "end": 29, "tags": ["profanity"]}], "tags": ["profanity", "mild"], "keep": [{"start": 141, "end": 147, "tags": ["mild"]}]}
 {"row": 414464, "hide": [], "tags": []}
 {"row": 6476261, "hide": [], "tags": []}
 {"row": 13084980, "hide": [], "tags": []}
@@ -5728,7 +5728,7 @@
 {"row": 12745963, "hide": [], "tags": []}
 {"row": 11954389, "hide": [], "tags": []}
 {"row": 2289980, "hide": ["fuck"], "tags": ["profanity"]}
-{"row": 7315264, "hide": ["slut"], "tags": ["insult", "profanity"]}
+{"row": 7315264, "hide": [{"start": 347, "end": 351, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 143, "end": 151, "tags": ["insult"]}, {"start": 356, "end": 366, "tags": ["insult"]}]}
 {"row": 15468196, "hide": [], "tags": []}
 {"row": 193291, "hide": [], "tags": []}
 {"row": 12024215, "hide": [], "tags": []}
@@ -5903,7 +5903,7 @@
 {"row": 10409138, "hide": [], "tags": []}
 {"row": 1388519, "hide": [], "tags": []}
 {"row": 14298835, "hide": [], "tags": []}
-{"row": 1074074, "hide": ["Wankyman"], "tags": ["profanity", "disguised"]}
+{"row": 1074074, "hide": [{"start": 15, "end": 23, "tags": ["profanity", "disguised"]}], "tags": ["profanity", "disguised"]}
 {"row": 1797547, "hide": [], "tags": []}
 {"row": 3583438, "hide": [], "tags": []}
 {"row": 1087405, "hide": ["fucking"], "tags": ["profanity"]}
@@ -5932,7 +5932,7 @@
 {"row": 2453365, "hide": [], "tags": []}
 {"row": 2694707, "hide": [], "tags": []}
 {"row": 12862640, "hide": ["shit"], "tags": ["profanity"]}
-{"row": 6466549, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 6466549, "hide": [{"start": 40, "end": 44, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 49, "end": 53, "tags": ["mild"]}]}
 {"row": 8289102, "hide": [], "tags": []}
 {"row": 11776532, "hide": [], "tags": []}
 {"row": 6447321, "hide": [], "tags": []}
@@ -6006,7 +6006,7 @@
 {"row": 9244696, "hide": [], "tags": []}
 {"row": 11589018, "hide": ["BS"], "tags": ["acronym"]}
 {"row": 3016337, "hide": [], "tags": []}
-{"row": 11880060, "hide": ["shitty"], "tags": ["insult", "profanity"]}
+{"row": 11880060, "hide": [{"start": 68, "end": 74, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 207, "end": 216, "tags": ["insult"]}]}
 {"row": 7862150, "hide": [], "tags": []}
 {"row": 14093308, "hide": [], "tags": []}
 {"row": 3269639, "hide": [], "tags": []}
@@ -6064,7 +6064,7 @@
 {"row": 6161153, "hide": [], "tags": []}
 {"row": 13073834, "hide": [], "tags": []}
 {"row": 1440997, "hide": [], "tags": []}
-{"row": 345561, "hide": ["SHIT", "fucks"], "tags": ["profanity"]}
+{"row": 345561, "hide": [{"start": 22, "end": 26, "tags": ["profanity"]}, {"start": 173, "end": 177, "tags": ["profanity"]}, {"start": 306, "end": 310, "tags": ["profanity"]}, {"start": 329, "end": 334, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 12020523, "hide": [], "tags": []}
 {"row": 14122895, "hide": [], "tags": []}
 {"row": 3569151, "hide": [], "tags": []}
@@ -6077,7 +6077,7 @@
 {"row": 10118268, "hide": [], "tags": []}
 {"row": 4843041, "hide": [], "tags": []}
 {"row": 6815533, "hide": [], "tags": []}
-{"row": 4508819, "hide": ["fuckin"], "tags": ["profanity", "insult"]}
+{"row": 4508819, "hide": [{"start": 699, "end": 705, "tags": ["profanity"]}], "tags": ["profanity", "insult"], "keep": [{"start": 107, "end": 117, "tags": ["insult"]}, {"start": 483, "end": 492, "tags": ["insult"]}, {"start": 692, "end": 698, "tags": ["insult"]}, {"start": 719, "end": 723, "tags": ["insult"]}]}
 {"row": 505284, "hide": [], "tags": []}
 {"row": 7703349, "hide": [], "tags": []}
 {"row": 1033575, "hide": [], "tags": []}
@@ -6203,7 +6203,7 @@
 {"row": 3102241, "hide": [], "tags": []}
 {"row": 9298715, "hide": [], "tags": []}
 {"row": 8282401, "hide": [], "tags": []}
-{"row": 3317385, "hide": ["ass"], "tags": ["mild", "profanity"]}
+{"row": 3317385, "hide": [{"start": 56, "end": 59, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 109, "end": 113, "tags": ["mild"]}]}
 {"row": 14576824, "hide": ["dick"], "tags": ["profanity"]}
 {"row": 11439784, "hide": [], "tags": []}
 {"row": 3787614, "hide": [], "tags": ["insult"]}
@@ -6380,7 +6380,7 @@
 {"row": 586994, "hide": [], "tags": []}
 {"row": 8739561, "hide": [], "tags": []}
 {"row": 11762566, "hide": [], "tags": []}
-{"row": 6863921, "hide": ["midget"], "tags": ["slur", "mild"]}
+{"row": 6863921, "hide": [{"start": 51, "end": 57, "tags": ["slur"]}], "tags": ["slur", "mild"], "keep": [{"start": 67, "end": 71, "tags": ["mild"]}]}
 {"row": 11498543, "hide": [], "tags": []}
 {"row": 12634925, "hide": [], "tags": []}
 {"row": 14459249, "hide": [], "tags": []}
@@ -6488,7 +6488,7 @@
 {"row": 12610051, "hide": ["ass"], "tags": ["profanity"]}
 {"row": 10881863, "hide": [], "tags": []}
 {"row": 1026285, "hide": [], "tags": []}
-{"row": 14964678, "hide": ["dick", "ass"], "tags": ["profanity", "sexual"]}
+{"row": 14964678, "hide": [{"start": 62, "end": 66, "tags": ["sexual"]}, {"start": 75, "end": 78, "tags": ["profanity"]}], "tags": ["profanity", "sexual"]}
 {"row": 15670041, "hide": [], "tags": []}
 {"row": 14836512, "hide": [], "tags": []}
 {"row": 8527377, "hide": ["ass"], "tags": ["profanity"]}
@@ -6545,14 +6545,14 @@
 {"row": 14380172, "hide": [], "tags": []}
 {"row": 13213237, "hide": [], "tags": []}
 {"row": 8108383, "hide": [], "tags": []}
-{"row": 13322525, "hide": ["sucks balls"], "tags": ["profanity", "mild"]}
+{"row": 13322525, "hide": [{"start": 28, "end": 39, "tags": ["profanity"]}], "tags": ["profanity", "mild"]}
 {"row": 405158, "hide": [], "tags": []}
 {"row": 7585461, "hide": [], "tags": []}
 {"row": 5444482, "hide": [], "tags": []}
 {"row": 9983937, "hide": [], "tags": []}
 {"row": 8730321, "hide": [], "tags": []}
 {"row": 15630367, "hide": ["Pussy"], "tags": ["profanity"]}
-{"row": 4370567, "hide": ["cock"], "tags": ["profanity", "sexual"]}
+{"row": 4370567, "hide": [{"start": 32, "end": 36, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 1690430, "hide": [], "tags": []}
 {"row": 12046683, "hide": [], "tags": []}
 {"row": 3370935, "hide": [], "tags": []}
@@ -6676,16 +6676,16 @@
 {"row": 8688628, "hide": [], "tags": []}
 {"row": 6812800, "hide": [], "tags": []}
 {"row": 12457286, "hide": ["bullshit"], "tags": ["profanity"]}
-{"row": 2957309, "hide": ["dick"], "tags": ["profanity", "sexual"]}
+{"row": 2957309, "hide": [{"start": 48, "end": 52, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 493182, "hide": [], "tags": []}
 {"row": 527952, "hide": [], "tags": []}
 {"row": 10448021, "hide": [], "tags": ["mild"]}
-{"row": 10067117, "hide": ["dick", "fuck", "dicks", "asshole"], "tags": ["mild", "profanity"]}
+{"row": 10067117, "hide": [{"start": 10, "end": 14, "tags": ["profanity"]}, {"start": 87, "end": 91, "tags": ["profanity"]}, {"start": 171, "end": 175, "tags": ["profanity"]}, {"start": 382, "end": 387, "tags": ["profanity"]}, {"start": 611, "end": 618, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 704, "end": 710, "tags": ["mild"]}]}
 {"row": 10188647, "hide": [], "tags": []}
 {"row": 13392047, "hide": [], "tags": []}
 {"row": 11923271, "hide": [], "tags": ["mild"]}
 {"row": 1908297, "hide": [], "tags": []}
-{"row": 14212036, "hide": ["W\n\nT\n\nF"], "tags": ["acronym", "disguised"]}
+{"row": 14212036, "hide": [{"start": 0, "end": 7, "tags": ["acronym", "disguised"]}], "tags": ["acronym", "disguised"]}
 {"row": 3690401, "hide": [], "tags": []}
 {"row": 3907184, "hide": [], "tags": []}
 {"row": 8548067, "hide": [], "tags": ["mild"]}
@@ -6741,7 +6741,7 @@
 {"row": 7650462, "hide": ["Fucking"], "tags": ["profanity"]}
 {"row": 11660390, "hide": [], "tags": ["mild"]}
 {"row": 14860599, "hide": [], "tags": []}
-{"row": 460378, "hide": ["f\\*\\*king"], "tags": ["disguised", "profanity"]}
+{"row": 460378, "hide": [{"start": 136, "end": 145, "tags": ["disguised", "profanity"]}, {"start": 248, "end": 257, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 4315852, "hide": [], "tags": []}
 {"row": 7779047, "hide": [], "tags": []}
 {"row": 11293472, "hide": [], "tags": []}
@@ -6758,7 +6758,7 @@
 {"row": 12886777, "hide": [], "tags": []}
 {"row": 14594260, "hide": [], "tags": []}
 {"row": 12442915, "hide": [], "tags": []}
-{"row": 14124832, "hide": ["fucking", "slaughter those cunts"], "tags": ["profanity", "threat"]}
+{"row": 14124832, "hide": [{"start": 0, "end": 7, "tags": ["profanity"]}, {"start": 8, "end": 29, "tags": ["threat"]}], "tags": ["profanity", "threat"]}
 {"row": 10504797, "hide": [], "tags": []}
 {"row": 13540738, "hide": [], "tags": []}
 {"row": 9029343, "hide": [], "tags": []}
@@ -6853,7 +6853,7 @@
 {"row": 2171149, "hide": [], "tags": []}
 {"row": 2861477, "hide": [], "tags": ["insult"]}
 {"row": 3853390, "hide": [], "tags": []}
-{"row": 4006163, "hide": ["dick"], "tags": ["profanity", "sexual"]}
+{"row": 4006163, "hide": [{"start": 18, "end": 22, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 13205483, "hide": [], "tags": []}
 {"row": 11111912, "hide": [], "tags": []}
 {"row": 14847630, "hide": [], "tags": []}
@@ -6888,7 +6888,7 @@
 {"row": 1085025, "hide": [], "tags": []}
 {"row": 13336943, "hide": [], "tags": []}
 {"row": 6089291, "hide": [], "tags": []}
-{"row": 2264262, "hide": ["F-f-f-uuucking", "fuck", "fucker"], "tags": ["disguised", "profanity"]}
+{"row": 2264262, "hide": [{"start": 20, "end": 34, "tags": ["disguised", "profanity"]}, {"start": 36, "end": 40, "tags": ["profanity"]}, {"start": 42, "end": 48, "tags": ["profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 6265902, "hide": [], "tags": []}
 {"row": 12561140, "hide": [], "tags": []}
 {"row": 1812768, "hide": [], "tags": []}
@@ -7015,7 +7015,7 @@
 {"row": 6713069, "hide": [], "tags": []}
 {"row": 19074, "hide": [], "tags": []}
 {"row": 11379299, "hide": [], "tags": []}
-{"row": 5071344, "hide": ["fuck"], "tags": ["insult", "mild", "profanity"]}
+{"row": 5071344, "hide": [{"start": 70, "end": 74, "tags": ["profanity"]}], "tags": ["insult", "mild", "profanity"], "keep": [{"start": 472, "end": 479, "tags": ["mild"]}, {"start": 751, "end": 760, "tags": ["insult"]}]}
 {"row": 13422833, "hide": [], "tags": ["mild"]}
 {"row": 3532248, "hide": [], "tags": []}
 {"row": 8129344, "hide": [], "tags": []}
@@ -7053,10 +7053,10 @@
 {"row": 6889808, "hide": [], "tags": []}
 {"row": 11878989, "hide": [], "tags": []}
 {"row": 12443883, "hide": [], "tags": []}
-{"row": 2898662, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 2898662, "hide": [{"start": 114, "end": 118, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 52, "end": 58, "tags": ["mild"]}]}
 {"row": 12210062, "hide": [], "tags": []}
 {"row": 3688737, "hide": [], "tags": []}
-{"row": 9690256, "hide": ["BS", "fuck", "fucking"], "tags": ["acronym", "insult", "profanity"]}
+{"row": 9690256, "hide": [{"start": 120, "end": 122, "tags": ["acronym"]}, {"start": 139, "end": 143, "tags": ["profanity"]}, {"start": 380, "end": 387, "tags": ["profanity"]}], "tags": ["acronym", "insult", "profanity"], "keep": [{"start": 29, "end": 38, "tags": ["insult"]}, {"start": 355, "end": 364, "tags": ["insult"]}]}
 {"row": 14187747, "hide": [], "tags": []}
 {"row": 6966252, "hide": [], "tags": []}
 {"row": 10622819, "hide": [], "tags": []}
@@ -7093,7 +7093,7 @@
 {"row": 8090356, "hide": [], "tags": []}
 {"row": 11551868, "hide": [], "tags": []}
 {"row": 15164506, "hide": [], "tags": []}
-{"row": 15619800, "hide": ["shit"], "tags": ["insult", "profanity"]}
+{"row": 15619800, "hide": [{"start": 188, "end": 192, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 193, "end": 199, "tags": ["insult"]}]}
 {"row": 8723999, "hide": ["Fuck"], "tags": ["profanity"]}
 {"row": 12076633, "hide": [], "tags": []}
 {"row": 3825995, "hide": [], "tags": []}
@@ -7108,7 +7108,7 @@
 {"row": 12771471, "hide": [], "tags": []}
 {"row": 8467856, "hide": [], "tags": []}
 {"row": 8012712, "hide": [], "tags": []}
-{"row": 2782851, "hide": ["Fucking"], "tags": ["insult", "profanity"]}
+{"row": 2782851, "hide": [{"start": 77, "end": 84, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 85, "end": 89, "tags": ["insult"]}]}
 {"row": 890322, "hide": [], "tags": []}
 {"row": 8940960, "hide": [], "tags": []}
 {"row": 4069008, "hide": [], "tags": []}
@@ -7126,7 +7126,7 @@
 {"row": 5329738, "hide": [], "tags": []}
 {"row": 1324060, "hide": [], "tags": []}
 {"row": 4193390, "hide": [], "tags": []}
-{"row": 12023900, "hide": ["Fucking"], "tags": ["mild", "profanity"]}
+{"row": 12023900, "hide": [{"start": 51, "end": 58, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 59, "end": 63, "tags": ["mild"]}]}
 {"row": 8737839, "hide": [], "tags": []}
 {"row": 499708, "hide": [], "tags": []}
 {"row": 12396218, "hide": [], "tags": ["mild"]}
@@ -7215,7 +7215,7 @@
 {"row": 15166245, "hide": [], "tags": []}
 {"row": 8516929, "hide": [], "tags": []}
 {"row": 1386015, "hide": [], "tags": []}
-{"row": 9431640, "hide": ["suck his dick"], "tags": ["profanity", "sexual"]}
+{"row": 9431640, "hide": [{"start": 0, "end": 13, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 5864566, "hide": [], "tags": []}
 {"row": 2624895, "hide": [], "tags": []}
 {"row": 7295744, "hide": [], "tags": []}
@@ -7249,7 +7249,7 @@
 {"row": 8587424, "hide": [], "tags": []}
 {"row": 8112435, "hide": [], "tags": []}
 {"row": 8247130, "hide": [], "tags": []}
-{"row": 4994691, "hide": ["Fucking", "fuckin", "shit", "fucking", "Fuckin"], "tags": ["mild", "profanity"]}
+{"row": 4994691, "hide": [{"start": 65, "end": 72, "tags": ["profanity"]}, {"start": 224, "end": 230, "tags": ["profanity"]}, {"start": 249, "end": 253, "tags": ["profanity"]}, {"start": 352, "end": 359, "tags": ["profanity"]}, {"start": 424, "end": 430, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 278, "end": 284, "tags": ["mild"]}]}
 {"row": 5842836, "hide": [], "tags": []}
 {"row": 13580843, "hide": [], "tags": []}
 {"row": 7046973, "hide": [], "tags": []}
@@ -7287,7 +7287,7 @@
 {"row": 14628700, "hide": [], "tags": []}
 {"row": 730544, "hide": [], "tags": []}
 {"row": 9547357, "hide": [], "tags": ["insult"]}
-{"row": 8103609, "hide": ["pussy", "getting some head"], "tags": ["sexual", "profanity"]}
+{"row": 8103609, "hide": [{"start": 49, "end": 54, "tags": ["sexual", "profanity"]}, {"start": 88, "end": 105, "tags": ["sexual"]}], "tags": ["sexual", "profanity"]}
 {"row": 325851, "hide": [], "tags": []}
 {"row": 9020968, "hide": ["bitch"], "tags": ["profanity"]}
 {"row": 2772935, "hide": [], "tags": []}
@@ -7332,7 +7332,7 @@
 {"row": 1139875, "hide": [], "tags": []}
 {"row": 10683323, "hide": [], "tags": []}
 {"row": 5268040, "hide": [], "tags": []}
-{"row": 8681486, "hide": ["Lmfao", "shit", "fucking", "omfg"], "tags": ["acronym", "profanity"]}
+{"row": 8681486, "hide": [{"start": 0, "end": 5, "tags": ["acronym"]}, {"start": 27, "end": 31, "tags": ["profanity"]}, {"start": 64, "end": 71, "tags": ["profanity"]}, {"start": 130, "end": 134, "tags": ["acronym"]}], "tags": ["acronym", "profanity"]}
 {"row": 12383584, "hide": [], "tags": []}
 {"row": 13575470, "hide": [], "tags": []}
 {"row": 9547291, "hide": [], "tags": ["insult"]}
@@ -7377,7 +7377,7 @@
 {"row": 7065220, "hide": [], "tags": []}
 {"row": 2146559, "hide": [], "tags": []}
 {"row": 15320089, "hide": [], "tags": []}
-{"row": 10124086, "hide": ["dick"], "tags": ["profanity", "sexual"]}
+{"row": 10124086, "hide": [{"start": 47, "end": 51, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 5095594, "hide": [], "tags": []}
 {"row": 11198934, "hide": [], "tags": []}
 {"row": 9628745, "hide": ["fucked"], "tags": ["profanity"]}
@@ -7497,12 +7497,12 @@
 {"row": 12765368, "hide": [], "tags": []}
 {"row": 13484089, "hide": [], "tags": []}
 {"row": 7059304, "hide": ["shitload"], "tags": ["profanity"]}
-{"row": 6422087, "hide": ["shitty", "WTF"], "tags": ["acronym", "profanity"]}
+{"row": 6422087, "hide": [{"start": 82, "end": 88, "tags": ["profanity"]}, {"start": 215, "end": 218, "tags": ["acronym"]}], "tags": ["acronym", "profanity"]}
 {"row": 5496062, "hide": [], "tags": ["mild"]}
 {"row": 15613662, "hide": [], "tags": []}
 {"row": 9500276, "hide": [], "tags": []}
 {"row": 2124678, "hide": [], "tags": []}
-{"row": 132982, "hide": ["beat the fuck out of her", "fuck"], "tags": ["profanity", "threat"]}
+{"row": 132982, "hide": [{"start": 6, "end": 30, "tags": ["threat"]}, {"start": 139, "end": 143, "tags": ["profanity"]}], "tags": ["profanity", "threat"]}
 {"row": 13307353, "hide": [], "tags": []}
 {"row": 1531673, "hide": [], "tags": []}
 {"row": 2491384, "hide": [], "tags": []}
@@ -7521,7 +7521,7 @@
 {"row": 1087607, "hide": [], "tags": []}
 {"row": 5497610, "hide": [], "tags": []}
 {"row": 2916089, "hide": [], "tags": []}
-{"row": 1505756, "hide": ["fuck"], "tags": ["mild", "profanity"]}
+{"row": 1505756, "hide": [{"start": 160, "end": 164, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 139, "end": 143, "tags": ["mild"]}, {"start": 149, "end": 155, "tags": ["mild"]}]}
 {"row": 14835301, "hide": [], "tags": []}
 {"row": 13138605, "hide": [], "tags": []}
 {"row": 2408152, "hide": [], "tags": []}
@@ -7538,17 +7538,17 @@
 {"row": 12641606, "hide": [], "tags": []}
 {"row": 3212253, "hide": [], "tags": []}
 {"row": 422218, "hide": [], "tags": []}
-{"row": 11519257, "hide": ["Fuck", "asswipes", "cunts"], "tags": ["mild", "profanity"]}
+{"row": 11519257, "hide": [{"start": 101, "end": 105, "tags": ["profanity"]}, {"start": 112, "end": 120, "tags": ["profanity"]}, {"start": 175, "end": 180, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 0, "end": 6, "tags": ["mild"]}]}
 {"row": 14013132, "hide": ["Cunts"], "tags": ["profanity"]}
 {"row": 6537255, "hide": [], "tags": []}
 {"row": 10201881, "hide": [], "tags": []}
 {"row": 14816474, "hide": [], "tags": []}
-{"row": 11165646, "hide": ["Ffs"], "tags": ["acronym", "insult"]}
+{"row": 11165646, "hide": [{"start": 0, "end": 3, "tags": ["acronym"]}], "tags": ["acronym", "insult"], "keep": [{"start": 19, "end": 24, "tags": ["insult"]}]}
 {"row": 2058558, "hide": [], "tags": []}
 {"row": 13083653, "hide": [], "tags": []}
 {"row": 14825837, "hide": [], "tags": []}
 {"row": 3430333, "hide": [], "tags": []}
-{"row": 15053491, "hide": ["slut", "dick"], "tags": ["profanity", "sexual"]}
+{"row": 15053491, "hide": [{"start": 23, "end": 27, "tags": ["profanity"]}, {"start": 41, "end": 45, "tags": ["sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 12043876, "hide": [], "tags": []}
 {"row": 8165748, "hide": [], "tags": []}
 {"row": 2931614, "hide": [], "tags": []}
@@ -7558,13 +7558,13 @@
 {"row": 12048820, "hide": [], "tags": []}
 {"row": 8871583, "hide": [], "tags": []}
 {"row": 7637850, "hide": [], "tags": ["mild"]}
-{"row": 15198950, "hide": ["dipshit"], "tags": ["insult", "profanity"]}
+{"row": 15198950, "hide": [{"start": 19, "end": 26, "tags": ["profanity"]}], "tags": ["insult", "profanity"]}
 {"row": 3896896, "hide": ["fuck", "ass"], "tags": ["profanity"]}
 {"row": 1083309, "hide": [], "tags": []}
 {"row": 15348222, "hide": [], "tags": []}
 {"row": 1650391, "hide": [], "tags": []}
 {"row": 11593355, "hide": [], "tags": []}
-{"row": 13182575, "hide": ["cock"], "tags": ["profanity", "sexual"]}
+{"row": 13182575, "hide": [{"start": 9, "end": 13, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 15300093, "hide": [], "tags": []}
 {"row": 4301926, "hide": [], "tags": []}
 {"row": 11204229, "hide": [], "tags": []}
@@ -7613,7 +7613,7 @@
 {"row": 14361323, "hide": [], "tags": []}
 {"row": 7685996, "hide": [], "tags": []}
 {"row": 13693284, "hide": ["&amp;^%$"], "tags": ["disguised"]}
-{"row": 10398236, "hide": ["WTF"], "tags": ["acronym", "mild"]}
+{"row": 10398236, "hide": [{"start": 0, "end": 3, "tags": ["acronym"]}], "tags": ["acronym", "mild"], "keep": [{"start": 5, "end": 24, "tags": ["mild"]}, {"start": 142, "end": 146, "tags": ["mild"]}]}
 {"row": 2078051, "hide": [], "tags": []}
 {"row": 6283997, "hide": [], "tags": []}
 {"row": 15259596, "hide": [], "tags": ["mild"]}
@@ -7622,11 +7622,11 @@
 {"row": 7807542, "hide": [], "tags": []}
 {"row": 12657993, "hide": [], "tags": []}
 {"row": 9718502, "hide": [], "tags": []}
-{"row": 8118600, "hide": ["asshole"], "tags": ["mild", "profanity"]}
+{"row": 8118600, "hide": [{"start": 329, "end": 336, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 166, "end": 171, "tags": ["mild"]}]}
 {"row": 2319688, "hide": [], "tags": []}
 {"row": 5392139, "hide": [], "tags": []}
 {"row": 2941252, "hide": [], "tags": []}
-{"row": 8003047, "hide": ["fuck"], "tags": ["mild", "profanity"]}
+{"row": 8003047, "hide": [{"start": 647, "end": 651, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 82, "end": 86, "tags": ["mild"]}]}
 {"row": 5480403, "hide": [], "tags": []}
 {"row": 8803401, "hide": [], "tags": []}
 {"row": 10746882, "hide": [], "tags": []}
@@ -7642,7 +7642,7 @@
 {"row": 7134273, "hide": [], "tags": []}
 {"row": 5335145, "hide": [], "tags": []}
 {"row": 8497521, "hide": [], "tags": []}
-{"row": 11409884, "hide": [], "tags": ["insult", "mild"]}
+{"row": 11409884, "hide": [], "tags": ["insult", "mild"], "keep": [{"start": 26, "end": 30, "tags": ["mild"]}, {"start": 50, "end": 56, "tags": ["insult"]}]}
 {"row": 571420, "hide": [], "tags": []}
 {"row": 6271509, "hide": [], "tags": []}
 {"row": 12428466, "hide": [], "tags": []}
@@ -7822,7 +7822,7 @@
 {"row": 850618, "hide": [], "tags": []}
 {"row": 1759370, "hide": [], "tags": []}
 {"row": 7847668, "hide": [], "tags": []}
-{"row": 14714459, "hide": ["dick"], "tags": ["profanity", "sexual"]}
+{"row": 14714459, "hide": [{"start": 58, "end": 62, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 5298443, "hide": [], "tags": []}
 {"row": 7308228, "hide": [], "tags": ["insult"]}
 {"row": 10735901, "hide": [], "tags": []}
@@ -7925,7 +7925,7 @@
 {"row": 10532002, "hide": [], "tags": []}
 {"row": 12136538, "hide": [], "tags": []}
 {"row": 47023, "hide": [], "tags": []}
-{"row": 9483077, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 9483077, "hide": [{"start": 141, "end": 145, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 116, "end": 120, "tags": ["mild"]}]}
 {"row": 3746259, "hide": [], "tags": []}
 {"row": 4579097, "hide": [], "tags": []}
 {"row": 8295450, "hide": [], "tags": []}
@@ -7933,7 +7933,7 @@
 {"row": 10471583, "hide": [], "tags": []}
 {"row": 11444928, "hide": [], "tags": []}
 {"row": 1202408, "hide": ["bastards"], "tags": ["profanity"]}
-{"row": 7141792, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 7141792, "hide": [{"start": 5, "end": 9, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 0, "end": 4, "tags": ["mild"]}, {"start": 37, "end": 46, "tags": ["mild"]}]}
 {"row": 14699263, "hide": [], "tags": []}
 {"row": 12738293, "hide": [], "tags": []}
 {"row": 8789942, "hide": [], "tags": []}
@@ -8057,7 +8057,7 @@
 {"row": 5774293, "hide": [], "tags": []}
 {"row": 14236762, "hide": [], "tags": []}
 {"row": 4847017, "hide": [], "tags": []}
-{"row": 13076983, "hide": ["fucking", "dildo", "motherfucker"], "tags": ["profanity", "sexual"]}
+{"row": 13076983, "hide": [{"start": 11, "end": 18, "tags": ["profanity"]}, {"start": 50, "end": 55, "tags": ["sexual"]}, {"start": 65, "end": 77, "tags": ["profanity"]}], "tags": ["profanity", "sexual"]}
 {"row": 11632648, "hide": [], "tags": []}
 {"row": 9968670, "hide": [], "tags": []}
 {"row": 1239001, "hide": [], "tags": []}
@@ -8103,7 +8103,7 @@
 {"row": 12473784, "hide": [], "tags": []}
 {"row": 7999658, "hide": [], "tags": []}
 {"row": 5554267, "hide": [], "tags": []}
-{"row": 11695397, "hide": ["Fuckin"], "tags": ["mild", "profanity"]}
+{"row": 11695397, "hide": [{"start": 160, "end": 166, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 167, "end": 172, "tags": ["mild"]}]}
 {"row": 11280682, "hide": [], "tags": []}
 {"row": 11423801, "hide": [], "tags": []}
 {"row": 3477026, "hide": [], "tags": []}
@@ -8151,7 +8151,7 @@
 {"row": 8372759, "hide": [], "tags": []}
 {"row": 14649848, "hide": [], "tags": []}
 {"row": 13483743, "hide": [], "tags": []}
-{"row": 8512005, "hide": ["BS", "asshole"], "tags": ["acronym", "profanity"]}
+{"row": 8512005, "hide": [{"start": 85, "end": 87, "tags": ["acronym"]}, {"start": 176, "end": 183, "tags": ["profanity"]}], "tags": ["acronym", "profanity"]}
 {"row": 3129985, "hide": [], "tags": []}
 {"row": 11865539, "hide": [], "tags": []}
 {"row": 3354542, "hide": [], "tags": []}
@@ -8159,7 +8159,7 @@
 {"row": 7105691, "hide": [], "tags": []}
 {"row": 14571955, "hide": [], "tags": []}
 {"row": 2184289, "hide": [], "tags": []}
-{"row": 11082427, "hide": ["fuct"], "tags": ["profanity", "disguised"]}
+{"row": 11082427, "hide": [{"start": 101, "end": 105, "tags": ["profanity", "disguised"]}], "tags": ["profanity", "disguised"]}
 {"row": 9352914, "hide": [], "tags": ["insult"]}
 {"row": 9478340, "hide": ["Shit"], "tags": ["profanity"]}
 {"row": 759802, "hide": [], "tags": []}
@@ -8318,7 +8318,7 @@
 {"row": 10778639, "hide": [], "tags": ["mild"]}
 {"row": 5112052, "hide": [], "tags": []}
 {"row": 625885, "hide": [], "tags": []}
-{"row": 4080428, "hide": ["shit"], "tags": ["insult", "profanity"]}
+{"row": 4080428, "hide": [{"start": 22, "end": 26, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 35, "end": 43, "tags": ["insult"]}]}
 {"row": 7103453, "hide": [], "tags": []}
 {"row": 12934621, "hide": [], "tags": []}
 {"row": 6826665, "hide": [], "tags": []}
@@ -8411,7 +8411,7 @@
 {"row": 4759645, "hide": [], "tags": []}
 {"row": 12617774, "hide": [], "tags": ["mild"]}
 {"row": 8998077, "hide": [], "tags": []}
-{"row": 10313406, "hide": ["Fuck", "jfc"], "tags": ["acronym", "profanity"]}
+{"row": 10313406, "hide": [{"start": 97, "end": 101, "tags": ["profanity"]}, {"start": 238, "end": 241, "tags": ["acronym"]}], "tags": ["acronym", "profanity"]}
 {"row": 8106611, "hide": ["fuck"], "tags": ["profanity"]}
 {"row": 13514629, "hide": [], "tags": []}
 {"row": 15028835, "hide": [], "tags": []}
@@ -8565,7 +8565,7 @@
 {"row": 8869960, "hide": [], "tags": []}
 {"row": 7799302, "hide": [], "tags": []}
 {"row": 11298667, "hide": [], "tags": []}
-{"row": 3377617, "hide": ["shit"], "tags": ["insult", "profanity"]}
+{"row": 3377617, "hide": [{"start": 24, "end": 28, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 16, "end": 23, "tags": ["insult"]}]}
 {"row": 14133078, "hide": [], "tags": []}
 {"row": 13362058, "hide": [], "tags": []}
 {"row": 9940380, "hide": [], "tags": ["insult"]}
@@ -8601,7 +8601,7 @@
 {"row": 10578144, "hide": [], "tags": []}
 {"row": 11297548, "hide": [], "tags": []}
 {"row": 10551072, "hide": [], "tags": []}
-{"row": 15474861, "hide": ["bullshit"], "tags": ["mild", "profanity"]}
+{"row": 15474861, "hide": [{"start": 198, "end": 206, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 314, "end": 318, "tags": ["mild"]}]}
 {"row": 13105925, "hide": [], "tags": []}
 {"row": 2951595, "hide": [], "tags": []}
 {"row": 1094204, "hide": [], "tags": []}
@@ -8652,7 +8652,7 @@
 {"row": 12279760, "hide": [], "tags": []}
 {"row": 5563297, "hide": [], "tags": []}
 {"row": 13120016, "hide": ["dick"], "tags": ["sexual"]}
-{"row": 12904110, "hide": ["fucking", "cuck", "fuck"], "tags": ["mild", "profanity", "slur"]}
+{"row": 12904110, "hide": [{"start": 84, "end": 91, "tags": ["profanity"]}, {"start": 92, "end": 96, "tags": ["slur"]}, {"start": 122, "end": 126, "tags": ["profanity"]}], "tags": ["mild", "profanity", "slur"], "keep": [{"start": 64, "end": 76, "tags": ["mild"]}]}
 {"row": 7578267, "hide": ["shit"], "tags": ["profanity"]}
 {"row": 2477837, "hide": [], "tags": []}
 {"row": 9095219, "hide": [], "tags": []}
@@ -8666,7 +8666,7 @@
 {"row": 8747766, "hide": [], "tags": []}
 {"row": 6071414, "hide": [], "tags": []}
 {"row": 12396990, "hide": [], "tags": []}
-{"row": 13625153, "hide": ["dumbass"], "tags": ["profanity", "insult"]}
+{"row": 13625153, "hide": [{"start": 39, "end": 46, "tags": ["profanity"]}], "tags": ["profanity", "insult"]}
 {"row": 12660786, "hide": ["Fucking"], "tags": ["profanity"]}
 {"row": 13469532, "hide": [], "tags": []}
 {"row": 10029531, "hide": [], "tags": []}
@@ -8711,7 +8711,7 @@
 {"row": 4960575, "hide": [], "tags": []}
 {"row": 6995041, "hide": [], "tags": []}
 {"row": 1584969, "hide": ["dick"], "tags": ["sexual"]}
-{"row": 14454229, "hide": ["dick", "die in a fire"], "tags": ["sexual", "threat"]}
+{"row": 14454229, "hide": [{"start": 240, "end": 244, "tags": ["sexual"]}, {"start": 246, "end": 259, "tags": ["threat"]}], "tags": ["sexual", "threat"]}
 {"row": 5255505, "hide": [], "tags": []}
 {"row": 6634471, "hide": [], "tags": []}
 {"row": 7004616, "hide": [], "tags": []}
@@ -8746,9 +8746,9 @@
 {"row": 641026, "hide": [], "tags": []}
 {"row": 9767671, "hide": ["Fuck"], "tags": ["profanity"]}
 {"row": 13293503, "hide": [], "tags": []}
-{"row": 1667313, "hide": ["faq"], "tags": ["disguised", "profanity"]}
+{"row": 1667313, "hide": [{"start": 6, "end": 9, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 15052966, "hide": [], "tags": []}
-{"row": 7390132, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 7390132, "hide": [{"start": 204, "end": 208, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 165, "end": 169, "tags": ["mild"]}]}
 {"row": 2906077, "hide": [], "tags": []}
 {"row": 10136244, "hide": [], "tags": []}
 {"row": 3013363, "hide": [], "tags": []}
@@ -8774,7 +8774,7 @@
 {"row": 7460972, "hide": [], "tags": []}
 {"row": 10710230, "hide": [], "tags": []}
 {"row": 5083779, "hide": [], "tags": []}
-{"row": 7223844, "hide": ["camel jockeys", "fuck", "FUCK", "fucking"], "tags": ["mild", "profanity", "slur"]}
+{"row": 7223844, "hide": [{"start": 134, "end": 147, "tags": ["slur"]}, {"start": 169, "end": 173, "tags": ["profanity"]}, {"start": 255, "end": 259, "tags": ["profanity"]}, {"start": 333, "end": 340, "tags": ["profanity"]}], "tags": ["mild", "profanity", "slur"], "keep": [{"start": 152, "end": 158, "tags": ["mild"]}]}
 {"row": 853398, "hide": [], "tags": []}
 {"row": 15667171, "hide": [], "tags": []}
 {"row": 14427349, "hide": [], "tags": []}
@@ -8790,7 +8790,7 @@
 {"row": 11166159, "hide": [], "tags": []}
 {"row": 8837412, "hide": [], "tags": []}
 {"row": 3511309, "hide": [], "tags": []}
-{"row": 7578779, "hide": ["fucking"], "tags": ["mild", "profanity"]}
+{"row": 7578779, "hide": [{"start": 242, "end": 249, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 234, "end": 237, "tags": ["mild"]}]}
 {"row": 14974286, "hide": [], "tags": []}
 {"row": 3173784, "hide": [], "tags": []}
 {"row": 10892500, "hide": [], "tags": []}
@@ -8823,7 +8823,7 @@
 {"row": 5367033, "hide": [], "tags": []}
 {"row": 5800921, "hide": [], "tags": []}
 {"row": 14413374, "hide": [], "tags": []}
-{"row": 1424262, "hide": ["Shit"], "tags": ["mild", "profanity"]}
+{"row": 1424262, "hide": [{"start": 17, "end": 21, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 12, "end": 16, "tags": ["mild"]}]}
 {"row": 10114791, "hide": [], "tags": []}
 {"row": 12062812, "hide": [], "tags": ["mild"]}
 {"row": 11507200, "hide": [], "tags": []}
@@ -8838,7 +8838,7 @@
 {"row": 6087432, "hide": [], "tags": []}
 {"row": 6703714, "hide": [], "tags": []}
 {"row": 15607263, "hide": [], "tags": []}
-{"row": 13300476, "hide": ["cunt"], "tags": ["insult", "profanity"]}
+{"row": 13300476, "hide": [{"start": 18, "end": 22, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 7, "end": 17, "tags": ["insult"]}]}
 {"row": 2248618, "hide": [], "tags": []}
 {"row": 2660981, "hide": [], "tags": []}
 {"row": 7098167, "hide": [], "tags": ["mild"]}
@@ -8898,7 +8898,7 @@
 {"row": 3956780, "hide": [], "tags": []}
 {"row": 2765746, "hide": [], "tags": []}
 {"row": 10629241, "hide": [], "tags": []}
-{"row": 10371417, "hide": ["fuck"], "tags": ["profanity"]}
+{"row": 10371417, "hide": [{"start": 0, "end": 4, "tags": ["profanity"]}, {"start": 25, "end": 29, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 1012392, "hide": [], "tags": []}
 {"row": 1228855, "hide": ["ass"], "tags": ["profanity"]}
 {"row": 10933878, "hide": [], "tags": []}
@@ -8910,7 +8910,7 @@
 {"row": 2835942, "hide": [], "tags": []}
 {"row": 14724012, "hide": [], "tags": []}
 {"row": 7145914, "hide": [], "tags": []}
-{"row": 14856807, "hide": ["Jizzing", "shit"], "tags": ["profanity", "sexual"]}
+{"row": 14856807, "hide": [{"start": 0, "end": 7, "tags": ["sexual"]}, {"start": 25, "end": 29, "tags": ["profanity"]}], "tags": ["profanity", "sexual"]}
 {"row": 1389215, "hide": [], "tags": []}
 {"row": 13439943, "hide": [], "tags": []}
 {"row": 12224864, "hide": [], "tags": []}
@@ -8920,7 +8920,7 @@
 {"row": 11684661, "hide": [], "tags": []}
 {"row": 154291, "hide": [], "tags": []}
 {"row": 10666103, "hide": [], "tags": []}
-{"row": 11425544, "hide": [], "tags": ["insult", "mild"]}
+{"row": 11425544, "hide": [], "tags": ["insult", "mild"], "keep": [{"start": 197, "end": 203, "tags": ["insult"]}, {"start": 323, "end": 329, "tags": ["mild"]}]}
 {"row": 11748571, "hide": [], "tags": []}
 {"row": 5890668, "hide": [], "tags": []}
 {"row": 15567849, "hide": [], "tags": []}
@@ -8955,7 +8955,7 @@
 {"row": 1329106, "hide": [], "tags": []}
 {"row": 1682479, "hide": [], "tags": []}
 {"row": 1111292, "hide": [], "tags": []}
-{"row": 3849726, "hide": ["fuck"], "tags": ["profanity"]}
+{"row": 3849726, "hide": [{"start": 55, "end": 59, "tags": ["profanity"]}, {"start": 74, "end": 78, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 9384330, "hide": [], "tags": []}
 {"row": 13155087, "hide": ["Fuck"], "tags": ["profanity"]}
 {"row": 14940666, "hide": [], "tags": []}
@@ -9033,7 +9033,7 @@
 {"row": 706974, "hide": [], "tags": []}
 {"row": 12171440, "hide": [], "tags": []}
 {"row": 6472293, "hide": [], "tags": []}
-{"row": 6727776, "hide": ["fucking"], "tags": ["profanity"]}
+{"row": 6727776, "hide": [{"start": 142, "end": 149, "tags": ["profanity"]}, {"start": 224, "end": 231, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 9993194, "hide": [], "tags": ["mild"]}
 {"row": 12435981, "hide": [], "tags": []}
 {"row": 6495426, "hide": [], "tags": []}
@@ -9056,7 +9056,7 @@
 {"row": 997923, "hide": [], "tags": []}
 {"row": 7587414, "hide": [], "tags": ["insult"]}
 {"row": 2469917, "hide": [], "tags": []}
-{"row": 10579936, "hide": ["assholes"], "tags": ["insult", "profanity"]}
+{"row": 10579936, "hide": [{"start": 85, "end": 93, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 237, "end": 242, "tags": ["insult"]}]}
 {"row": 12078981, "hide": [], "tags": []}
 {"row": 11704876, "hide": [], "tags": ["mild"]}
 {"row": 6797529, "hide": [], "tags": []}
@@ -9129,7 +9129,7 @@
 {"row": 3109093, "hide": [], "tags": []}
 {"row": 11946229, "hide": ["shit"], "tags": ["profanity"]}
 {"row": 5978653, "hide": [], "tags": []}
-{"row": 7257181, "hide": ["fuck", "ass", "fucked"], "tags": ["insult", "profanity"]}
+{"row": 7257181, "hide": [{"start": 103, "end": 107, "tags": ["profanity"]}, {"start": 120, "end": 123, "tags": ["profanity"]}, {"start": 326, "end": 330, "tags": ["profanity"]}, {"start": 343, "end": 346, "tags": ["profanity"]}, {"start": 365, "end": 369, "tags": ["profanity"]}, {"start": 382, "end": 385, "tags": ["profanity"]}, {"start": 409, "end": 415, "tags": ["profanity"]}, {"start": 423, "end": 426, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 151, "end": 157, "tags": ["insult"]}]}
 {"row": 14190483, "hide": [], "tags": []}
 {"row": 7980723, "hide": [], "tags": []}
 {"row": 8749246, "hide": [], "tags": []}
@@ -9159,7 +9159,7 @@
 {"row": 5814253, "hide": [], "tags": []}
 {"row": 9576443, "hide": [], "tags": []}
 {"row": 7986205, "hide": [], "tags": []}
-{"row": 9019775, "hide": ["fucking", "wtf"], "tags": ["acronym", "profanity"]}
+{"row": 9019775, "hide": [{"start": 135, "end": 142, "tags": ["profanity"]}, {"start": 150, "end": 153, "tags": ["acronym"]}, {"start": 421, "end": 428, "tags": ["profanity"]}], "tags": ["acronym", "profanity"]}
 {"row": 3616184, "hide": [], "tags": []}
 {"row": 272039, "hide": [], "tags": []}
 {"row": 12694783, "hide": [], "tags": []}
@@ -9210,7 +9210,7 @@
 {"row": 10118487, "hide": [], "tags": []}
 {"row": 15579801, "hide": [], "tags": []}
 {"row": 2409428, "hide": [], "tags": []}
-{"row": 14856697, "hide": ["shit"], "tags": ["profanity"]}
+{"row": 14856697, "hide": [{"start": 97, "end": 101, "tags": ["profanity"]}, {"start": 137, "end": 141, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 11297161, "hide": [], "tags": []}
 {"row": 9518272, "hide": [], "tags": ["insult"]}
 {"row": 10931996, "hide": [], "tags": []}
@@ -9223,7 +9223,7 @@
 {"row": 2058853, "hide": [], "tags": []}
 {"row": 1376361, "hide": [], "tags": []}
 {"row": 11983125, "hide": [], "tags": []}
-{"row": 8008920, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 8008920, "hide": [{"start": 473, "end": 477, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 54, "end": 60, "tags": ["mild"]}]}
 {"row": 13350259, "hide": [], "tags": []}
 {"row": 14581255, "hide": [], "tags": []}
 {"row": 6608676, "hide": [], "tags": []}
@@ -9253,7 +9253,7 @@
 {"row": 10526014, "hide": [], "tags": []}
 {"row": 9945115, "hide": [], "tags": []}
 {"row": 1573910, "hide": [], "tags": []}
-{"row": 15629146, "hide": ["f'n"], "tags": ["acronym", "disguised"]}
+{"row": 15629146, "hide": [{"start": 32, "end": 35, "tags": ["acronym", "disguised"]}], "tags": ["acronym", "disguised"]}
 {"row": 4967741, "hide": [], "tags": []}
 {"row": 5117525, "hide": [], "tags": []}
 {"row": 3580987, "hide": [], "tags": []}
@@ -9303,8 +9303,8 @@
 {"row": 12885757, "hide": ["fuck"], "tags": ["profanity"]}
 {"row": 13251914, "hide": [], "tags": []}
 {"row": 11235637, "hide": [], "tags": []}
-{"row": 2696454, "hide": ["dick"], "tags": ["profanity", "sexual"]}
-{"row": 8795061, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 2696454, "hide": [{"start": 75, "end": 79, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
+{"row": 8795061, "hide": [{"start": 173, "end": 177, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 261, "end": 265, "tags": ["mild"]}]}
 {"row": 6287205, "hide": [], "tags": []}
 {"row": 1320833, "hide": [], "tags": []}
 {"row": 6956883, "hide": [], "tags": []}
@@ -9390,7 +9390,7 @@
 {"row": 4798927, "hide": [], "tags": []}
 {"row": 1439538, "hide": ["fucking"], "tags": ["profanity"]}
 {"row": 5566034, "hide": [], "tags": []}
-{"row": 10751646, "hide": ["fuck"], "tags": ["profanity", "sexual"]}
+{"row": 10751646, "hide": [{"start": 87, "end": 91, "tags": ["profanity", "sexual"]}], "tags": ["profanity", "sexual"]}
 {"row": 6792246, "hide": [], "tags": []}
 {"row": 14298505, "hide": [], "tags": []}
 {"row": 13638915, "hide": [], "tags": []}
@@ -9432,7 +9432,7 @@
 {"row": 10908417, "hide": [], "tags": []}
 {"row": 4113197, "hide": [], "tags": []}
 {"row": 2769957, "hide": ["shit"], "tags": ["profanity"]}
-{"row": 12011139, "hide": ["fucking"], "tags": ["mild", "profanity"]}
+{"row": 12011139, "hide": [{"start": 2, "end": 9, "tags": ["profanity"]}, {"start": 71, "end": 78, "tags": ["profanity"]}, {"start": 162, "end": 169, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 138, "end": 142, "tags": ["mild"]}]}
 {"row": 6621693, "hide": [], "tags": []}
 {"row": 5252432, "hide": [], "tags": []}
 {"row": 6043038, "hide": [], "tags": []}
@@ -9502,12 +9502,12 @@
 {"row": 5732849, "hide": [], "tags": []}
 {"row": 10085008, "hide": [], "tags": []}
 {"row": 8326321, "hide": [], "tags": []}
-{"row": 13373532, "hide": ["Fuuuuckkkk", "fuuuuckkkk"], "tags": ["disguised", "profanity"]}
+{"row": 13373532, "hide": [{"start": 0, "end": 10, "tags": ["disguised", "profanity"]}, {"start": 62, "end": 72, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "profanity"]}
 {"row": 6545385, "hide": [], "tags": []}
 {"row": 10524074, "hide": [], "tags": []}
 {"row": 13685679, "hide": [], "tags": []}
 {"row": 6193773, "hide": [], "tags": []}
-{"row": 15309378, "hide": ["shit"], "tags": ["profanity"]}
+{"row": 15309378, "hide": [{"start": 194, "end": 198, "tags": ["profanity"]}, {"start": 398, "end": 402, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 464150, "hide": [], "tags": []}
 {"row": 4083878, "hide": [], "tags": []}
 {"row": 11031087, "hide": [], "tags": []}
@@ -9618,7 +9618,7 @@
 {"row": 9223795, "hide": [], "tags": []}
 {"row": 10483113, "hide": ["shit"], "tags": ["profanity"]}
 {"row": 12381271, "hide": [], "tags": []}
-{"row": 15109146, "hide": ["blowies"], "tags": ["sexual", "insult"]}
+{"row": 15109146, "hide": [{"start": 89, "end": 96, "tags": ["sexual"]}], "tags": ["sexual", "insult"], "keep": [{"start": 57, "end": 63, "tags": ["insult"]}]}
 {"row": 15049933, "hide": [], "tags": []}
 {"row": 189542, "hide": [], "tags": []}
 {"row": 14326774, "hide": [], "tags": []}
@@ -9676,12 +9676,12 @@
 {"row": 7058004, "hide": [], "tags": []}
 {"row": 3894095, "hide": [], "tags": []}
 {"row": 3592832, "hide": [], "tags": []}
-{"row": 2961768, "hide": ["ass"], "tags": ["profanity"]}
+{"row": 2961768, "hide": [{"start": 55, "end": 58, "tags": ["profanity"]}, {"start": 126, "end": 129, "tags": ["profanity"]}], "tags": ["profanity"]}
 {"row": 7548516, "hide": ["prick"], "tags": ["profanity"]}
 {"row": 6380255, "hide": [], "tags": []}
 {"row": 3563202, "hide": [], "tags": []}
 {"row": 12778700, "hide": [], "tags": []}
-{"row": 2290054, "hide": ["shit"], "tags": ["mild", "profanity"]}
+{"row": 2290054, "hide": [{"start": 276, "end": 280, "tags": ["profanity"]}], "tags": ["mild", "profanity"], "keep": [{"start": 239, "end": 243, "tags": ["mild"]}]}
 {"row": 8786512, "hide": [], "tags": []}
 {"row": 14417530, "hide": [], "tags": []}
 {"row": 3196569, "hide": [], "tags": []}
@@ -9777,7 +9777,7 @@
 {"row": 15425648, "hide": [], "tags": []}
 {"row": 13548596, "hide": [], "tags": []}
 {"row": 4228061, "hide": [], "tags": []}
-{"row": 8911709, "hide": ["wtf"], "tags": ["acronym", "insult"]}
+{"row": 8911709, "hide": [{"start": 25, "end": 28, "tags": ["acronym"]}], "tags": ["acronym", "insult"], "keep": [{"start": 5, "end": 10, "tags": ["insult"]}]}
 {"row": 8210111, "hide": [], "tags": []}
 {"row": 12232287, "hide": [], "tags": []}
 {"row": 3950484, "hide": ["af"], "tags": ["acronym"]}
@@ -9786,7 +9786,7 @@
 {"row": 6590662, "hide": [], "tags": []}
 {"row": 8250976, "hide": [], "tags": []}
 {"row": 12853096, "hide": [], "tags": ["mild"]}
-{"row": 11408424, "hide": ["**B**ullshit"], "tags": ["disguised", "mild", "profanity"]}
+{"row": 11408424, "hide": [{"start": 0, "end": 12, "tags": ["disguised", "profanity"]}], "tags": ["disguised", "mild", "profanity"], "keep": [{"start": 14, "end": 25, "tags": ["mild"]}]}
 {"row": 6039844, "hide": [], "tags": []}
 {"row": 8897392, "hide": [], "tags": []}
 {"row": 1479270, "hide": [], "tags": []}
@@ -9923,7 +9923,7 @@
 {"row": 4664080, "hide": [], "tags": []}
 {"row": 9803938, "hide": [], "tags": []}
 {"row": 15280612, "hide": [], "tags": []}
-{"row": 14806397, "hide": ["fucking"], "tags": ["insult", "profanity"]}
+{"row": 14806397, "hide": [{"start": 17, "end": 24, "tags": ["profanity"]}], "tags": ["insult", "profanity"], "keep": [{"start": 25, "end": 30, "tags": ["insult"]}]}
 {"row": 9229774, "hide": [], "tags": []}
 {"row": 15512507, "hide": [], "tags": []}
 {"row": 4205761, "hide": [], "tags": []}
