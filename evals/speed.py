@@ -32,7 +32,6 @@ def main():
     print("|---|" + "---|" * (len(texts) + 1))
     for mode in args.modes:
         detector = zaraza.ProfaneDetector(**MODES[mode])
-        detector.set_num_interop_threads(1)  # one thread: compare work, not scheduling
         speeds = [sizes[name] / best(lambda: detector.censor_batch(lines)) for name, lines in texts.items()]
         messages = len(chat) / best(lambda: [detector.censor(text) for text in chat])
         print(f"| {mode} | " + " | ".join(f"{s:.1f}" for s in speeds) + f" | {messages:,.0f} |", flush=True)

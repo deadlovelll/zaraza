@@ -133,8 +133,7 @@ class Detector:
     """One ProfaneDetector per mode; censor() takes a list and returns (outputs, flagged)."""
 
     def __init__(self, mode):
-        self.detector = zaraza.ProfaneDetector(**MODES[mode])
-        self.detector.set_num_interop_threads(os.cpu_count() or 1)
+        self.detector = zaraza.ProfaneDetector(**MODES[mode], batch_threads=os.cpu_count() or 1)
 
     def censor(self, texts):
         outputs = self.detector.censor_batch(texts)

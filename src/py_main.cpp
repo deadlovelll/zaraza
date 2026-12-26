@@ -15,12 +15,14 @@
 #include <pybind11/stl/filesystem.h>
 
 #include "profane_detector/profane_detector.hpp"
+#ifdef ZARAZA_FILES
 #include "python_errors/python_errors.hpp"
+#endif
 
 namespace py = pybind11;
 
-PYBIND11_MODULE(zaraza, z) {
-    z.doc() = R"doc(Find and censor profanity in text and files.
+PYBIND11_MODULE(ZARAZA_MODULE, z) {
+    z.doc() = R"doc(Find and censor profanity in text.
 
 Example:
     >>> detector = ProfaneDetector()
@@ -33,45 +35,48 @@ Example:
         R"doc(Find and censor profanity with a word list.
 
 Every hidden character becomes *. Censoring releases the GIL.
-)doc"
+)doc",
+        py::module_local()
     )
         .def(
-            py::init([](const std::string& lang, const std::string& custom_dictionary, bool ambiguous, bool deobfuscate) {
-                std::filesystem::path module_path = py::module_::import("zaraza").attr("__file__").cast<std::filesystem::path>();
-                std::filesystem::path data = module_path.parent_path() / "faster_profanity_data" / lang;
-                // every mode decodes leet: sh1t, b!tch
-                std::string substitutions = (data / "substitutions.txt").string();
-                if (!custom_dictionary.empty()) {
-                    if (ambiguous) {
-                        throw py::value_error("ambiguous works with the bundled word list, not with custom_dictionary");
-                    }
-                    return std::make_unique<ProfaneDetector>(lang, custom_dictionary, "", deobfuscate, "", "", substitutions);
+            py::init([](const std::string& lang, const std::string& custom_dictionary, bool ambiguous,
+                        bool deobfuscate, std::size_t threads, std::size_t batch_threads) {
+                if (ambiguous && !custom_dictionary.empty()) {
+                    throw py::value_error("ambiguous works with the bundled word list, not with custom_dictionary");
                 }
-                // Without ambiguous the ambiguous words still count next to a context word (you dick); with it
-                // everywhere but in a name (Moby Dick), and next to a context word even there (you Dick)
-                std::string context_dictionary = (data / "context_wordslist.txt").string();
-                std::string edge_dictionary = (data / "edge_wordslist.txt").string();
-                // Common misspellings (phuck, fukk) count in every mode: plain words, ~3% slower and +0.1 s to load
-                std::string variant_dictionary = (data / "variant_wordslist.txt").string();
-                // Glued words for deobfuscate; its most common words also stay visible in hidden phrases
-                std::string glue_dictionary = (data / "glue_wordslist.txt").string();
-                return std::make_unique<ProfaneDetector>(
-                    lang, (data / "profanity_wordslist.txt").string(), (data / "ambiguous_wordslist.txt").string(), deobfuscate,
-                    variant_dictionary, glue_dictionary, substitutions, context_dictionary, edge_dictionary, ambiguous
-                );
+                auto module_path = py::module_::import("zaraza").attr("__file__").cast<std::filesystem::path>();
+                auto data = module_path.parent_path() / "faster_profanity_data" / lang;
+                DictionaryOptions options;
+                options.path = custom_dictionary;
+                options.deobfuscate = deobfuscate;
+                // Even custom lists use the language's substitutions for sh1t, b!tch, etc.
+                options.substitutions = (data / "substitutions.txt").string();
+                if (custom_dictionary.empty()) {
+                    options.path = (data / "profanity_wordslist.txt").string();
+                    options.ambiguous_dictionary = (data / "ambiguous_wordslist.txt").string();
+                    options.variant_dictionary = (data / "variant_wordslist.txt").string();
+                    options.glue_dictionary = (data / "glue_wordslist.txt").string();
+                    options.context_dictionary = (data / "context_wordslist.txt").string();
+                    options.edge_dictionary = (data / "edge_wordslist.txt").string();
+                    options.ambiguous = ambiguous;
+                }
+                return std::make_unique<ProfaneDetector>(options, threads, batch_threads);
             }),
             py::arg("lang") = "en",
             py::arg("custom_dictionary") = "",
             py::arg("ambiguous") = false,
             py::arg("deobfuscate") = false,
+            py::kw_only(),
+            py::arg("threads") = 1,
+            py::arg("batch_threads") = 1,
             R"doc(Load the word list.
 
 Args:
-    lang: Language of the bundled word list.
+    lang: Language of the bundled word list and spelling substitutions.
     custom_dictionary: Path to your own word list, one word or
         phrase per line; {a|b} spells alternatives, so
         {i will|i'll} kill {you|u} is four phrases. When set, it
-        replaces the bundled list and lang is ignored.
+        replaces the bundled list. Substitutions still use lang.
     ambiguous: Hide words that are often harmless, such as "dick" in
         "Moby Dick", everywhere. Off by default: then they are hidden
         only next to a word like you, your or suck ("you dick"), and
@@ -84,12 +89,17 @@ Args:
         inside a word (sh1t, b!tch, a$$), stretched letters (fuuuck),
         letters split by | or , (f|u|c|k) and common misspellings such
         as phuck are found either way.
+    threads: Workers for a single large text. Defaults to 1.
+    batch_threads: Workers for independent items in a batch. Defaults to 1.
 
 Raises:
     RuntimeError: The word list cannot be opened.
-    ValueError: ambiguous is set together with custom_dictionary.
+    ValueError: A thread count is zero or ambiguous is set together
+        with custom_dictionary.
 )doc"
         )
+        .def_property_readonly("threads", &ProfaneDetector::threads)
+        .def_property_readonly("batch_threads", &ProfaneDetector::batch_threads)
         .def(
             "censor",
             [](ProfaneDetector& detector, const py::str& text) -> py::object {
@@ -159,6 +169,7 @@ Raises:
     ValueError: The buffer is not a contiguous buffer of bytes.
 )doc"
         )
+#ifdef ZARAZA_FILES
         .def(
             "censor_file",
             [](ProfaneDetector& detector, const std::filesystem::path& path) {
@@ -208,7 +219,7 @@ Raises:
                 return result;
             },
             py::arg("paths"),
-            R"doc(Censor several files in place, spread over the interop threads.
+            R"doc(Censor several files in place, using batch_threads workers.
 
 Each file is censored like in censor_file. A file listed twice is
 censored once. A failed file does not stop the others.
@@ -221,6 +232,7 @@ Returns:
     or the exception censor_file would have raised for it.
 )doc"
         )
+#endif
         .def(
             "contains_profanity",
             &ProfaneDetector::contains_profanity,
@@ -265,7 +277,7 @@ Args:
                 return result;
             },
             py::arg("texts"),
-            R"doc(Censor a list of texts, spread over the interop threads.
+            R"doc(Censor a list of texts, using batch_threads workers.
 
 Args:
     texts: List of str.
@@ -277,45 +289,5 @@ Returns:
 Raises:
     TypeError: An item of texts is not a str.
 )doc"
-        )
-        .def(
-            "set_num_threads",
-            &ProfaneDetector::set_num_threads,
-            py::arg("threads"),
-            R"doc(Set the number of threads that share one big text.
-
-Args:
-    threads: Number of threads.
-
-Raises:
-    ValueError: threads is 0.
-    RuntimeError: A call has already used threads; after that both
-        thread counts are fixed.
-)doc"
-        )
-        .def(
-            "get_num_threads",
-            &ProfaneDetector::get_num_threads,
-            R"doc(Return the number of threads that share one big text.)doc"
-        )
-        .def(
-            "set_num_interop_threads",
-            &ProfaneDetector::set_num_interop_threads,
-            py::arg("threads"),
-            R"doc(Set the number of threads for censor_batch and censor_files.
-
-Args:
-    threads: Number of threads.
-
-Raises:
-    ValueError: threads is 0.
-    RuntimeError: A call has already used threads; after that both
-        thread counts are fixed.
-)doc"
-        )
-        .def(
-            "get_num_interop_threads",
-            &ProfaneDetector::get_num_interop_threads,
-            R"doc(Return the number of threads for censor_batch and censor_files.)doc"
         );
 }

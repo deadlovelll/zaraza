@@ -9,6 +9,15 @@
 
 #include "taskflow/algorithm/for_each.hpp"
 
+ProfaneDetector::ProfaneDetector(const DictionaryOptions& dictionary, std::size_t threads, std::size_t batch_threads)
+    : profane_finder(dictionary) {
+    if (threads == 0 || batch_threads == 0) {
+        throw std::invalid_argument("threads and batch_threads must be at least 1");
+    }
+    if (threads > 1) executor = std::make_unique<tf::Executor>(threads);
+    if (batch_threads > 1) batch_executor = std::make_unique<tf::Executor>(batch_threads);
+}
+
 std::string ProfaneDetector::censor(std::string_view text) {
     std::string censored;
     if (!censor(text, censored)) {
@@ -18,7 +27,7 @@ std::string ProfaneDetector::censor(std::string_view text) {
 }
 
 bool ProfaneDetector::censor(std::string_view text, std::string& censored) {
-    std::vector<SourceSpan> spans = profane_finder.find_spans(text, pool_for(text.size()));
+    std::vector<SourceSpan> spans = profane_finder.find_spans(text, executor.get());
     if (spans.empty()) {
         return false;
     }
@@ -27,11 +36,7 @@ bool ProfaneDetector::censor(std::string_view text, std::string& censored) {
 }
 
 std::size_t ProfaneDetector::censor_inplace(std::span<char> text) {
-    return profane_finder.censor_inplace(text, pool_for(text.size()));
-}
-
-std::size_t ProfaneDetector::censor_file(const std::filesystem::path& path) {
-    return file_censor.censor_file(profane_finder, path, use_pool(executor));
+    return profane_finder.censor_inplace(text, executor.get());
 }
 
 template<class F>
@@ -49,7 +54,7 @@ static void for_each_item(tf::Executor* pool, std::size_t count, F process) {
 
 std::vector<std::optional<std::string>> ProfaneDetector::censor_batch(const std::vector<std::string_view>& texts) {
     std::vector<std::optional<std::string>> censored(texts.size());
-    for_each_item(use_pool(interop_executor), texts.size(), [&](std::size_t i) {
+    for_each_item(batch_executor.get(), texts.size(), [&](std::size_t i) {
         std::string result;
         if (censor(texts[i], result)) {
             censored[i] = std::move(result);
@@ -58,10 +63,15 @@ std::vector<std::optional<std::string>> ProfaneDetector::censor_batch(const std:
     return censored;
 }
 
+#ifdef ZARAZA_FILES
+std::size_t ProfaneDetector::censor_file(const std::filesystem::path& path) {
+    return file_censor.censor_file(profane_finder, path, executor.get());
+}
+
 std::vector<std::exception_ptr> ProfaneDetector::censor_files(const std::vector<std::filesystem::path>& paths) {
     std::vector<std::size_t> first = first_occurrences(paths);
     std::vector<std::exception_ptr> errors(paths.size());
-    for_each_item(use_pool(interop_executor), paths.size(), [&](std::size_t i) {
+    for_each_item(batch_executor.get(), paths.size(), [&](std::size_t i) {
         if (first[i] != i) {
             return;
         }
@@ -89,50 +99,8 @@ std::vector<std::size_t> ProfaneDetector::first_occurrences(const std::vector<st
     }
     return first;
 }
+#endif
 
 bool ProfaneDetector::contains_profanity(std::string_view text) {
     return profane_finder.contains_profanity(text);
-}
-
-void ProfaneDetector::set_num_threads(std::size_t threads) {
-    if (threads == 0) {
-        throw std::invalid_argument("set_num_threads: the thread count must be at least 1");
-    }
-    std::lock_guard<std::mutex> lock(*threads_mutex);
-    if (threads_started) {
-        throw std::runtime_error("set_num_threads: the thread count cannot change after parallel censoring has started");
-    }
-    executor = threads > 1 ? std::make_unique<tf::Executor>(threads) : nullptr;
-}
-
-std::size_t ProfaneDetector::get_num_threads() {
-    return executor == nullptr ? 1 : executor->num_workers();
-}
-
-void ProfaneDetector::set_num_interop_threads(std::size_t threads) {
-    if (threads == 0) {
-        throw std::invalid_argument("set_num_interop_threads: the thread count must be at least 1");
-    }
-    std::lock_guard<std::mutex> lock(*threads_mutex);
-    if (threads_started) {
-        throw std::runtime_error("set_num_interop_threads: the thread count cannot change after parallel censoring has started");
-    }
-    interop_executor = threads > 1 ? std::make_unique<tf::Executor>(threads) : nullptr;
-}
-
-std::size_t ProfaneDetector::get_num_interop_threads() {
-    return interop_executor == nullptr ? 1 : interop_executor->num_workers();
-}
-
-// Short texts never touch the pool's lock
-tf::Executor* ProfaneDetector::pool_for(std::size_t size) {
-    return profane_finder.worth_splitting(size) ? use_pool(executor) : nullptr;
-}
-
-tf::Executor* ProfaneDetector::use_pool(const std::unique_ptr<tf::Executor>& pool) {
-    std::lock_guard<std::mutex> lock(*threads_mutex);
-    if (pool != nullptr) {
-        threads_started = true;
-    }
-    return pool.get();
 }

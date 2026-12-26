@@ -9,10 +9,13 @@ if(TEST_SOURCES)
         PRIVATE
             faster_profanity_lib
             gtest_main
-            miniz
     )
 
-    if(WIN32)
+    if(ZARAZA_FILES)
+        target_link_libraries(word_finder_tests PRIVATE miniz)
+    endif()
+
+    if(WIN32 AND ZARAZA_FILES)
         add_custom_command(TARGET word_finder_tests POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:embedpdf> $<TARGET_FILE_DIR:word_finder_tests>
         )

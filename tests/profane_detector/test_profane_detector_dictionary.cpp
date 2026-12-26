@@ -1,35 +1,46 @@
 #include <gtest/gtest.h>
 
-#include <chrono>
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
-#include <iterator>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <vector>
+
+#include "profane_detector/profane_detector.hpp"
+
+#ifdef ZARAZA_FILES
+#include <chrono>
+#include <iterator>
 #include <system_error>
 #include <utility>
-#include <vector>
 
 #include "fpdf_text.h"
 #include "fpdfview.h"
 #include "miniz.h"
 #include "pdf_thread/pdf_thread.hpp"
-#include "profane_detector/profane_detector.hpp"
+#endif
 
 // Tests run in the build directory, where CMake copies src/data
-static const std::string substitutions = "data/en/profanity_words/substitutions.txt";
+static const std::string substitutions = "faster_profanity_data/en/substitutions.txt";
 
-static ProfaneDetector make_detector(const std::string& words, bool deobfuscate = false) {
+static ProfaneDetector make_detector(
+    const std::string& words,
+    bool deobfuscate = false,
+    std::size_t threads = 1,
+    std::size_t batch_threads = 1
+) {
     const std::string test = ::testing::UnitTest::GetInstance()->current_test_info()->name();
     auto path = std::filesystem::temp_directory_path() / ("profane_detector_" + test + ".txt");
     std::ofstream(path) << words;
-    ProfaneDetector detector("", path.string(), "", deobfuscate, "", "", substitutions);
+    DictionaryOptions dictionary{.path = path.string(), .deobfuscate = deobfuscate, .substitutions = substitutions};
+    ProfaneDetector detector(dictionary, threads, batch_threads);
     std::filesystem::remove(path);
     return detector;
 }
 
+#ifdef ZARAZA_FILES
 static std::string read_file(const std::filesystem::path& path) {
     std::ifstream file(path, std::ios::binary);
     return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
@@ -75,6 +86,7 @@ static const std::string office_types =
     R"(<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>)"
     R"(<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>)"
     R"(</Types>)";
+#endif
 
 TEST(ProfaneDetectorDictionaryTest, NonAsciiDictionaryWordFound) {
     ProfaneDetector detector = make_detector("сука\n");
@@ -97,8 +109,8 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsNeedTheirList) {
     std::filesystem::path ambiguous_list = folder / "ambiguous_test_extra.txt";
     std::ofstream(main_list) << "fuck\n";
     std::ofstream(ambiguous_list) << "dick\n";
-    ProfaneDetector plain("", main_list.string());
-    ProfaneDetector strict("", main_list.string(), ambiguous_list.string());
+    ProfaneDetector plain({.path = main_list.string()});
+    ProfaneDetector strict({.path = main_list.string(), .ambiguous_dictionary = ambiguous_list.string()});
     EXPECT_EQ(plain.censor("Moby Dick, fuck"), "Moby Dick, ****");
     EXPECT_EQ(strict.censor("Moby Dick, fuck"), "Moby ****, ****");
     std::filesystem::remove(main_list);
@@ -110,10 +122,12 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsLeaveNames) {
     std::ofstream(folder / "name_test_main.txt") << "fuck\n";
     std::ofstream(folder / "name_test_ambiguous.txt") << "dick\nfuck it\n";
     std::ofstream(folder / "name_test_context.txt") << "you\n";
-    ProfaneDetector detector(
-        "", (folder / "name_test_main.txt").string(), (folder / "name_test_ambiguous.txt").string(), false, "", "", "",
-        (folder / "name_test_context.txt").string(), "", true
-    );
+    ProfaneDetector detector({
+        .path = (folder / "name_test_main.txt").string(),
+        .ambiguous_dictionary = (folder / "name_test_ambiguous.txt").string(),
+        .context_dictionary = (folder / "name_test_context.txt").string(),
+        .ambiguous = true
+    });
     for (const char* name : {"name_test_main.txt", "name_test_ambiguous.txt", "name_test_context.txt"}) {
         std::filesystem::remove(folder / name);
     }
@@ -216,7 +230,7 @@ TEST(ProfaneDetectorDictionaryTest, VariantDictionaryLoaded) {
     std::filesystem::path variants = std::filesystem::temp_directory_path() / "profane_detector_variant_test_variants.txt";
     std::ofstream(words) << "fuck\n";
     std::ofstream(variants) << "phuck\n";
-    ProfaneDetector detector("", words.string(), "", true, variants.string());
+    ProfaneDetector detector({.path = words.string(), .deobfuscate = true, .variant_dictionary = variants.string()});
     std::filesystem::remove(words);
     std::filesystem::remove(variants);
     EXPECT_EQ(detector.censor("phuck fuck"), "***** ****");
@@ -228,10 +242,12 @@ TEST(ProfaneDetectorDictionaryTest, EdgeWordsCountAtLineEdges) {
     std::ofstream(folder / "edge_test_ambiguous.txt") << "idiot\ndick\n";
     std::ofstream(folder / "edge_test_context.txt") << "you\n";
     std::ofstream(folder / "edge_test_edge.txt") << "idiot\n";
-    ProfaneDetector detector(
-        "", (folder / "edge_test_words.txt").string(), (folder / "edge_test_ambiguous.txt").string(), false, "", "", "",
-        (folder / "edge_test_context.txt").string(), (folder / "edge_test_edge.txt").string()
-    );
+    ProfaneDetector detector({
+        .path = (folder / "edge_test_words.txt").string(),
+        .ambiguous_dictionary = (folder / "edge_test_ambiguous.txt").string(),
+        .context_dictionary = (folder / "edge_test_context.txt").string(),
+        .edge_dictionary = (folder / "edge_test_edge.txt").string()
+    });
     for (const char* name : {"edge_test_words.txt", "edge_test_ambiguous.txt", "edge_test_context.txt", "edge_test_edge.txt"}) {
         std::filesystem::remove(folder / name);
     }
@@ -248,10 +264,11 @@ TEST(ProfaneDetectorDictionaryTest, ContextPhrasesReachTheWholeClause) {
     std::ofstream(folder / "clause_test_words.txt") << "fuck\n";
     std::ofstream(folder / "clause_test_ambiguous.txt") << "dick\n";
     std::ofstream(folder / "clause_test_context.txt") << "you\nyou are\n";
-    ProfaneDetector detector(
-        "", (folder / "clause_test_words.txt").string(), (folder / "clause_test_ambiguous.txt").string(), false, "", "", "",
-        (folder / "clause_test_context.txt").string()
-    );
+    ProfaneDetector detector({
+        .path = (folder / "clause_test_words.txt").string(),
+        .ambiguous_dictionary = (folder / "clause_test_ambiguous.txt").string(),
+        .context_dictionary = (folder / "clause_test_context.txt").string()
+    });
     for (const char* name : {"clause_test_words.txt", "clause_test_ambiguous.txt", "clause_test_context.txt"}) {
         std::filesystem::remove(folder / name);
     }
@@ -284,10 +301,11 @@ TEST(ProfaneDetectorDictionaryTest, DefaultModeMasksSpellMainWordsOnly) {
     std::ofstream(folder / "mask_test_words.txt") << "shit\n";
     std::ofstream(folder / "mask_test_ambiguous.txt") << "shat\ndick\n";
     std::ofstream(folder / "mask_test_context.txt") << "you\n";
-    ProfaneDetector detector(
-        "", (folder / "mask_test_words.txt").string(), (folder / "mask_test_ambiguous.txt").string(), false, "", "", "",
-        (folder / "mask_test_context.txt").string()
-    );
+    ProfaneDetector detector({
+        .path = (folder / "mask_test_words.txt").string(),
+        .ambiguous_dictionary = (folder / "mask_test_ambiguous.txt").string(),
+        .context_dictionary = (folder / "mask_test_context.txt").string()
+    });
     for (const char* name : {"mask_test_words.txt", "mask_test_ambiguous.txt", "mask_test_context.txt"}) {
         std::filesystem::remove(folder / name);
     }
@@ -311,7 +329,7 @@ TEST(ProfaneDetectorDictionaryTest, PhrasesKeepCommonWordsVisible) {
     std::filesystem::path common = std::filesystem::temp_directory_path() / "phrase_test_common.txt";
     std::ofstream(words) << "fuck you\ni will kill you\nyou stupid\nyou will\n";
     std::ofstream(common) << "you\nwill\n";
-    ProfaneDetector detector("", words.string(), "", false, "", common.string());
+    ProfaneDetector detector({.path = words.string(), .glue_dictionary = common.string()});
     std::filesystem::remove(words);
     std::filesystem::remove(common);
     EXPECT_EQ(detector.censor("fuck you"), "**** you");
@@ -326,7 +344,7 @@ TEST(ProfaneDetectorDictionaryTest, GluedWordsFound) {
     std::filesystem::path glue = std::filesystem::temp_directory_path() / "profane_detector_glue_test_glue.txt";
     std::ofstream(words) << "fuck\nass\n";
     std::ofstream(glue) << "you\ngo\nme\nassume\n";
-    ProfaneDetector detector("", words.string(), "", true, "", glue.string());
+    ProfaneDetector detector({.path = words.string(), .deobfuscate = true, .glue_dictionary = glue.string()});
     std::filesystem::remove(words);
     std::filesystem::remove(glue);
     EXPECT_EQ(detector.censor("fuckyou gofuck fuck123 fuckfuck #FuckYou assme"), "******* ****** ******* ******** #******* *****");
@@ -349,11 +367,15 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsNeedContext) {
     std::ofstream(folder / "context_test_words.txt") << "fuck\n";
     std::ofstream(folder / "context_test_ambiguous.txt") << "dick\n";
     std::ofstream(folder / "context_test_context.txt") << "you\nsuck\n";
-    std::string words = (folder / "context_test_words.txt").string();
-    std::string ambiguous = (folder / "context_test_ambiguous.txt").string();
-    std::string context = (folder / "context_test_context.txt").string();
-    ProfaneDetector detector("", words, ambiguous, false, "", "", "", context);
-    ProfaneDetector deobfuscating("", words, ambiguous, true, "", "", substitutions, context);
+    DictionaryOptions dictionary{
+        .path = (folder / "context_test_words.txt").string(),
+        .ambiguous_dictionary = (folder / "context_test_ambiguous.txt").string(),
+        .context_dictionary = (folder / "context_test_context.txt").string()
+    };
+    ProfaneDetector detector(dictionary);
+    dictionary.deobfuscate = true;
+    dictionary.substitutions = substitutions;
+    ProfaneDetector deobfuscating(dictionary);
     for (const char* name : {"context_test_words.txt", "context_test_ambiguous.txt", "context_test_context.txt"}) {
         std::filesystem::remove(folder / name);
     }
@@ -382,7 +404,7 @@ TEST(ProfaneDetectorDictionaryTest, UsernameWrappedInXsFound) {
     std::filesystem::path glue = std::filesystem::temp_directory_path() / "xs_test_glue.txt";
     std::ofstream(words) << "fucker\n";
     std::ofstream(glue) << "x\n";
-    ProfaneDetector detector("", words.string(), "", true, "", glue.string());
+    ProfaneDetector detector({.path = words.string(), .deobfuscate = true, .glue_dictionary = glue.string()});
     std::filesystem::remove(words);
     std::filesystem::remove(glue);
     EXPECT_EQ(detector.censor("xXfuckerXx"), "**********");
@@ -409,10 +431,11 @@ TEST(ProfaneDetectorDictionaryTest, AmbiguousWordsAtLineEdgesOrNearProfanity) {
     std::ofstream(folder / "doubt_test_words.txt") << "fuck\n";
     std::ofstream(folder / "doubt_test_ambiguous.txt") << "dick\ncock\nbastard\n";
     std::ofstream(folder / "doubt_test_context.txt") << "you\n";
-    ProfaneDetector detector(
-        "", (folder / "doubt_test_words.txt").string(), (folder / "doubt_test_ambiguous.txt").string(), false, "", "",
-        "", (folder / "doubt_test_context.txt").string()
-    );
+    ProfaneDetector detector({
+        .path = (folder / "doubt_test_words.txt").string(),
+        .ambiguous_dictionary = (folder / "doubt_test_ambiguous.txt").string(),
+        .context_dictionary = (folder / "doubt_test_context.txt").string()
+    });
     for (const char* name : {"doubt_test_words.txt", "doubt_test_ambiguous.txt", "doubt_test_context.txt"}) {
         std::filesystem::remove(folder / name);
     }
@@ -594,6 +617,7 @@ TEST(ProfaneDetectorDictionaryTest, TokenEndingInsideExpansionHidesWholeCharacte
     EXPECT_EQ(detector.censor("x \u33c2 y"), "x * y");
 }
 
+#ifdef ZARAZA_FILES
 TEST(ProfaneDetectorDictionaryTest, CensorFileMatchesCensor) {
     ProfaneDetector detector = make_detector("fuck\nсука\nson of a bitch\n");
     std::filesystem::path path = std::filesystem::temp_directory_path() / "censor_file_test.txt";
@@ -697,6 +721,13 @@ TEST(ProfaneDetectorDictionaryTest, CensorFileSplitsLargeUtf16IntoChunks) {
     }
     std::filesystem::remove(path);
 }
+#endif
+
+TEST(ProfaneDetectorDictionaryTest, RejectsZeroThreads) {
+    DictionaryOptions dictionary{.path = "faster_profanity_data/en/profanity_wordslist.txt"};
+    EXPECT_THROW(ProfaneDetector(dictionary, 0), std::invalid_argument);
+    EXPECT_THROW(ProfaneDetector(dictionary, 1, 0), std::invalid_argument);
+}
 
 TEST(ProfaneDetectorDictionaryTest, ParallelCensorMatchesSerial) {
     std::string words = "fuck\nсука\nson of a bitch\nass\n";
@@ -711,31 +742,26 @@ TEST(ProfaneDetectorDictionaryTest, ParallelCensorMatchesSerial) {
     }
     std::string serial = detector.censor(text);
     for (std::size_t threads : {2, 3, 8}) {
-        ProfaneDetector threaded = make_detector(words);
-        threaded.set_num_threads(threads);
-        EXPECT_EQ(threaded.get_num_threads(), threads);
+        ProfaneDetector threaded = make_detector(words, false, threads);
         EXPECT_TRUE(threaded.censor(text) == serial) << threads;
         std::string buffer = text;
         std::size_t size = threaded.censor_inplace(buffer);
         EXPECT_TRUE(buffer.substr(0, size) == serial) << threads;
         EXPECT_EQ(threaded.censor("you fuck off"), "you **** off") << threads;
     }
-    ProfaneDetector short_only = make_detector(words);
-    short_only.set_num_threads(4);
-    EXPECT_EQ(short_only.censor("you fuck off"), "you **** off");
-    short_only.set_num_threads(2);
-    detector.set_num_threads(8);
+#ifdef ZARAZA_FILES
+    ProfaneDetector threaded = make_detector(words, false, 8);
     std::filesystem::path path = std::filesystem::temp_directory_path() / "censor_file_parallel_test.txt";
     std::ofstream(path, std::ios::binary) << text;
-    detector.censor_file(path);
+    threaded.censor_file(path);
     EXPECT_TRUE(read_file(path) == serial);
     std::filesystem::remove(path);
-    EXPECT_THROW(detector.set_num_threads(0), std::invalid_argument);
-    EXPECT_THROW(detector.set_num_threads(2), std::runtime_error);
+#endif
 }
 
 TEST(ProfaneDetectorDictionaryTest, CensorBatchMatchesCensor) {
-    ProfaneDetector detector = make_detector("fuck\nсука\nson of a bitch\n");
+    const std::string words = "fuck\nсука\nson of a bitch\n";
+    ProfaneDetector detector = make_detector(words);
     std::vector<std::string> texts;
     for (std::size_t i = 0; i < 2000; ++i) {
         texts.push_back("msg " + std::to_string(i) + (i % 3 == 0 ? " you fuck off" : " clean") + (i % 7 == 0 ? " сука" : ""));
@@ -757,14 +783,11 @@ TEST(ProfaneDetectorDictionaryTest, CensorBatchMatchesCensor) {
     }
     std::vector<std::string_view> views(texts.begin(), texts.end());
     EXPECT_TRUE(detector.censor_batch(views) == expected);
-    detector.set_num_interop_threads(4);
-    detector.set_num_threads(4);
-    EXPECT_EQ(detector.get_num_interop_threads(), 4);
-    EXPECT_TRUE(detector.censor_batch(views) == expected);
-    EXPECT_THROW(detector.set_num_interop_threads(0), std::invalid_argument);
-    EXPECT_THROW(detector.set_num_interop_threads(2), std::runtime_error);
+    ProfaneDetector threaded = make_detector(words, false, 2, 4);
+    EXPECT_TRUE(threaded.censor_batch(views) == expected);
 }
 
+#ifdef ZARAZA_FILES
 TEST(ProfaneDetectorDictionaryTest, CensorFileRejectsUnsupportedAndMissingFiles) {
     ProfaneDetector detector = make_detector("fuck\n");
     std::filesystem::path path = std::filesystem::temp_directory_path() / "censor_file_unsupported_test.txt";
@@ -888,8 +911,7 @@ TEST(ProfaneDetectorDictionaryTest, CensorFileSizesPdfStarsByTextMatrix) {
 
 
 TEST(ProfaneDetectorDictionaryTest, CensorFilesReportsEveryFile) {
-    ProfaneDetector detector = make_detector("fuck\n");
-    detector.set_num_interop_threads(4);
+    ProfaneDetector detector = make_detector("fuck\n", false, 1, 4);
     std::filesystem::path folder = std::filesystem::temp_directory_path();
     std::filesystem::path text = folder / "censor_files_test.txt";
     std::filesystem::path pdf = folder / "censor_files_test.pdf";
@@ -984,3 +1006,4 @@ TEST(ProfaneDetectorDictionaryTest, CensorFileLeavesCleanOfficeFilesUntouched) {
     EXPECT_EQ(std::filesystem::last_write_time(path), modified);
     std::filesystem::remove(path);
 }
+#endif

@@ -15,11 +15,14 @@ license-files = [
 ]
 requires-python = ">=3.9"
 
+[project.optional-dependencies]
+files = ["zaraza-files==0.1.0"]
+
 [tool.scikit-build]
 build.targets = ["zaraza"]
 
 [tool.cibuildwheel]
-test-command = "python -c \"import zaraza; assert zaraza.ProfaneDetector().censor('you fuck off') == 'you **** off'\""
+test-command = "python {project}/tests/smoke.py core"
 
 [tool.cibuildwheel.macos]
 archs = ["x86_64", "arm64"]

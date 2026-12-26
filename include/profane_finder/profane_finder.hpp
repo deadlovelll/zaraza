@@ -2,7 +2,6 @@
 
 #include <cerrno>
 #include <cstddef>
-#include <format>
 #include <fstream>
 #include <span>
 #include <string>
@@ -22,50 +21,50 @@
 #include "trie_loader/trie_loader.hpp"
 #include "unicode_normalizer/unicode_normalizer.hpp"
 
+struct DictionaryOptions {
+    std::string path;
+    std::string ambiguous_dictionary{};
+    bool deobfuscate = false;
+    std::string variant_dictionary{};
+    std::string glue_dictionary{};
+    std::string substitutions{};
+    std::string context_dictionary{};
+    std::string edge_dictionary{};
+    bool ambiguous = false;
+};
+
 class ProfaneFinder {
 public:
-    ProfaneFinder(
-        const std::string& lang,
-        const std::string& custom_dictionary,
-        const std::string& ambiguous_dictionary,
-        bool deobfuscate,
-        const std::string& variant_dictionary,
-        const std::string& glue_dictionary,
-        const std::string& substitutions,
-        const std::string& context_dictionary,
-        const std::string& edge_dictionary,
-        bool ambiguous
-    ) : deobfuscate(deobfuscate), unicode_normalizer(deobfuscate) {
+    explicit ProfaneFinder(const DictionaryOptions& options)
+        : deobfuscate(options.deobfuscate), unicode_normalizer(options.deobfuscate) {
         CensorWordsLoader loader;
         WordLists lists;
-        lists.main = loader.load_file(custom_dictionary.empty()
-            ? std::format("data/{}/profanity_words/profanity_wordslist.txt", lang) : custom_dictionary);
-        if (!substitutions.empty()) deobfuscator.load_substitutions(substitutions);
+        lists.main = loader.load_file(options.path);
+        if (!options.substitutions.empty()) deobfuscator.load_substitutions(options.substitutions);
 
-        if (!glue_dictionary.empty()) {
-            std::ifstream file(glue_dictionary);
-            if (!file) throw std::system_error(errno, std::generic_category(), "cannot open the word list " + glue_dictionary);
+        if (!options.glue_dictionary.empty()) {
+            std::ifstream file(options.glue_dictionary);
+            if (!file) throw std::system_error(errno, std::generic_category(), "cannot open the word list " + options.glue_dictionary);
             swear_word_hider.common_words = deobfuscator.load_glue_words(file, lists.main, deobfuscate);
         }
-        lists.ambiguous = loader.load_file(ambiguous_dictionary);
-        lists.use_context = ambiguous || !context_dictionary.empty();
-        swear_word_hider.ambiguous = ambiguous;
-        if (!context_dictionary.empty()) {
+        lists.ambiguous = loader.load_file(options.ambiguous_dictionary);
+        lists.use_context = options.ambiguous || !options.context_dictionary.empty();
+        swear_word_hider.ambiguous = options.ambiguous;
+        if (!options.context_dictionary.empty()) {
             std::unordered_set<std::string>& context = swear_word_hider.context_words;
-            context = loader.load_file(context_dictionary);
+            context = loader.load_file(options.context_dictionary);
             // Only explicit clues can be decoded. Main words also count as nearby context.
-            if (deobfuscate && !ambiguous) deobfuscator.context_trie = TrieLoader(context, lists).get_trie();
-            if (!ambiguous_dictionary.empty()) context.insert(lists.main.begin(), lists.main.end());
+            if (deobfuscate && !options.ambiguous) deobfuscator.context_trie = TrieLoader(context, lists).get_trie();
+            if (!options.ambiguous_dictionary.empty()) context.insert(lists.main.begin(), lists.main.end());
         }
-        swear_word_hider.edge_words = loader.load_file(edge_dictionary);
+        swear_word_hider.edge_words = loader.load_file(options.edge_dictionary);
 
-        std::unordered_set<std::string> words = loader.load_file(variant_dictionary);
+        std::unordered_set<std::string> words = loader.load_file(options.variant_dictionary);
         words.insert(lists.main.begin(), lists.main.end());
         words.insert(lists.ambiguous.begin(), lists.ambiguous.end());
         trie = TrieLoader(words, lists).get_trie();
     }
     std::vector<SourceSpan> find_spans(std::string_view text, tf::Executor* executor);
-    bool worth_splitting(std::size_t size);
     bool contains_profanity(std::string_view text);
     std::size_t censor_inplace(std::span<char> text, tf::Executor* executor);
 private:

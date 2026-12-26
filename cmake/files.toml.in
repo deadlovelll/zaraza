@@ -1,0 +1,29 @@
+[build-system]
+requires = ["scikit-build-core>=1.1"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "zaraza-files"
+version = "@VERSION@"
+readme = "README.md"
+license = "LicenseRef-Zaraza-1.0"
+license-files = [
+    "LICENSE",
+    "third_party/*/LICENSE*",
+    "third_party/*/COPYING",
+    "third_party/*/NOTICE",
+]
+requires-python = ">=3.9"
+dependencies = ["zaraza==@VERSION@"]
+
+[tool.scikit-build]
+build.targets = ["zaraza"]
+cmake.define.ZARAZA_FILES = "ON"
+
+[tool.cibuildwheel.macos]
+archs = ["x86_64", "arm64"]
+environment = { MACOSX_DEPLOYMENT_TARGET = "13.0" }
+repair-wheel-command = ""
+
+[tool.cibuildwheel.windows]
+repair-wheel-command = ""

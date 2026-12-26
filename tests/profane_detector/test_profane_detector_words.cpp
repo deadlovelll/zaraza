@@ -4,7 +4,7 @@
 class CleanWordTest : public testing::TestWithParam<const char*> {};
 
 TEST_P(CleanWordTest, StaysVisible) {
-    static ProfaneDetector detector("en", "");
+    static ProfaneDetector detector({.path = "faster_profanity_data/en/profanity_wordslist.txt"});
     EXPECT_EQ(detector.censor(GetParam()), GetParam());
 }
 
