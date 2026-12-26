@@ -1,11 +1,23 @@
 import csv
+import gzip
+import hashlib
 import json
 import warnings
-from collections import Counter, defaultdict
+from collections import Counter
+from functools import lru_cache
 from pathlib import Path
+from unicodedata import normalize
+
+if __package__:
+    from .contrast import load_contrast
+    from .neutral import load_neutral
+else:
+    from contrast import load_contrast
+    from neutral import load_neutral
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
+LABELLED = ("twitch", "youtube", "reddit")
 CLEAN_CORPORA = ("gutenberg", "wikitext", "c4", "cc_news", "gazeta_ru")
 JIGSAW_LABELS = ("toxic", "severe_toxic", "obscene", "threat", "insult", "identity_hate")
 
@@ -54,61 +66,61 @@ def valid_fragment(value):
     return isinstance(value, list) and len(value) == 2 and all(type(i) is int for i in value)
 
 
-def twitch_texts(path, labels):
-    rows = iter(sorted(labels))
-    row = next(rows)
-    texts = {}
-    offset = 0
-    with parquet(path) as file:
-        for batch in file.iter_batches(columns=[file.schema_arrow.names[0]]):
-            messages = batch.column(0)
-            while row < offset + len(messages):
-                texts[row] = messages[row - offset].as_py()
-                row = next(rows, None)
-                if row is None:
-                    return texts
-            offset += len(messages)
-    return texts
+def corpus(name):
+    folder = ROOT / "corpora"
+    entry = json.loads((folder / "manifest.json").read_text(encoding="utf-8")).get(name)
+    if not entry:
+        raise ValueError(f"{name}: missing manifest entry")
+    path = folder / f"{name}.jsonl.gz"
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise ValueError(f"{path}: SHA256")
+    rows = [json.loads(line) for line in gzip.decompress(data).splitlines()]
+    if not rows or len(rows) != entry["rows"]:
+        raise ValueError(f"{path}: rows")
+    return rows
 
 
-def load_labelled(name):
+def text_key(text):
+    return " ".join(normalize("NFKC", text).casefold().split())
+
+
+@lru_cache(maxsize=1)
+def held_out_texts():
+    keys = {text_key(text) for text, _, _ in load_contrast() + load_neutral()}
+    for name in LABELLED:
+        keys.update(text_key(text) for text, _, _ in load_labelled(name))
+    return frozenset(keys)
+
+
+def load_labelled(name, raw=False):
     source = name.removesuffix("_dev")
-    if source not in ("twitch", "youtube", "reddit"):
+    if source not in LABELLED:
         raise ValueError(name)
     labels = indexed(ROOT / "labels" / f"{name}.jsonl")
     other = source if name.endswith("_dev") else f"{source}_dev"
-    peer = ROOT / "labels" / f"{other}.jsonl"
-    if peer.is_file():
-        overlap = labels.keys() & indexed(peer).keys()
-        if overlap:
-            raise ValueError(f"{name}/{other}: duplicate row={min(overlap)}")
+    peer = indexed(ROOT / "labels" / f"{other}.jsonl")
+    overlap = labels.keys() & peer.keys()
+    if overlap:
+        raise ValueError(f"{name}/{other}: duplicate row={min(overlap)}")
+    rows = corpus(source)
+    texts = {item["row"]: item["text"] for item in rows}
+    if len(rows) != len(texts) or texts.keys() != (labels.keys() | peer.keys()):
+        raise ValueError(f"{source}: row mismatch")
+
+    exclude = held_out_texts() if not raw and name.endswith("_dev") else ()
+    result = []
     for row, item in labels.items():
         hide, tags = item.get("hide"), item.get("tags")
         if not isinstance(hide, list) or not all(map(valid_fragment, hide)):
             raise ValueError(f"{name}[{row}].hide")
         if not isinstance(tags, list) or not all(isinstance(t, str) and t.strip() for t in tags):
             raise ValueError(f"{name}[{row}].tags")
-
-    folder = DATA / source
-    if source == "youtube":
-        texts = {i: r.get("CommentText") for i, r in enumerate(read_csv(folder / "comments.csv")) if i in labels}
-    elif source == "reddit":
-        texts = {i: r.get("text") for i, r in indexed(folder / "comments.jsonl").items()}
-    else:
-        texts = twitch_texts(folder / "train.parquet", labels)
-
-    result = []
-    for row, item in labels.items():
-        if row not in texts:
-            raise ValueError(f"{name}[{row}]: missing")
         text = texts[row]
-        if source == "twitch" and text is None:
-            text = ""
         if not isinstance(text, str):
             raise ValueError(f"{name}[{row}].text")
-        if source == "twitch":
-            text = " ".join(text.split())
-        result.append((text, item["hide"], item["tags"]))
+        if not exclude or text_key(text) not in exclude:
+            result.append((text, hide, tags))
     return result
 
 
@@ -129,28 +141,7 @@ def load_jigsaw():
 
 
 def load_toxic_spans():
-    folder = DATA / "toxic_spans"
-    comments = {r["comment_id"]: r["comment_text"] for r in read_csv(folder / "comments.csv")}
-    annotations = {r["annotation"]: r["comment_id"] for r in read_csv(folder / "annotations.csv")}
-    totals = Counter(annotations.values())
-    toxic = defaultdict(set)
-    profane = defaultdict(set)
-    for row in read_csv(folder / "spans.csv"):
-        key = row["annotation"]
-        comment = annotations.get(key)
-        if comment not in comments:
-            continue
-        chars = range(max(0, int(row["start"])), min(len(comments[comment]), int(row["end"])))
-        toxic[comment].update(chars)
-        if row["type"] == "Profane/Obscene":
-            profane[key].update(chars)
-    votes = defaultdict(Counter)
-    for key, chars in profane.items():
-        votes[annotations[key]].update(chars)
-    return [
-        (text, {i for i, count in votes[key].items() if count * 2 > totals[key]}, toxic[key])
-        for key, text in comments.items()
-    ]
+    return [(r["text"], set(r["profane"]), set(r["toxic"])) for r in corpus("toxic_spans")]
 
 
 def load_conda():
@@ -224,8 +215,8 @@ def load_homoglyph_terms():
 
 
 def load_synthetic():
-    folder = DATA / "synthetic"
-    return list(read_jsonl(folder / "recall.jsonl")), list(read_jsonl(folder / "precision.jsonl"))
+    rows = corpus("synthetic")
+    return [r for r in rows if "variant" in r], [r for r in rows if "text" in r]
 
 
 def load_hatecheck():

@@ -1,5 +1,7 @@
 import collections
 import csv
+import gzip
+import hashlib
 import json
 import os
 import pathlib
@@ -11,7 +13,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE.parent / "data"
 WORDS = HERE.parents[1] / "src" / "data" / "en" / "profanity_words"
-OUT = DATA / "synthetic"
+OUT = HERE.parent / "corpora"
 DEFAULT_TOP = (
     "fuck shit fucking ass bitch bullshit asshole cunt dickhead motherfucker "
     "whore slut piss fucker wtf stfu gtfo lmfao omfg dumbass dipshit fucks "
@@ -82,15 +84,21 @@ def merge(work):
                     recall.setdefault(row["variant"], row)
     for conflict in recall.keys() & precision.keys():
         del recall[conflict], precision[conflict]
-    for name, rows in (("recall.jsonl", recall), ("precision.jsonl", precision)):
-        if not rows:
-            raise ValueError(name)
-        with (work / name).open("w", encoding="utf-8") as stream:
+    path = work / "synthetic.jsonl.gz"
+    with path.open("wb") as file, gzip.GzipFile(filename="", mode="wb", fileobj=file, mtime=0) as stream:
+        for name, rows in (("recall", recall), ("precision", precision)):
+            if not rows:
+                raise ValueError(name)
             for row in rows.values():
-                stream.write(json.dumps(row, ensure_ascii=False) + "\n")
-        print(name, len(rows))
-    for name in ("recall.jsonl", "precision.jsonl"):
-        (work / name).replace(OUT / name)
+                stream.write((json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+            print(name, len(rows))
+    manifest = OUT / "manifest.json"
+    entries = json.loads(manifest.read_text(encoding="utf-8"))
+    entries["synthetic"].update(rows=len(recall) + len(precision), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    updated = work / manifest.name
+    updated.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
+    path.replace(OUT / path.name)
+    updated.replace(manifest)
 
 
 def main():

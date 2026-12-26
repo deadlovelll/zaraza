@@ -9,7 +9,6 @@ import urllib.request
 DATA = pathlib.Path(__file__).resolve().parent / "data"
 HF = "https://huggingface.co/datasets/"
 JIGSAW = HF + "thesofakillers/jigsaw-toxic-comment-classification-challenge/resolve/main/"
-TOXIC_SPANS = "https://raw.githubusercontent.com/ipavlopoulos/toxic_spans/master/data/"
 HOMOGLYPH = "https://raw.githubusercontent.com/pcoopercoder/The-Lies-Characters-Tell/main/augment_with_homoglyphs/"
 FREEBSD_DICT = "https://raw.githubusercontent.com/freebsd/freebsd-src/main/share/dict/"
 
@@ -17,9 +16,6 @@ FILES = {
     "jigsaw/train.csv": JIGSAW + "train.csv",
     "jigsaw/test.csv": JIGSAW + "test.csv",
     "jigsaw/test_labels.csv": JIGSAW + "test_labels.csv",
-    "toxic_spans/comments.csv": TOXIC_SPANS + "comments.csv",
-    "toxic_spans/annotations.csv": TOXIC_SPANS + "annotations.csv",
-    "toxic_spans/spans.csv": TOXIC_SPANS + "spans.csv",
     "conda/train.csv": HF + "Matrix430/CONDA/resolve/main/train.csv",
     "conda/valid.csv": HF + "Matrix430/CONDA/resolve/main/valid.csv",
     "conda/test.csv": HF + "Matrix430/CONDA/resolve/main/test.csv",
@@ -31,8 +27,6 @@ FILES = {
     "hatexplain/dataset.json": "https://raw.githubusercontent.com/hate-alert/HateXplain/master/Data/dataset.json",
     "davidson/labeled_data.csv": "https://raw.githubusercontent.com/t-davidson/hate-speech-and-offensive-language/master/data/labeled_data.csv",
     **{f"olid/{s}.parquet": HF + f"cardiffnlp/tweet_eval/resolve/main/offensive/{s}-00000-of-00001.parquet" for s in ("train", "validation", "test")},
-    "twitch/train.parquet": HF + "lparkourer10/twitch_chat/resolve/main/data/train-00000-of-00001.parquet",
-    "youtube/comments.csv": HF + "AmaanP314/youtube-comment-sentiment/resolve/main/youtube-comments-sentiment.csv",
     "civil/test.parquet": HF + "google/civil_comments/resolve/main/data/test-00000-of-00001.parquet",
     "dict/web2": FREEBSD_DICT + "web2",
     "dict/propernames": FREEBSD_DICT + "propernames",
@@ -66,7 +60,7 @@ def download(url, target):
             partial.replace(target)
             return
         except OSError as error:
-            if attempt == 2:
+            if attempt == 2 or getattr(error, "code", None) == 429:
                 raise
             print("retry", error, flush=True)
             time.sleep(5)
@@ -140,44 +134,8 @@ CORPORA = {
 }
 
 
-def reddit_comments():
-    import pyarrow.parquet
-
-    rows = set()
-    for labels in (DATA.parent / "labels").glob("reddit*.jsonl"):
-        with labels.open(encoding="utf-8") as stream:
-            rows.update(row["row"] for row in map(json.loads, stream))
-    if not rows:
-        raise ValueError("reddit labels")
-    kept, offset = [], 0
-    for shard in range(26):
-        path = DATA / "raw" / f"reddit-{shard:05d}.parquet"
-        print(f"reddit {shard + 1}/26", flush=True)
-        download(HF + f"cowWhySo/reddit_top_comments/resolve/main/data/train-{shard:05d}-of-00026.parquet", path)
-        with pyarrow.parquet.ParquetFile(path) as table:
-            for batch in table.iter_batches(columns=["top_comment", "subreddit"]):
-                for i in range(batch.num_rows):
-                    if offset + i in rows:
-                        kept.append({"row": offset + i, "subreddit": batch.column(1)[i].as_py(),
-                                     "text": batch.column(0)[i].as_py()})
-                offset += batch.num_rows
-        path.unlink()
-        if len(kept) == len(rows):
-            break
-    if len(kept) != len(rows):
-        raise ValueError(f"reddit {len(kept)}/{len(rows)}")
-    target = DATA / "reddit" / "comments.jsonl"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    partial = target.with_suffix(".part")
-    with partial.open("w", encoding="utf-8") as stream:
-        for row in kept:
-            stream.write(json.dumps(row, ensure_ascii=False) + "\n")
-    partial.replace(target)
-    print("reddit", len(kept))
-
-
 def main():
-    groups = {name.split("/")[0] for name in FILES} - {"raw"} | {"clean", "reddit"}
+    groups = {name.split("/")[0] for name in FILES} - {"raw"} | {"clean"}
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", choices=sorted(groups), nargs="+")
     selected = parser.parse_args().only or groups
@@ -192,8 +150,6 @@ def main():
         for name, lines in CORPORA.items():
             if not (DATA / "clean" / f"{name}.txt").exists():
                 write_lines(name, lines())
-    if "reddit" in selected and not (DATA / "reddit" / "comments.jsonl").exists():
-        reddit_comments()
 
 
 if __name__ == "__main__":

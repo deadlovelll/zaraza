@@ -54,6 +54,9 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install --no-index --find-links=wheelhouse "zaraza[files]"
       - run: python tests/smoke.py files
+      - run: python -m unittest discover -s evals
+      - run: python evals/run.py --check --only cases --strict
+      - run: python evals/run.py --check --only real
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: wheels-${{ matrix.os }}

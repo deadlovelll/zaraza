@@ -103,17 +103,20 @@ class Runner(unittest.TestCase):
         self.assertEqual(detector.censor(["unchanged"])[1], [False])
 
     def test_labels(self):
+        rows = [{"row": 0, "text": "first"}, {"row": 1, "text": "second"}]
         with TemporaryDirectory() as folder, patch.object(sources, "ROOT", Path(folder)), \
-                patch.object(sources, "DATA", Path(folder)):
-            labels, youtube = Path(folder, "labels"), Path(folder, "youtube")
+                patch.object(sources, "corpus", return_value=rows):
+            labels = Path(folder, "labels")
             labels.mkdir()
-            youtube.mkdir()
-            (youtube / "comments.csv").write_text("CommentText\nfirst\nsecond\n")
             row = json.dumps({"row": 1, "hide": ["second"], "tags": []}) + "\n"
             (labels / "youtube.jsonl").write_text(row)
+            (labels / "youtube_dev.jsonl").write_text('{"row":0,"hide":[],"tags":[]}\n')
             self.assertEqual(sources.load_labelled("youtube"), [("second", ["second"], [])])
+            rows.pop()
+            with self.assertRaisesRegex(ValueError, "row mismatch"):
+                sources.load_labelled("youtube")
             (labels / "youtube_dev.jsonl").write_text(row)
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, "duplicate row"):
                 sources.load_labelled("youtube")
 
     def test_paired(self):

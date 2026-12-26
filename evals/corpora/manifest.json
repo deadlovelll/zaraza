@@ -1,0 +1,83 @@
+{
+  "reddit": {
+    "rows": 16000,
+    "sha256": "318213c6326995ebffb830870773b911aa30540612a0c4d430c11def31d829e2",
+    "title": "Reddit Top Comments",
+    "author": "cowWhySo",
+    "year": 2024,
+    "source": "https://huggingface.co/datasets/cowWhySo/reddit_top_comments",
+    "revision": "371e16332133bace52b49be92c8ab9490ff554af",
+    "field": "top_comment",
+    "changes": [
+      "row selection",
+      "column selection",
+      "contact redaction"
+    ],
+    "license": "Unlicense",
+    "license_url": "https://unlicense.org/",
+    "redacted": 11
+  },
+  "synthetic": {
+    "rows": 33954,
+    "sha256": "3b1e6fb1b374a76e53652cfecc2410a396bb5e0a426d53e371429d04881e873d",
+    "source": "evals/synthetic/build.py",
+    "license": "LicenseRef-Zaraza-1.0"
+  },
+  "toxic_spans": {
+    "rows": 16100,
+    "sha256": "989b37f9d01775e833ebc7b4a94c52019d7e69b6f2d73e67fe1dddefa82cab3d",
+    "title": "ToxicSpans",
+    "author": "John Pavlopoulos et al.",
+    "year": 2022,
+    "source": "https://github.com/ipavlopoulos/toxic_spans",
+    "papers": [
+      "https://aclanthology.org/2021.semeval-1.6/",
+      "https://aclanthology.org/2022.acl-long.259/"
+    ],
+    "changes": [
+      "column selection",
+      "majority vote for profane offsets",
+      "union of toxic offsets"
+    ],
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "twitch": {
+    "rows": 28000,
+    "sha256": "0784e175508c931ae04330382f757f533d8e37512480fe971a3fe103ea494b28",
+    "title": "Twitch Chat",
+    "author": "parkourer10 (lparkourer10)",
+    "year": 2025,
+    "source": "https://huggingface.co/datasets/lparkourer10/twitch_chat",
+    "revision": "1af5273f5099fa4503b1f4c8a47095f0b4b2e11a",
+    "field": "Message",
+    "changes": [
+      "row selection",
+      "column selection",
+      "whitespace normalization",
+      "contact redaction"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "redacted": 15
+  },
+  "youtube": {
+    "rows": 16000,
+    "sha256": "90c8680f13a258216c31abf382e987dc0dce1d63ddbdd32f7c7b734f863660a1",
+    "title": "YouTube Comment Sentiment Dataset",
+    "author": "Amaan Poonawala",
+    "year": 2025,
+    "source": "https://huggingface.co/datasets/AmaanP314/youtube-comment-sentiment",
+    "mirror": "https://www.kaggle.com/datasets/amaanpoonawala/youtube-comments-sentiment-dataset",
+    "csv_sha256": "368b41f5675f0bd2313ab41c7f524489c54cb8792e31e24a87091c70c118c3fe",
+    "field": "CommentText",
+    "changes": [
+      "row selection",
+      "column selection",
+      "contact redaction"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "redacted": 2
+  }
+}
